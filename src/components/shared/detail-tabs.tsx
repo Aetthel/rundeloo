@@ -51,7 +51,7 @@ function TabsView({
   pathname: string | null;
 }) {
   return (
-    <nav aria-label={label} className="flex gap-1 overflow-x-auto border-b">
+    <nav aria-label={label} className="flex flex-wrap gap-1 border-b">
       {tabs.map((tab) => {
         const active = pathname === tab.href;
         return (
