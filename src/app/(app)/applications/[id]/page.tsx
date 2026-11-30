@@ -140,7 +140,7 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
       >
         <dl className="grid grid-cols-2 border-b sm:grid-cols-4">
           <Stat label={t("nextStep")}>
-            <span className="block truncate text-base">
+            <span className="block truncate text-sm">
               {step
                 ? tTable(`nextStep.${step.key}`, {
                     date: "date" in step ? day(step.date) : "",
@@ -150,20 +150,22 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
           </Stat>
           <Stat label={t("nextInterview")}>
             {next?.scheduledAt ? (
-              <span className="text-base">
+              <span className="block truncate text-sm">
                 {format.relativeTime(new Date(next.scheduledAt), now)}
               </span>
             ) : (
-              <span className="text-base text-muted-foreground">
+              <span className="block truncate text-sm text-muted-foreground">
                 {t("notScheduled")}
               </span>
             )}
           </Stat>
           <Stat label={t("applied")}>
             {app.appliedAt ? (
-              <span className="text-base">{day(app.appliedAt)}</span>
+              <span className="block truncate text-sm">
+                {day(app.appliedAt)}
+              </span>
             ) : (
-              <span className="text-base text-muted-foreground">
+              <span className="block truncate text-sm text-muted-foreground">
                 {t("notSent")}
               </span>
             )}
@@ -172,7 +174,7 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
             {app.deadline ? (
               <span
                 className={cn(
-                  "text-base",
+                  "block truncate text-sm",
                   daysLeft !== null &&
                     daysLeft >= 0 &&
                     daysLeft <= URGENT_DAYS &&
@@ -182,7 +184,7 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
                 {day(app.deadline)}
               </span>
             ) : (
-              <span className="text-base text-muted-foreground">
+              <span className="block truncate text-sm text-muted-foreground">
                 {t("noDeadline")}
               </span>
             )}
