@@ -138,7 +138,7 @@ function IconButton({
   );
 }
 
-function ApplicationForm({
+export function ApplicationForm({
   card,
   companies,
   onCancel,
