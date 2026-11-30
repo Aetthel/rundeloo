@@ -74,15 +74,16 @@ async function ApplicationHeader({
                   href={app.jobUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 underline-offset-4 hover:text-foreground hover:underline"
+                  // Icon only: the posting opens from the LinkedIn mark.
+                  aria-label={`${t("viewJob")} ${t("opensInNewTab")}`}
+                  title={t("viewJob")}
+                  className="-m-1 inline-flex rounded-md p-1 transition-colors hover:bg-foreground/10 hover:text-foreground"
                 >
                   {isLinkedinUrl(app.jobUrl) ? (
-                    <LinkedinIcon className="size-3.5" />
+                    <LinkedinIcon className="size-4" />
                   ) : (
-                    <ExternalLink className="size-3" aria-hidden />
+                    <ExternalLink className="size-4" aria-hidden />
                   )}
-                  {t("jobPosting")}
-                  <span className="sr-only">{t("opensInNewTab")}</span>
                 </a>
               )}
             </p>

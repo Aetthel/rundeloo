@@ -1,11 +1,4 @@
-import {
-  BellRing,
-  CalendarClock,
-  ExternalLink,
-  Lock,
-  Sparkles,
-  Video,
-} from "lucide-react";
+import { BellRing, CalendarClock, Lock, Sparkles, Video } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { type ReactNode, Suspense } from "react";
@@ -13,12 +6,11 @@ import { type ReactNode, Suspense } from "react";
 import { daysUntil, URGENT_DAYS } from "@/components/applications/shared";
 import { ActivityList } from "@/components/companies/activity-list";
 import { SideSection, Stat } from "@/components/shared/detail-blocks";
-import { isLinkedinUrl, LinkedinIcon } from "@/components/shared/linkedin-icon";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FOLLOW_UP_DAYS, nextStepOf } from "@/lib/applications";
-import { displayHost, initialsOf } from "@/lib/companies";
+import { initialsOf } from "@/lib/companies";
 import { cn } from "@/lib/utils";
 import { loadApplicationOr404 } from "@/server/applications/detail";
 
@@ -268,24 +260,6 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
               <Row label={t("deadlineFull")}>
                 {app.deadline ? longDay(app.deadline) : "—"}
               </Row>
-              {app.jobUrl && (
-                <Row label={t("jobPosting")}>
-                  <a
-                    href={app.jobUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex max-w-full items-center gap-1.5 underline-offset-4 hover:underline"
-                  >
-                    {isLinkedinUrl(app.jobUrl) ? (
-                      <LinkedinIcon className="size-3.5 shrink-0" />
-                    ) : (
-                      <ExternalLink className="size-3.5 shrink-0" aria-hidden />
-                    )}
-                    <span className="truncate">{displayHost(app.jobUrl)}</span>
-                    <span className="sr-only">{t("opensInNewTab")}</span>
-                  </a>
-                </Row>
-              )}
               <Row label={t("added")}>{longDay(app.createdAt)}</Row>
             </dl>
           </MainSection>
