@@ -1,9 +1,10 @@
 import { ChevronRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { type ReactNode, Suspense } from "react";
+import { Suspense } from "react";
 
 import { ActivityList } from "@/components/companies/activity-list";
+import { SideSection, Stat } from "@/components/shared/detail-blocks";
 import { isLinkedinUrl, LinkedinIcon } from "@/components/shared/linkedin-icon";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -264,39 +265,6 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
         </SideSection>
       </aside>
     </div>
-  );
-}
-
-/** One cell of the stat strip: mono label on top, value below. */
-function Stat({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="grid gap-1 px-4 py-3 odd:border-r sm:border-r sm:last:border-r-0 [&:nth-child(-n+2)]:border-b sm:[&:nth-child(-n+2)]:border-b-0">
-      <dt className="font-mono text-2xs tracking-wide text-muted-foreground uppercase">
-        {label}
-      </dt>
-      <dd className="text-lg font-medium">{children}</dd>
-    </div>
-  );
-}
-
-/** A section inside the side container, divided from the next by a rule. */
-function SideSection({
-  title,
-  action,
-  children,
-}: {
-  title: string;
-  action?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section className="grid gap-3 p-4">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-medium">{title}</h2>
-        {action}
-      </div>
-      {children}
-    </section>
   );
 }
 
