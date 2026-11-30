@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { CompanyActions } from "@/components/companies/company-actions";
 import { CompanyLogo } from "@/components/companies/company-logo";
-import { CompanyTabs } from "@/components/companies/company-tabs";
+import { DetailTabs } from "@/components/shared/detail-tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { displayHost } from "@/lib/companies";
 import { companyLogo } from "@/server/companies/favicon";
@@ -31,6 +31,7 @@ async function CompanyHeader({ params }: { params: Promise<{ id: string }> }) {
     getTranslations("companies.detail"),
   ]);
   const logo = await companyLogo(company.website);
+  const base = `/companies/${company.id}`;
 
   return (
     <div className="grid gap-4">
@@ -78,14 +79,22 @@ async function CompanyHeader({ params }: { params: Promise<{ id: string }> }) {
           contactsCount={company.contacts.length}
         />
       </div>
-      <CompanyTabs
-        companyId={company.id}
-        counts={{
-          applications: company.applications.length,
-          contacts: company.contacts.length,
+      <DetailTabs
+        label={t("tabsLabel")}
+        tabs={[
+          {
+            href: base,
+            label: t("tabs.applications"),
+            count: company.applications.length,
+          },
+          {
+            href: `${base}/contacts`,
+            label: t("tabs.contacts"),
+            count: company.contacts.length,
+          },
           // Linked notes arrive with the notes editor (task 11).
-          notes: 0,
-        }}
+          { href: `${base}/notes`, label: t("tabs.notes"), count: 0 },
+        ]}
       />
     </div>
   );
