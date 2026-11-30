@@ -1,0 +1,161 @@
+import "server-only";
+
+import type { Locale } from "@/i18n/config";
+import type { ApplicationStatus } from "@/lib/constants";
+import type {
+  InterviewSummary,
+  StatusChange,
+} from "@/server/applications/detail";
+import type { ContactRow } from "@/server/companies/queries";
+
+// Dev-only sample for the application detail (no session, no database):
+// a believable status history, interviews and notes derived from the
+// application's status and dates, the same on every reload.
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+
+/** [English, Spanish] */
+type Text = [string, string];
+
+const NOTES: Record<ApplicationStatus, Text[]> = {
+  saved: [
+    [
+      "Stack matches well (React, TypeScript). Ask a contact about the team before applying.",
+      "El stack encaja bien (React, TypeScript). Preguntar a algún contacto por el equipo antes de enviar.",
+    ],
+    [
+      "Tailor the CV to the product side: they mention design systems twice.",
+      "Adaptar el CV a la parte de producto: mencionan dos veces design systems.",
+    ],
+  ],
+  applied: [
+    [
+      "Sent with the tailored CV and a short cover letter. Referral from the recruiter's post.",
+      "Enviada con el CV adaptado y una carta breve. Vi la oferta en un post de la recruiter.",
+    ],
+    [
+      "Applied through the careers page. Salary range not published.",
+      "Enviada desde su web de empleo. No publican la banda salarial.",
+    ],
+  ],
+  interview: [
+    [
+      "Recruiter call went well. Technical round focuses on React performance and testing.",
+      "La llamada con la recruiter fue bien. La técnica se centra en rendimiento de React y testing.",
+    ],
+    [
+      "They value accessibility work: bring the design system example.",
+      "Valoran el trabajo de accesibilidad: llevar el ejemplo del design system.",
+    ],
+  ],
+  offer: [
+    [
+      "Offer received. Compare with the current salary and ask about remote days.",
+      "Oferta recibida. Comparar con el salario actual y preguntar por los días de remoto.",
+    ],
+  ],
+  on_hold: [
+    [
+      "Hiring paused until next quarter. Check back in January.",
+      "Contratación en pausa hasta el próximo trimestre. Volver a escribir en enero.",
+    ],
+  ],
+  rejected: [
+    [
+      "They went with a more senior profile. Ask for feedback on the take-home.",
+      "Eligieron un perfil más senior. Pedir feedback de la prueba técnica.",
+    ],
+  ],
+};
+
+export function previewDetailExtras(
+  app: {
+    id: string;
+    status: ApplicationStatus;
+    statusChangedAt: string | null;
+    appliedAt: string | null;
+  },
+  contacts: ContactRow[],
+  locale: Locale,
+): {
+  history: StatusChange[];
+  interviews: InterviewSummary[];
+  notes: string;
+  firstResponseAt: string | null;
+  createdAt: string;
+} {
+  const n = Number.parseInt(app.id.slice(-5), 10);
+  const pick = (text: Text) => (locale === "es" ? text[1] : text[0]);
+  const at = (ms: number) => new Date(ms).toISOString();
+
+  const changed = new Date(app.statusChangedAt ?? Date.now()).getTime();
+  const applied = app.appliedAt ? new Date(app.appliedAt).getTime() : null;
+  const created = (applied ?? changed) - (2 + (n % 4)) * DAY;
+  // Rejections alternate between "after the CV" and "after interviewing".
+  const interviewed =
+    app.status === "interview" ||
+    app.status === "offer" ||
+    (app.status === "rejected" && n % 2 === 0);
+  const firstResponse =
+    applied && app.status !== "applied" ? applied + 2 * DAY : null;
+
+  const path: { to: ApplicationStatus; at: number }[] = [
+    { to: "saved", at: app.status === "saved" ? changed : created },
+  ];
+  if (applied && app.status !== "saved") {
+    path.push({ to: "applied", at: applied });
+    if (interviewed && app.status !== "interview") {
+      path.push({ to: "interview", at: (firstResponse ?? applied) + DAY });
+    }
+    if (app.status !== "applied") path.push({ to: app.status, at: changed });
+  }
+  const history = path.map((step, i) => ({
+    id: `${app.id}-h${i}`,
+    from: i === 0 ? null : path[i - 1].to,
+    to: step.to,
+    at: at(step.at),
+  }));
+
+  const interviewer = (i: number) =>
+    contacts.length ? contacts[i % contacts.length].full_name : null;
+  // Next interview: two days ahead at 10:00, in the user's day.
+  const ahead = new Date(Date.now() + (2 + (n % 3)) * DAY);
+  ahead.setHours(10 + (n % 3) * 2, 0, 0, 0);
+  const done = (i: number, type: InterviewSummary["type"], when: number) => ({
+    id: `${app.id}-i${i}`,
+    type,
+    format: (i % 2 ? "video" : "phone") as InterviewSummary["format"],
+    scheduledAt: at(when),
+    interviewer: interviewer(i),
+    status: "done" as const,
+  });
+
+  const interviews: InterviewSummary[] = [];
+  if (interviewed && firstResponse) {
+    interviews.push(done(0, "hr", firstResponse + DAY));
+    if (app.status === "interview") {
+      interviews.push({
+        id: `${app.id}-i1`,
+        type: n % 2 ? "technical" : "system_design",
+        format: "video",
+        scheduledAt: ahead.toISOString(),
+        interviewer: interviewer(1),
+        status: "scheduled",
+      });
+    }
+    if (app.status === "offer") {
+      interviews.push(done(1, "technical", firstResponse + 4 * DAY));
+      interviews.push(done(2, "behavioral", firstResponse + 7 * DAY));
+    }
+  }
+
+  const notes = NOTES[app.status];
+  return {
+    history,
+    interviews,
+    notes: pick(notes[n % notes.length]),
+    firstResponseAt: firstResponse ? at(firstResponse) : null,
+    createdAt: at(created),
+  };
+}
