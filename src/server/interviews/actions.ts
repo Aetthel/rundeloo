@@ -3,15 +3,24 @@
 import "server-only";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 
 import { appliedDateAfterMove } from "@/lib/applications";
 import { fieldErrorsOf, type FormState } from "@/lib/form-state";
+import {
+  interviewNoteDoc,
+  isNoteOf,
+  NOTE_MOMENTS,
+  type NoteMoment,
+} from "@/lib/interview-notes";
 import { statusAfterInterview } from "@/lib/interviews";
 import { createClient } from "@/lib/supabase/server";
 import { idSchema } from "@/lib/validations/company";
 import {
   type InterviewInput,
   interviewSchema,
+  interviewNoteSchema,
+  noteMomentSchema,
   resultSchema,
   todaySchema,
 } from "@/lib/validations/interview";
@@ -200,7 +209,62 @@ export async function setInterviewResult(
   return { status: "success" };
 }
 
-/** Deletes an interview; its prep checklist goes with it (cascade). */
+/** Saves the short note of one moment; empty text removes it. */
+export async function saveInterviewNote(
+  interviewId: string,
+  moment: NoteMoment,
+  text: string,
+): Promise<FormState> {
+  const parsedMoment = noteMomentSchema.safeParse(moment);
+  if (!idSchema.safeParse(interviewId).success || !parsedMoment.success) {
+    return { status: "error", error: "notFound" };
+  }
+  const parsed = interviewNoteSchema.safeParse(text);
+  if (!parsed.success) return { status: "error", error: "noteTooLong" };
+  if (await servePreviewData()) return { status: "success" };
+
+  const user = await requireUser();
+  const supabase = await createClient();
+  // RLS hides other users' interviews: no row means not found.
+  const { data: interview, error: readError } = await supabase
+    .from("interviews")
+    .select("application_id, notes(id, content)")
+    .eq("id", interviewId)
+    .maybeSingle();
+  if (readError) {
+    console.error("Could not read interview", user.id, readError.code);
+    return { status: "error", error: "saveFailed" };
+  }
+  if (!interview) return { status: "error", error: "notFound" };
+
+  const existing = interview.notes.find((note) =>
+    isNoteOf(note.content, parsedMoment.data),
+  );
+  const content = interviewNoteDoc(parsedMoment.data, parsed.data);
+  const t = await getTranslations("interviews.notes");
+
+  const { error } = !parsed.data
+    ? existing
+      ? await supabase.from("notes").delete().eq("id", existing.id)
+      : { error: null }
+    : existing
+      ? await supabase.from("notes").update({ content }).eq("id", existing.id)
+      : await supabase.from("notes").insert({
+          user_id: user.id,
+          interview_id: interviewId,
+          title: t(`title.${parsedMoment.data}`),
+          content,
+        });
+  if (error) {
+    console.error("Could not save interview note", user.id, error.code);
+    return { status: "error", error: "saveFailed" };
+  }
+
+  refresh(interview.application_id);
+  return { status: "success" };
+}
+
+/** Deletes an interview with its checklist (cascade) and its short notes. */
 export async function deleteInterview(id: string): Promise<FormState> {
   if (!idSchema.safeParse(id).success) {
     return { status: "error", error: "notFound" };
@@ -209,6 +273,15 @@ export async function deleteInterview(id: string): Promise<FormState> {
 
   const user = await requireUser();
   const supabase = await createClient();
+  // Deleting the interview only unlinks its notes, so find them first.
+  const { data: notes, error: readError } = await supabase
+    .from("notes")
+    .select("id, content")
+    .eq("interview_id", id);
+  if (readError) {
+    console.error("Could not read interview notes", user.id, readError.code);
+    return { status: "error", error: "deleteFailed" };
+  }
   const { data, error } = await supabase
     .from("interviews")
     .delete()
@@ -219,6 +292,19 @@ export async function deleteInterview(id: string): Promise<FormState> {
     return { status: "error", error: "deleteFailed" };
   }
   if (!data.length) return { status: "error", error: "notFound" };
+
+  const shortNotes = notes
+    .filter((note) => NOTE_MOMENTS.some((m) => isNoteOf(note.content, m)))
+    .map((note) => note.id);
+  if (shortNotes.length) {
+    const { error: notesError } = await supabase
+      .from("notes")
+      .delete()
+      .in("id", shortNotes);
+    if (notesError) {
+      console.error("Could not delete notes", user.id, notesError.code);
+    }
+  }
 
   refresh(data[0].application_id);
   return { status: "success" };

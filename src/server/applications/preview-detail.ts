@@ -69,6 +69,35 @@ const NOTES: Record<ApplicationStatus, Text[]> = {
   ],
 };
 
+const BEFORE: Text[] = [
+  [
+    "First call: present my profile, salary range and start date.",
+    "Primera llamada: presentar mi perfil, banda salarial y fecha de inicio.",
+  ],
+  [
+    "Review React performance and testing. Bring two questions about the team.",
+    "Repasar rendimiento de React y testing. Llevar dos preguntas sobre el equipo.",
+  ],
+  [
+    "STAR examples: a conflict, a mistake and a project I led.",
+    "Ejemplos STAR: un conflicto, un error y un proyecto que lideré.",
+  ],
+];
+const AFTER: Text[] = [
+  [
+    "Good feeling. They asked about remote work and my notice period. Next step: technical round.",
+    "Buenas sensaciones. Preguntaron por el remoto y el preaviso. Siguiente paso: la técnica.",
+  ],
+  [
+    "Live coding with a list and filters. I ran short of time on the tests.",
+    "Live coding con una lista y filtros. Me faltó tiempo para los tests.",
+  ],
+  [
+    "Talked about how the team works and gives feedback. Very friendly.",
+    "Hablamos de cómo trabaja el equipo y da feedback. Muy cercanos.",
+  ],
+];
+
 export function previewDetailExtras(
   app: {
     id: string;
@@ -131,6 +160,10 @@ export function previewDetailExtras(
     scheduledAt: at(when),
     interviewer: interviewer(i),
     status: "done" as const,
+    notes: {
+      before: pick(BEFORE[i % BEFORE.length]),
+      after: pick(AFTER[i % AFTER.length]),
+    },
   });
 
   const interviews: InterviewSummary[] = [];
@@ -144,6 +177,7 @@ export function previewDetailExtras(
         scheduledAt: ahead.toISOString(),
         interviewer: interviewer(1),
         status: "scheduled",
+        notes: { before: pick(BEFORE[(n + 1) % BEFORE.length]), after: "" },
       });
     }
     if (app.status === "offer") {
