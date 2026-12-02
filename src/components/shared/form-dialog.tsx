@@ -16,8 +16,8 @@ import {
 } from "@/components/ui/dialog";
 
 /**
- * Centered popup that hosts a create/edit form. Same contract as FormSheet:
- * its own `trigger`, or controlled with `open`/`onOpenChange`, with
+ * Centered popup that hosts a create/edit form. Opens from
+ * its own `trigger`, or is controlled with `open`/`onOpenChange`, with
  * `returnFocusTo` when the opener unmounts. The form renders only while open,
  * so each opening starts with fresh state.
  */
