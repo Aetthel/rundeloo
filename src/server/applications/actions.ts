@@ -3,60 +3,71 @@
 import "server-only";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
 
-import { PIPELINE_FUNNEL } from "@/lib/constants";
+import { appliedDateAfterMove } from "@/lib/applications";
 import { fieldErrorsOf, type FormState } from "@/lib/form-state";
 import { createClient } from "@/lib/supabase/server";
 import {
   type ApplicationInput,
   applicationSchema,
+  moveSchema,
 } from "@/lib/validations/application";
 import { idSchema } from "@/lib/validations/company";
 import { requireUser } from "@/server/auth/session";
 import { servePreviewData } from "@/server/preview";
 
-const moveSchema = z.object({
-  id: z.uuid(),
-  status: z.enum(PIPELINE_FUNNEL as [string, ...string[]]),
-});
-
 export type MoveResult = { ok: true } | { ok: false; error: string };
 
 /**
- * Moves an application to another board column. The status history row is
- * written by the database trigger; this only stamps status_changed_at.
+ * Moves an application to another status. Stamps status_changed_at and, when
+ * the application has just been sent, the applied date. The status history
+ * row is written by the database trigger.
  */
 export async function moveApplication(
   id: string,
   status: string,
+  today: string,
 ): Promise<MoveResult> {
-  const parsed = moveSchema.safeParse({ id, status });
+  const parsed = moveSchema.safeParse({ id, status, today });
   if (!parsed.success) return { ok: false, error: "notFound" };
+  const move = parsed.data;
 
   // Dev preview without a session: the board keeps the move in local state only.
   if (await servePreviewData()) return { ok: true };
 
   const user = await requireUser();
   const supabase = await createClient();
-  // RLS hides other users' applications: zero rows updated means not found.
-  const { data, error } = await supabase
+  // RLS hides other users' applications: no row means not found.
+  const { data: current, error: readError } = await supabase
+    .from("applications")
+    .select("applied_at, company_id")
+    .eq("id", move.id)
+    .maybeSingle();
+  if (readError) {
+    console.error("Could not read application", user.id, readError.code);
+    return { ok: false, error: "saveFailed" };
+  }
+  if (!current) return { ok: false, error: "notFound" };
+
+  const { error } = await supabase
     .from("applications")
     .update({
-      status: parsed.data.status as (typeof PIPELINE_FUNNEL)[number],
+      status: move.status,
       status_changed_at: new Date().toISOString(),
+      applied_at: appliedDateAfterMove(
+        move.status,
+        current.applied_at,
+        move.today,
+      ),
     })
-    .eq("id", parsed.data.id)
-    .select("company_id");
-
+    .eq("id", move.id);
   if (error) {
     console.error("Could not move application", user.id, error.code);
     return { ok: false, error: "saveFailed" };
   }
-  if (data.length === 0) return { ok: false, error: "notFound" };
 
   revalidatePath("/applications");
-  revalidatePath(`/companies/${data[0].company_id}`);
+  revalidatePath(`/companies/${current.company_id}`);
   return { ok: true };
 }
 
