@@ -542,8 +542,7 @@
         "save": "Save",
         "create": "Add contact",
         "saving": "Saving…",
-        "cancel": "Cancel",
-        "description": "Only the name is required."
+        "cancel": "Cancel"
       },
       "deleteTitle": "Delete {name}?",
       "deleteBody": "This contact will be removed from the company. You can't undo this.",
