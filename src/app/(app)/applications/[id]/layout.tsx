@@ -99,6 +99,7 @@ async function ApplicationHeader({
             workMode: app.workMode,
             appliedAt: app.appliedAt,
             deadline: app.deadline,
+            nextInterviewAt: null,
             company: {
               id: app.company.id,
               name: app.company.name,

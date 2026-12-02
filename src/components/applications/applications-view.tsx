@@ -168,6 +168,7 @@ export function ApplicationsView({
           workMode,
           appliedAt,
           deadline,
+          nextInterviewAt: null,
           company,
         },
         // The refreshed server list may already include it.
