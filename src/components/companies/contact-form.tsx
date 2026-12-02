@@ -9,7 +9,7 @@ import {
   FormTextarea,
 } from "@/components/shared/form-field";
 import { FormMessage } from "@/components/shared/form-message";
-import { FormSheet } from "@/components/shared/form-sheet";
+import { FormDialog } from "@/components/shared/form-dialog";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { useErrorText } from "@/components/shared/use-error-text";
 import { Button } from "@/components/ui/button";
@@ -27,8 +27,8 @@ import type { ContactRow } from "@/server/companies/queries";
 
 const NO_ROLE = "none";
 
-/** Add or edit a contact of one company, in a side panel. */
-export function ContactFormSheet({
+/** Add or edit a contact of one company, in a centered popup. */
+export function ContactFormDialog({
   companyId,
   contact,
   trigger,
@@ -46,7 +46,7 @@ export function ContactFormSheet({
   const t = useTranslations("companies.contacts.form");
 
   return (
-    <FormSheet
+    <FormDialog
       trigger={trigger}
       open={open}
       onOpenChange={onOpenChange}
@@ -57,7 +57,7 @@ export function ContactFormSheet({
       {(close) => (
         <ContactForm companyId={companyId} contact={contact} onSaved={close} />
       )}
-    </FormSheet>
+    </FormDialog>
   );
 }
 

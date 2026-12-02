@@ -2,7 +2,7 @@ import { Plus, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import { ContactFormSheet } from "@/components/companies/contact-form";
+import { ContactFormDialog } from "@/components/companies/contact-form";
 import { ContactsList } from "@/components/companies/contacts-list";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,7 @@ async function Contacts({ params }: { params: Promise<{ id: string }> }) {
   ]);
 
   const addButton = (
-    <ContactFormSheet
+    <ContactFormDialog
       companyId={company.id}
       trigger={
         <Button>

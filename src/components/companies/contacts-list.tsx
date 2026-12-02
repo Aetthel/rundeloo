@@ -13,7 +13,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useRef, useState } from "react";
 
-import { ContactFormSheet } from "@/components/companies/contact-form";
+import { ContactFormDialog } from "@/components/companies/contact-form";
 import { ConfirmDelete } from "@/components/shared/confirm-delete";
 import { LinkedinIcon } from "@/components/shared/linkedin-icon";
 import { useErrorText } from "@/components/shared/use-error-text";
@@ -194,7 +194,7 @@ function ContactItem({
         </Button>
       </div>
       {/* Outside the dropdown, which unmounts its content when it closes. */}
-      <ContactFormSheet
+      <ContactFormDialog
         companyId={companyId}
         contact={contact}
         open={editOpen}
