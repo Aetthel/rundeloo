@@ -599,7 +599,7 @@
     "delete": {
       "button": "Borrar: {type}",
       "title": "¿Borrar esta entrevista: {type}?",
-      "body": "También se borra su lista de preparación. No se puede deshacer.",
+      "body": "También se borran sus notas y su lista de preparación. No se puede deshacer.",
       "confirm": "Borrar",
       "deleting": "Borrando…"
     },
@@ -612,7 +612,8 @@
       "saveFailed": "No hemos podido guardarla. Inténtalo de nuevo.",
       "deleteFailed": "No hemos podido borrarla. Inténtalo de nuevo.",
       "notFound": "Esta entrevista ya no existe.",
-      "unexpected": "Algo ha fallado. Inténtalo de nuevo."
+      "unexpected": "Algo ha fallado. Inténtalo de nuevo.",
+      "noteTooLong": "Usa 300 caracteres como máximo."
     },
     "markCancelled": "Se canceló",
     "noInterviewer": "Sin entrevistador",
@@ -620,6 +621,28 @@
       "title": "Por hacer",
       "hint": "Lo que tienes por delante",
       "empty": "No hay nada programado."
+    },
+    "notes": {
+      "title": {
+        "before": "Antes de la entrevista",
+        "after": "Después de la entrevista"
+      },
+      "label": {
+        "before": "Qué se va a tratar",
+        "after": "Qué se ha tratado"
+      },
+      "add": {
+        "before": "Añadir qué se va a tratar",
+        "after": "Añadir qué se ha tratado"
+      },
+      "placeholder": {
+        "before": "Temas, preguntas que quieres hacer…",
+        "after": "Un resumen corto de cómo fue…"
+      },
+      "tooLong": "{count} caracteres, el límite es {max}.",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "cancel": "Cancelar"
     }
   }
 }

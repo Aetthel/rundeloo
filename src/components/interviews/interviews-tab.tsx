@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { useErrorText } from "@/components/shared/use-error-text";
 import { Button } from "@/components/ui/button";
+import type { NoteMoment } from "@/lib/interview-notes";
 import { groupInterviews } from "@/lib/interviews";
 import type { InterviewInput } from "@/lib/validations/interview";
 import type { InterviewSummary } from "@/server/applications/detail";
@@ -49,8 +50,24 @@ export function InterviewsTab({
   const save = (id: string, saved: InterviewInput) =>
     setItems((list) => [
       ...list.filter((item) => item.id !== id),
-      { id, ...saved },
+      {
+        id,
+        ...saved,
+        // The form doesn't touch the notes.
+        notes: list.find((item) => item.id === id)?.notes ?? {
+          before: "",
+          after: "",
+        },
+      },
     ]);
+  const setNote = (id: string, moment: NoteMoment, text: string) =>
+    setItems((list) =>
+      list.map((item) =>
+        item.id === id
+          ? { ...item, notes: { ...item.notes, [moment]: text } }
+          : item,
+      ),
+    );
   const setResult = (id: string, result: "done" | "cancelled") => {
     const previous = items;
     setError(undefined);
@@ -118,6 +135,7 @@ export function InterviewsTab({
         variant={variant}
         next={variant === "upcoming" && index === 0}
         onSaved={save}
+        onNote={(moment, text) => setNote(interview.id, moment, text)}
         onResult={(result) => setResult(interview.id, result)}
         onDeleted={() =>
           setItems((all) => all.filter((item) => item.id !== interview.id))

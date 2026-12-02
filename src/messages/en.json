@@ -599,7 +599,7 @@
     "delete": {
       "button": "Delete {type}",
       "title": "Delete this interview: {type}?",
-      "body": "Its preparation list goes with it. This can't be undone.",
+      "body": "Its notes and preparation list go with it. This can't be undone.",
       "confirm": "Delete",
       "deleting": "Deleting…"
     },
@@ -612,7 +612,8 @@
       "saveFailed": "We couldn't save it. Try again.",
       "deleteFailed": "We couldn't delete it. Try again.",
       "notFound": "This interview no longer exists.",
-      "unexpected": "Something went wrong. Try again."
+      "unexpected": "Something went wrong. Try again.",
+      "noteTooLong": "Use 300 characters at most."
     },
     "markCancelled": "It was cancelled",
     "noInterviewer": "Interviewer unknown",
@@ -620,6 +621,28 @@
       "title": "To do",
       "hint": "What you have ahead",
       "empty": "Nothing scheduled."
+    },
+    "notes": {
+      "title": {
+        "before": "Before the interview",
+        "after": "After the interview"
+      },
+      "label": {
+        "before": "What will be covered",
+        "after": "What was covered"
+      },
+      "add": {
+        "before": "Add what will be covered",
+        "after": "Add what was covered"
+      },
+      "placeholder": {
+        "before": "Topics, questions you want to ask…",
+        "after": "A short summary of how it went…"
+      },
+      "tooLong": "{count} characters, the limit is {max}.",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel"
     }
   }
 }
