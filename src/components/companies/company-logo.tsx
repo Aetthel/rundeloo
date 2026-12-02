@@ -1,5 +1,4 @@
-import Image from "next/image";
-
+import { LogoImage } from "@/components/companies/logo-image";
 import { initialsOf } from "@/lib/companies";
 import { cn } from "@/lib/utils";
 
@@ -36,19 +35,7 @@ export function CompanyLogo({
         !logo && "rounded-lg border surface font-medium text-muted-foreground",
       )}
     >
-      {logo ? (
-        // Already inlined as a data URI: nothing for the image optimizer to fetch.
-        <Image
-          src={logo}
-          alt=""
-          width={icon}
-          height={icon}
-          unoptimized
-          className="rounded-sm"
-        />
-      ) : (
-        initialsOf(name)
-      )}
+      {logo ? <LogoImage src={logo} size={icon} /> : initialsOf(name)}
     </span>
   );
 }
