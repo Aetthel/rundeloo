@@ -25,11 +25,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { appliedDateAfterMove } from "@/lib/applications";
 import {
   type ApplicationStatus,
   PIPELINE_FUNNEL,
   type WorkMode,
 } from "@/lib/constants";
+import { toIsoDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import type { ApplicationInput } from "@/lib/validations/application";
 import { moveApplication } from "@/server/applications/actions";
@@ -85,18 +87,24 @@ export function ApplicationsView({
     setMoveError(null);
 
     const previous = items;
+    const today = toIsoDay(new Date());
     // Newest change first, so the moved card lands on top of its column.
     setItems(
       items
         .map((item) =>
           item.id === id
-            ? { ...item, status: next, statusChangedAt: nowIso }
+            ? {
+                ...item,
+                status: next,
+                statusChangedAt: nowIso,
+                appliedAt: appliedDateAfterMove(next, item.appliedAt, today),
+              }
             : item,
         )
         .sort(newestFirst),
     );
     startTransition(async () => {
-      const result = await moveApplication(id, next);
+      const result = await moveApplication(id, next, today);
       if (!result.ok) {
         setItems(previous);
         setMoveError(t("board.drag.failed", { role: card.roleTitle }));

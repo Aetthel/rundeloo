@@ -14,18 +14,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { toIsoDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 /** Local midday, so no time zone shifts the day. */
 const toDate = (iso: string) => new Date(`${iso}T12:00:00`);
-
-/** YYYY-MM-DD of a local date. */
-const toIso = (date: Date) =>
-  [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-");
 
 /** Labelled date with a calendar popover. Submits YYYY-MM-DD, or "" when empty. */
 export function DatePicker({
@@ -33,23 +26,25 @@ export function DatePicker({
   label,
   error,
   required,
-  defaultValue = "",
+  value,
+  onChange,
 }: {
   name: string;
   label: string;
   error?: string;
   required?: boolean;
-  defaultValue?: string;
+  /** YYYY-MM-DD, or "" when empty. */
+  value: string;
+  onChange: (value: string) => void;
 }) {
   const t = useTranslations("common");
   const locale = useLocale();
   const format = useFormatter();
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState(defaultValue);
   const selected = value ? toDate(value) : undefined;
 
   const choose = (next: string) => {
-    setValue(next);
+    onChange(next);
     setOpen(false);
   };
 
@@ -85,7 +80,7 @@ export function DatePicker({
                 required
                 selected={selected}
                 defaultMonth={selected}
-                onSelect={(date: Date) => choose(toIso(date))}
+                onSelect={(date: Date) => choose(toIsoDay(date))}
                 // Month names and the first day of the week follow the language.
                 locale={locale === "es" ? es : enUS}
                 autoFocus

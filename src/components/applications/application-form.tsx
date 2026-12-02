@@ -19,12 +19,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { briefRoleTitle, ROLE_TITLE_MAX } from "@/lib/applications";
+import {
+  appliedDateAfterMove,
+  briefRoleTitle,
+  ROLE_TITLE_MAX,
+} from "@/lib/applications";
 import {
   type ApplicationStatus,
   PIPELINE_FUNNEL,
   type WorkMode,
 } from "@/lib/constants";
+import { toIsoDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import type { ApplicationInput } from "@/lib/validations/application";
 import {
@@ -70,14 +75,23 @@ export function ApplicationForm({
   );
 
   const [status, setStatus] = useState(card?.status ?? initialStatus);
+  const [appliedAt, setAppliedAt] = useState(
+    card
+      ? (card.appliedAt?.slice(0, 10) ?? "")
+      : (appliedDateAfterMove(initialStatus, null, toIsoDay(new Date())) ?? ""),
+  );
+  const [deadline, setDeadline] = useState(card?.deadline ?? "");
+  // A status that means "sent" fills today's date; the user can change it.
+  const changeStatus = (next: ApplicationStatus) => {
+    setStatus(next);
+    setAppliedAt(
+      appliedDateAfterMove(next, appliedAt || null, toIsoDay(new Date())) ?? "",
+    );
+  };
   // Counts what gets saved, so red always means the form will refuse it.
   const [role, setRole] = useState(card?.roleTitle ?? "");
   const roleLength = briefRoleTitle(role).length;
   const roleTooLong = roleLength > ROLE_TITLE_MAX;
-
-  // Anything past "Saved" has been sent: today unless the user says otherwise.
-  const newAppliedAt =
-    initialStatus === "saved" ? null : new Date().toLocaleDateString("sv");
 
   const error = state.status === "error" ? state : undefined;
   // After a failed submit, show what was typed; otherwise the saved values.
@@ -181,7 +195,7 @@ export function ApplicationForm({
             <Select
               name="status"
               value={status}
-              onValueChange={(next) => setStatus(next as ApplicationStatus)}
+              onValueChange={(next) => changeStatus(next as ApplicationStatus)}
             >
               <SelectTrigger id={control.id} className="w-full">
                 <SelectValue />
@@ -235,16 +249,15 @@ export function ApplicationForm({
           // A saved application hasn't been sent yet.
           required={status !== "saved"}
           label={t("applied")}
-          defaultValue={value(
-            "appliedAt",
-            card ? card.appliedAt?.slice(0, 10) : newAppliedAt,
-          )}
+          value={appliedAt}
+          onChange={setAppliedAt}
           error={fieldError("appliedAt")}
         />
         <DatePicker
           name="deadline"
           label={t("deadline")}
-          defaultValue={value("deadline", card?.deadline)}
+          value={deadline}
+          onChange={setDeadline}
           error={fieldError("deadline")}
         />
       </div>

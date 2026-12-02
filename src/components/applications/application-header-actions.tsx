@@ -30,6 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { type ApplicationStatus, PIPELINE_FUNNEL } from "@/lib/constants";
+import { toIsoDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import {
   deleteApplication,
@@ -64,7 +65,7 @@ export function ApplicationHeaderActions({
     setStatus(next);
     setStatusError(undefined);
     startTransition(async () => {
-      const result = await moveApplication(card.id, next);
+      const result = await moveApplication(card.id, next, toIsoDay(new Date()));
       if (result.ok) router.refresh();
       else {
         setStatus(previous);
