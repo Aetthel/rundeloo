@@ -73,14 +73,26 @@ describe("applicationSchema", () => {
     });
   });
 
-  it("only needs the applied date once the application is sent", () => {
-    const unsent = { ...valid, appliedAt: "" };
-    expect(
-      applicationSchema.parse({ ...unsent, status: "saved" }).appliedAt,
-    ).toBeNull();
-    const result = applicationSchema.safeParse(unsent);
-    expect(result.error?.issues[0]?.message).toBe("appliedAtRequired");
-  });
+  it.each(["saved", "on_hold", "rejected"])(
+    "does not need the applied date when %s",
+    (status) => {
+      expect(
+        applicationSchema.parse({ ...valid, status, appliedAt: "" }).appliedAt,
+      ).toBeNull();
+    },
+  );
+
+  it.each(["applied", "interview", "offer"])(
+    "needs the applied date when %s",
+    (status) => {
+      const result = applicationSchema.safeParse({
+        ...valid,
+        status,
+        appliedAt: "",
+      });
+      expect(result.error?.issues[0]?.message).toBe("appliedAtRequired");
+    },
+  );
 
   it("reports every missing field at once", () => {
     const result = applicationSchema.safeParse({

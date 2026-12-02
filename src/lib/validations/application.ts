@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { briefRoleTitle, ROLE_TITLE_MAX } from "@/lib/applications";
+import {
+  briefRoleTitle,
+  isSentStatus,
+  ROLE_TITLE_MAX,
+} from "@/lib/applications";
 import { normalizeWebsite } from "@/lib/companies";
 import { type ApplicationStatus, PIPELINE_FUNNEL } from "@/lib/constants";
 
@@ -49,7 +53,7 @@ export const moveSchema = z.object({
 
 /**
  * Every field the create and edit forms send. All required except the
- * deadline, and the applied date while the application is only saved.
+ * deadline, and the applied date unless the status means it was sent.
  */
 export const applicationSchema = z
   .strictObject({
@@ -75,7 +79,7 @@ export const applicationSchema = z
         return url;
       }),
   })
-  .refine((data) => data.status === "saved" || data.appliedAt !== null, {
+  .refine((data) => !isSentStatus(data.status) || data.appliedAt !== null, {
     path: ["appliedAt"],
     message: "appliedAtRequired",
     // Also when other fields fail, so every error shows at once.
