@@ -38,6 +38,15 @@ const optionalDate = z
     return value;
   });
 
+/** A status change; `today` is the user's local day, which the server can't know. */
+export const moveSchema = z.object({
+  id: z.uuid(),
+  status: z.enum(
+    PIPELINE_FUNNEL as [ApplicationStatus, ...ApplicationStatus[]],
+  ),
+  today: z.iso.date(),
+});
+
 /**
  * Every field the create and edit forms send. All required except the
  * deadline, and the applied date while the application is only saved.

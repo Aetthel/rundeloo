@@ -64,3 +64,19 @@ export function nextStepOf(
       return null;
   }
 }
+
+// Reaching these means the application was sent. On hold and rejected don't:
+// a saved posting can close before applying.
+const SENT = ["applied", "interview", "offer"];
+
+/**
+ * Applied date after a status change: today when the application has just been
+ * sent and has no date yet. A date the user already set is never replaced.
+ */
+export function appliedDateAfterMove(
+  status: string,
+  appliedAt: string | null,
+  today: string,
+): string | null {
+  return appliedAt ?? (SENT.includes(status) ? today : null);
+}
