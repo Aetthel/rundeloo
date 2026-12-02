@@ -87,6 +87,7 @@ describe("applicationSchema", () => {
     ["appliedAt", "2026-02-30", "invalidDate"],
     ["deadline", "tomorrow", "invalidDate"],
     ["jobUrl", "not a link", "invalidUrl"],
+    ["companyId", "", "companyRequired"],
     ["status", "hired", undefined],
   ])("rejects %s = %s", (field, value, message) => {
     const result = applicationSchema.safeParse({ ...valid, [field]: value });

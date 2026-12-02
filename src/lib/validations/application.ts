@@ -40,7 +40,7 @@ const optionalDate = z
 
 /** Every field the table shows, as the edit form sends them. */
 export const applicationSchema = z.strictObject({
-  companyId: z.uuid("notFound"),
+  companyId: z.uuid("companyRequired"),
   roleTitle: roleTitleSchema,
   status: z.enum(
     PIPELINE_FUNNEL as [ApplicationStatus, ...ApplicationStatus[]],

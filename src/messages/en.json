@@ -266,7 +266,8 @@
         "dropped": "{role} moved to {stage}.",
         "cancelled": "Move cancelled. {role} stays where it was.",
         "failed": "Could not move {role}. It is back in its column; try again."
-      }
+      },
+      "add": "Add to {stage}"
     },
     "errors": {
       "roleTitleRequired": "Write the role.",
@@ -277,7 +278,8 @@
       "saveFailed": "We couldn't save it. Try again.",
       "deleteFailed": "We couldn't delete it. Try again.",
       "notFound": "This application no longer exists.",
-      "unexpected": "Something went wrong. Try again."
+      "unexpected": "Something went wrong. Try again.",
+      "companyRequired": "Choose a company."
     },
     "view": {
       "label": "View",
@@ -339,7 +341,11 @@
       "jobUrlPlaceholder": "linkedin.com/jobs/view/…",
       "save": "Save",
       "saving": "Saving…",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "createTitle": "Add application",
+      "create": "Add application",
+      "companyPlaceholder": "Choose a company",
+      "newCompany": "Not listed? Add it in Companies"
     },
     "delete": {
       "button": "Delete {role}",

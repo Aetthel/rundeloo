@@ -18,10 +18,8 @@ import {
   newestFirst,
   URGENT_DAYS,
 } from "@/components/applications/shared";
-import {
-  ApplicationRowActions,
-  type CompanyOption,
-} from "@/components/applications/application-row-actions";
+import type { CompanyOption } from "@/components/applications/application-form";
+import { ApplicationRowActions } from "@/components/applications/application-row-actions";
 import { CompanyLogo } from "@/components/companies/company-logo";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";

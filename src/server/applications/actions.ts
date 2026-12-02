@@ -79,10 +79,61 @@ function readApplication(formData: FormData) {
   );
 }
 
-/** Success carries the saved values, so the table updates without a reload. */
+/** Success carries the saved values, so both views update without a reload. */
 export type SaveApplicationState =
   | Exclude<FormState, { status: "success" }>
-  | { status: "success"; saved: ApplicationInput };
+  | { status: "success"; id: string; saved: ApplicationInput };
+
+/** Adds an application to one of the user's companies. */
+export async function createApplication(
+  _prev: SaveApplicationState,
+  formData: FormData,
+): Promise<SaveApplicationState> {
+  const values = readApplication(formData);
+  const parsed = applicationSchema.safeParse(values);
+  if (!parsed.success) {
+    return {
+      status: "error",
+      fieldErrors: fieldErrorsOf(parsed.error),
+      values,
+    };
+  }
+  const saved = parsed.data;
+
+  // Dev preview without a session: the new card lives in local state only.
+  if (await servePreviewData()) {
+    return { status: "success", id: crypto.randomUUID(), saved };
+  }
+
+  const user = await requireUser();
+  const supabase = await createClient();
+  // RLS refuses a company that isn't the user's. The status history row is
+  // written by the database trigger.
+  const { data, error } = await supabase
+    .from("applications")
+    .insert({
+      company_id: saved.companyId,
+      role_title: saved.roleTitle,
+      status: saved.status,
+      status_changed_at: new Date().toISOString(),
+      work_mode: saved.workMode,
+      applied_at: saved.appliedAt,
+      deadline: saved.deadline,
+      job_url: saved.jobUrl,
+    })
+    .select("id")
+    .single();
+
+  if (error) {
+    console.error("Could not create application", user.id, error.code);
+    return { status: "error", error: "saveFailed", values };
+  }
+
+  revalidatePath("/applications");
+  revalidatePath("/companies");
+  revalidatePath(`/companies/${saved.companyId}`);
+  return { status: "success", id: data.id, saved };
+}
 
 /** Bound to the application id in the edit popup of the table. */
 export async function updateApplication(
@@ -105,7 +156,7 @@ export async function updateApplication(
   const saved = parsed.data;
 
   // Dev preview without a session: the table keeps the change locally only.
-  if (await servePreviewData()) return { status: "success", saved };
+  if (await servePreviewData()) return { status: "success", id, saved };
 
   const user = await requireUser();
   const supabase = await createClient();
@@ -149,7 +200,7 @@ export async function updateApplication(
   if (saved.companyId !== current.company_id) {
     revalidatePath(`/companies/${saved.companyId}`);
   }
-  return { status: "success", saved };
+  return { status: "success", id, saved };
 }
 
 /** Deletes an application; its status history goes with it (cascade). */
