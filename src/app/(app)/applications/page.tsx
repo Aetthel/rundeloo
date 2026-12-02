@@ -2,10 +2,15 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ApplicationsView } from "@/components/applications/applications-view";
+import {
+  CreateApplicationButton,
+  CreateApplicationProvider,
+} from "@/components/applications/create-application";
 import { ViewToggle } from "@/components/applications/view-toggle";
 import { PageHeader } from "@/components/shared/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listApplications } from "@/server/applications/queries";
+import { listCompanies } from "@/server/companies/queries";
 
 /** Applications: board (screen 08) or table (09), picked with `?view=`. */
 export default async function ApplicationsPage() {
@@ -15,27 +20,41 @@ export default async function ApplicationsPage() {
   ]);
 
   return (
-    <>
+    <CreateApplicationProvider>
       <PageHeader
         title={tNav("items.applications")}
         description={t("description")}
         actions={
-          // Reads the URL, so it waits for the request like the view does.
-          <Suspense fallback={<Skeleton className="h-8 w-40 rounded-lg" />}>
-            <ViewToggle />
-          </Suspense>
+          <>
+            {/* Reads the URL, so it waits for the request like the view does. */}
+            <Suspense fallback={<Skeleton className="h-8 w-40 rounded-lg" />}>
+              <ViewToggle />
+            </Suspense>
+            <CreateApplicationButton />
+          </>
         }
       />
       <Suspense fallback={<ViewSkeleton />}>
         <View />
       </Suspense>
-    </>
+    </CreateApplicationProvider>
   );
 }
 
 async function View() {
-  const cards = await listApplications();
-  return <ApplicationsView cards={cards} now={new Date().toISOString()} />;
+  const [cards, companies] = await Promise.all([
+    listApplications(),
+    listCompanies(),
+  ]);
+  return (
+    <ApplicationsView
+      cards={cards}
+      companies={companies
+        .map(({ id, name, logo }) => ({ id, name, logo }))
+        .sort((a, b) => a.name.localeCompare(b.name))}
+      now={new Date().toISOString()}
+    />
+  );
 }
 
 function ViewSkeleton() {
