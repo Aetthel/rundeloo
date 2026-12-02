@@ -2,7 +2,7 @@
 
 import { Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import {
   ApplicationForm,
@@ -10,9 +10,8 @@ import {
 } from "@/components/applications/application-form";
 import { ConfirmDelete } from "@/components/shared/confirm-delete";
 import { FormDialog } from "@/components/shared/form-dialog";
+import { IconButton } from "@/components/shared/icon-button";
 import { useErrorText } from "@/components/shared/use-error-text";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import type { ApplicationInput } from "@/lib/validations/application";
 import { deleteApplication } from "@/server/applications/actions";
 import type { ApplicationCard } from "@/server/applications/queries";
@@ -91,31 +90,5 @@ export function ApplicationRowActions({
         }}
       />
     </div>
-  );
-}
-
-function IconButton({
-  label,
-  className,
-  children,
-  ...props
-}: {
-  label: string;
-  children: ReactNode;
-} & React.ComponentProps<typeof Button>) {
-  return (
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      aria-label={label}
-      title={label}
-      className={cn(
-        "text-muted-foreground hover:bg-foreground/10 hover:text-foreground",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </Button>
   );
 }
