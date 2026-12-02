@@ -17,11 +17,12 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, Plus } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { useCreateApplication } from "@/components/applications/create-application";
 import { JobLink } from "@/components/applications/job-link";
 import {
   DOT_CLASS,
@@ -213,6 +214,7 @@ function Column({
 }) {
   const t = useTranslations("applications.board");
   const { setNodeRef, isOver } = useDroppable({ id: status });
+  const { open: openCreate } = useCreateApplication();
   const hidden = total - COLUMN_CAP;
 
   return (
@@ -226,14 +228,28 @@ function Column({
         isOver && "bg-foreground/5 ring-1 ring-foreground/15",
       )}
     >
-      <h2 className="flex h-7 items-center gap-2 px-1 text-sm font-medium">
-        <span
-          className={cn("size-2 rounded-full", DOT_CLASS[status])}
-          aria-hidden
-        />
-        <span className="truncate">{label}</span>
-        <span className="font-mono text-xs text-muted-foreground">{total}</span>
-      </h2>
+      <div className="flex items-center justify-between gap-1">
+        <h2 className="flex h-7 min-w-0 items-center gap-2 px-1 text-sm font-medium">
+          <span
+            className={cn("size-2 rounded-full", DOT_CLASS[status])}
+            aria-hidden
+          />
+          <span className="truncate">{label}</span>
+          <span className="font-mono text-xs text-muted-foreground">
+            {total}
+          </span>
+        </h2>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          className="mr-1 text-muted-foreground"
+          aria-label={t("add", { stage: label })}
+          title={t("add", { stage: label })}
+          onClick={(event) => openCreate(status, event.currentTarget)}
+        >
+          <Plus aria-hidden />
+        </Button>
+      </div>
 
       {total === 0 ? (
         <p className="rounded-lg border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">

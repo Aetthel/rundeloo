@@ -4,8 +4,10 @@ import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useMemo, useState, useTransition } from "react";
 
+import type { CompanyOption } from "@/components/applications/application-form";
 import { ApplicationsBoard } from "@/components/applications/applications-board";
 import { ApplicationsTable } from "@/components/applications/applications-table";
+import { CreateApplicationDialog } from "@/components/applications/create-application";
 import {
   DAY,
   DOT_CLASS,
@@ -45,9 +47,12 @@ type AppliedRange = "any" | "last7" | "last30" | "older";
  */
 export function ApplicationsView({
   cards,
+  companies: allCompanies,
   now: nowIso,
 }: {
   cards: ApplicationCard[];
+  /** Every company of the user, also those without applications. */
+  companies: CompanyOption[];
   now: string;
 }) {
   const t = useTranslations("applications");
@@ -106,7 +111,7 @@ export function ApplicationsView({
 
   /** Applies a saved edit locally: the server already has it, or it's the preview. */
   const applySaved = (id: string, saved: ApplicationInput) => {
-    const company = companies.find((c) => c.id === saved.companyId);
+    const company = allCompanies.find((c) => c.id === saved.companyId);
     setItems((list) =>
       list
         .map((item) =>
@@ -130,6 +135,39 @@ export function ApplicationsView({
   };
   const removeCard = (id: string) =>
     setItems((list) => list.filter((item) => item.id !== id));
+
+  const clearFilters = () => {
+    setQuery("");
+    setCompanyId("all");
+    setStatus("all");
+    setMode("all");
+    setApplied("any");
+  };
+
+  /** Adds a created application; clears the filters so it can be seen. */
+  const addCreated = (id: string, saved: ApplicationInput) => {
+    const company = allCompanies.find((c) => c.id === saved.companyId);
+    if (!company) return;
+    const { roleTitle, status, workMode, appliedAt, deadline, jobUrl } = saved;
+    setItems((list) =>
+      [
+        {
+          id,
+          roleTitle,
+          status,
+          statusChangedAt: nowIso,
+          jobUrl,
+          workMode,
+          appliedAt,
+          deadline,
+          company,
+        },
+        // The refreshed server list may already include it.
+        ...list.filter((item) => item.id !== id),
+      ].sort(newestFirst),
+    );
+    clearFilters();
+  };
 
   // The status filter belongs to the table: on the board, columns are statuses.
   const statusFilter = view === "table" ? status : "all";
@@ -160,14 +198,6 @@ export function ApplicationsView({
     mode !== "all" ||
     applied !== "any";
 
-  const clearFilters = () => {
-    setQuery("");
-    setCompanyId("all");
-    setStatus("all");
-    setMode("all");
-    setApplied("any");
-  };
-
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -196,7 +226,11 @@ export function ApplicationsView({
           <SelectContent {...MENU}>
             <SelectItem value="all">{t("filters.allCompanies")}</SelectItem>
             {companies.map((company) => (
-              <SelectItem key={company.id} value={company.id}>
+              <SelectItem
+                key={company.id}
+                value={company.id}
+                textValue={company.name}
+              >
                 <CompanyLogo
                   name={company.name}
                   logo={company.logo}
@@ -291,13 +325,18 @@ export function ApplicationsView({
         </p>
       )}
 
+      <CreateApplicationDialog
+        companies={allCompanies}
+        onCreated={addCreated}
+      />
+
       {view === "board" ? (
         <ApplicationsBoard cards={filtered} now={now} onMove={move} />
       ) : (
         <ApplicationsTable
           cards={filtered}
           now={now}
-          companies={companies}
+          companies={allCompanies}
           onSaved={applySaved}
           onDeleted={removeCard}
         />
