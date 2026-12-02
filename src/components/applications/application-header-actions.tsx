@@ -54,6 +54,12 @@ export function ApplicationHeaderActions({
   const errorText = useErrorText("applications.errors");
   const router = useRouter();
   const [status, setStatus] = useState(card.status);
+  // Follows the server when the status changes elsewhere on the page.
+  const [serverStatus, setServerStatus] = useState(card.status);
+  if (card.status !== serverStatus) {
+    setServerStatus(card.status);
+    setStatus(card.status);
+  }
   const [statusError, setStatusError] = useState<string>();
   const [, startTransition] = useTransition();
   const [confirmOpen, setConfirmOpen] = useState(false);
