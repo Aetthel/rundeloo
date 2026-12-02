@@ -55,7 +55,7 @@ Binding decisions. This file is the single source of truth (the Notion Decision 
 
 ## Companies (2026-11-19)
 
-- **Create and edit forms open in a side sheet** (`FormSheet`), the pattern M1 reuses. Delete asks in an `AlertDialog` that names what goes with it (cascade).
+- **Create and edit forms open in a centered popup** (`FormDialog`), the pattern M1 reuses. Side sheets were dropped on 2026-12-02. Delete asks in an `AlertDialog` that names what goes with it (cascade).
 - **Company logos are favicons fetched by our server** from DuckDuckGo's icon service, cached for weeks per host (`"use cache"`) and inlined as data URIs. The user's browser never contacts a third party; only the host is sent. Initials when there is none. No Route Handler needed.
 - **Websites are normalized** to `https://` and only http(s) URLs are stored; LinkedIn fields must point to linkedin.com.
 - **Derived columns** (best stage, counts, last activity) are computed in `listCompanies()`; best stage follows `PIPELINE_PRIORITY` in `src/lib/constants.ts`.
