@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { INTERVIEW_NOTE_MAX, NOTE_MOMENTS } from "@/lib/interview-notes";
+
 // Error messages are i18n keys under "interviews.errors".
 
 export const INTERVIEW_TYPES = [
@@ -41,6 +43,13 @@ export const interviewSchema = z
     scheduledAt,
     interviewer,
   }));
+
+/** Short note of an interview; empty means no note. */
+export const interviewNoteSchema = z
+  .string()
+  .trim()
+  .max(INTERVIEW_NOTE_MAX, "noteTooLong");
+export const noteMomentSchema = z.enum(NOTE_MOMENTS);
 
 /** Result given to an interview in one click. */
 export const resultSchema = z.enum(["done", "cancelled"]);
