@@ -542,8 +542,7 @@
         "save": "Guardar",
         "create": "Añadir contacto",
         "saving": "Guardando…",
-        "cancel": "Cancelar",
-        "description": "Solo el nombre es obligatorio."
+        "cancel": "Cancelar"
       },
       "deleteTitle": "¿Borrar a {name}?",
       "deleteBody": "Este contacto se quitará de la empresa. No se puede deshacer.",

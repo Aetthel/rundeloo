@@ -1,7 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type ReactNode, type RefObject, useActionState } from "react";
+import {
+  type ReactNode,
+  type RefObject,
+  startTransition,
+  useActionState,
+} from "react";
 
 import {
   FieldShell,
@@ -52,7 +57,6 @@ export function ContactFormDialog({
       onOpenChange={onOpenChange}
       returnFocusTo={returnFocusTo}
       title={contact ? t("editTitle") : t("createTitle")}
-      description={t("description")}
     >
       {(close) => (
         <ContactForm companyId={companyId} contact={contact} onSaved={close} />
@@ -106,7 +110,12 @@ function ContactForm({
 
   return (
     <form
-      action={formAction}
+      // Not `action`: React would reset the role after a failed submit.
+      onSubmit={(event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        startTransition(() => formAction(formData));
+      }}
       className="grid gap-4"
       autoComplete="off"
       noValidate
