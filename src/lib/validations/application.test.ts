@@ -73,14 +73,32 @@ describe("applicationSchema", () => {
     });
   });
 
-  it("turns the empty work mode and link into null", () => {
-    const result = applicationSchema.parse({
-      ...valid,
-      workMode: "none",
+  it("only needs the applied date once the application is sent", () => {
+    const unsent = { ...valid, appliedAt: "" };
+    expect(
+      applicationSchema.parse({ ...unsent, status: "saved" }).appliedAt,
+    ).toBeNull();
+    const result = applicationSchema.safeParse(unsent);
+    expect(result.error?.issues[0]?.message).toBe("appliedAtRequired");
+  });
+
+  it("reports every missing field at once", () => {
+    const result = applicationSchema.safeParse({
+      companyId: "",
+      roleTitle: "",
+      status: "applied",
+      workMode: "",
+      appliedAt: "",
+      deadline: "",
       jobUrl: "",
     });
-    expect(result.workMode).toBeNull();
-    expect(result.jobUrl).toBeNull();
+    expect(result.error?.issues.map((issue) => issue.message).sort()).toEqual([
+      "appliedAtRequired",
+      "companyRequired",
+      "jobUrlRequired",
+      "roleTitleRequired",
+      "workModeRequired",
+    ]);
   });
 
   it.each([
@@ -88,6 +106,8 @@ describe("applicationSchema", () => {
     ["deadline", "tomorrow", "invalidDate"],
     ["jobUrl", "not a link", "invalidUrl"],
     ["companyId", "", "companyRequired"],
+    ["workMode", "none", "workModeRequired"],
+    ["jobUrl", " ", "jobUrlRequired"],
     ["status", "hired", undefined],
   ])("rejects %s = %s", (field, value, message) => {
     const result = applicationSchema.safeParse({ ...valid, [field]: value });

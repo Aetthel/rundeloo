@@ -281,7 +281,10 @@
       "deleteFailed": "We couldn't delete it. Try again.",
       "notFound": "This application no longer exists.",
       "unexpected": "Something went wrong. Try again.",
-      "companyRequired": "Choose a company."
+      "companyRequired": "Choose a company.",
+      "workModeRequired": "Choose a work mode.",
+      "appliedAtRequired": "Pick the date you applied.",
+      "jobUrlRequired": "Add the link to the job posting."
     },
     "view": {
       "label": "View",
@@ -335,7 +338,6 @@
       "company": "Company",
       "status": "Status",
       "mode": "Work mode",
-      "noMode": "Not set",
       "applied": "Date applied",
       "deadline": "Deadline",
       "jobUrl": "Job posting link",
@@ -347,7 +349,9 @@
       "create": "Add application",
       "companyPlaceholder": "Choose a company",
       "newCompany": "Not listed? Add it in Companies",
-      "roleTooLong": "{count} characters, the limit is {max}."
+      "roleTooLong": "{count} characters, the limit is {max}.",
+      "modePlaceholder": "Choose a work mode",
+      "optional": "{label} (optional)"
     },
     "delete": {
       "button": "Delete {role}",

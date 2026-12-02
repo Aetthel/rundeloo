@@ -38,32 +38,39 @@ const optionalDate = z
     return value;
   });
 
-/** Every field the table shows, as the edit form sends them. */
-export const applicationSchema = z.strictObject({
-  companyId: z.uuid("companyRequired"),
-  roleTitle: roleTitleSchema,
-  status: z.enum(
-    PIPELINE_FUNNEL as [ApplicationStatus, ...ApplicationStatus[]],
-  ),
-  // "none" is the select's empty option.
-  workMode: z
-    .enum(["remote", "hybrid", "onsite", "none"])
-    .transform((value) => (value === "none" ? null : value)),
-  appliedAt: optionalDate,
-  deadline: optionalDate,
-  jobUrl: z
-    .string()
-    .trim()
-    .max(500, "tooLong")
-    .transform((value, ctx) => {
-      if (!value) return null;
-      const url = normalizeWebsite(value);
-      if (!url) {
-        ctx.addIssue({ code: "custom", message: "invalidUrl" });
-        return z.NEVER;
-      }
-      return url;
-    }),
-});
+/**
+ * Every field the create and edit forms send. All required except the
+ * deadline, and the applied date while the application is only saved.
+ */
+export const applicationSchema = z
+  .strictObject({
+    companyId: z.uuid("companyRequired"),
+    roleTitle: roleTitleSchema,
+    status: z.enum(
+      PIPELINE_FUNNEL as [ApplicationStatus, ...ApplicationStatus[]],
+    ),
+    workMode: z.enum(["remote", "hybrid", "onsite"], "workModeRequired"),
+    appliedAt: optionalDate,
+    deadline: optionalDate,
+    jobUrl: z
+      .string()
+      .trim()
+      .min(1, "jobUrlRequired")
+      .max(500, "tooLong")
+      .transform((value, ctx) => {
+        const url = normalizeWebsite(value);
+        if (!url) {
+          ctx.addIssue({ code: "custom", message: "invalidUrl" });
+          return z.NEVER;
+        }
+        return url;
+      }),
+  })
+  .refine((data) => data.status === "saved" || data.appliedAt !== null, {
+    path: ["appliedAt"],
+    message: "appliedAtRequired",
+    // Also when other fields fail, so every error shows at once.
+    when: () => true,
+  });
 
 export type ApplicationInput = z.output<typeof applicationSchema>;
