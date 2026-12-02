@@ -79,7 +79,12 @@ export function InterviewForm({
     async (prev: SaveInterviewState, formData: FormData) => {
       const result = interview
         ? await updateInterview(interview.id, prev, formData)
-        : await createInterview(applicationId, prev, formData);
+        : await createInterview(
+            applicationId,
+            toIsoDay(new Date()),
+            prev,
+            formData,
+          );
       if (result.status === "success") onSaved(result.id, result.saved);
       return result;
     },

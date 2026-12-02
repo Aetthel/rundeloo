@@ -566,32 +566,15 @@
     }
   },
   "interviews": {
-    "label": "Interviews of this application",
-    "title": "Interviews",
-    "noData": "No data",
     "untyped": "Interview",
-    "upcoming": "Upcoming",
-    "upcomingEmpty": "No interviews scheduled.",
-    "past": "Past",
+    "past": {
+      "title": "Done",
+      "hint": "What you have already been through",
+      "empty": "No interviews done yet."
+    },
     "pending": "How did it go?",
-    "markDone": "Mark {type} as done",
+    "markDone": "Mark as done",
     "edit": "Edit {type}",
-    "stats": {
-      "next": "Next",
-      "none": "Not scheduled",
-      "scheduled": "Scheduled",
-      "done": "Done",
-      "cancelled": "Cancelled"
-    },
-    "columns": {
-      "date": "Date",
-      "when": "When",
-      "type": "Type",
-      "format": "Format",
-      "interviewer": "Interviewer",
-      "status": "Status",
-      "actions": "Actions"
-    },
     "empty": {
       "title": "No interviews yet",
       "body": "Schedule the first one and it will show on the board too."
@@ -630,6 +613,13 @@
       "deleteFailed": "We couldn't delete it. Try again.",
       "notFound": "This interview no longer exists.",
       "unexpected": "Something went wrong. Try again."
+    },
+    "markCancelled": "It was cancelled",
+    "noInterviewer": "Interviewer unknown",
+    "todo": {
+      "title": "To do",
+      "hint": "What you have ahead",
+      "empty": "Nothing scheduled."
     }
   }
 }
