@@ -6,6 +6,7 @@ import { type ReactNode, Suspense } from "react";
 import { daysUntil, URGENT_DAYS } from "@/components/applications/shared";
 import { ActivityList } from "@/components/companies/activity-list";
 import { SideSection, Stat } from "@/components/shared/detail-blocks";
+import { LocalDateTime } from "@/components/shared/local-date-time";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -203,13 +204,16 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
                 })}
               </h2>
               <p className="text-sm text-muted-foreground">
-                {format.dateTime(new Date(next.scheduledAt), {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
+                <LocalDateTime
+                  value={next.scheduledAt}
+                  options={{
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }}
+                />
                 {next.format && ` · ${tFormat(next.format)}`}
                 {next.interviewer &&
                   ` · ${t("interviewWith", { name: next.interviewer })}`}
