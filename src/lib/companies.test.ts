@@ -7,7 +7,6 @@ import {
   latestDate,
   normalizeWebsite,
   stageRank,
-  linkedinCompanySearch,
 } from "@/lib/companies";
 
 describe("bestStage", () => {
@@ -70,13 +69,5 @@ describe("initialsOf", () => {
     ["  ", "?"],
   ])("%s → %s", (name, expected) => {
     expect(initialsOf(name)).toBe(expected);
-  });
-});
-
-describe("linkedinCompanySearch", () => {
-  it("escapes the company name", () => {
-    expect(linkedinCompanySearch(" Johnson & Johnson ")).toBe(
-      "https://www.linkedin.com/search/results/companies/?keywords=Johnson+%26+Johnson",
-    );
   });
 });
