@@ -99,83 +99,84 @@ export function ApplicationForm({
       noValidate
     >
       <FormMessage message={errorText(error?.error)} />
-      <FormField
-        name="roleTitle"
-        label={t("role")}
-        labelAction={
-          <span
-            className={cn(
-              "font-mono text-xs text-muted-foreground",
-              roleTooLong && "font-medium text-destructive",
-            )}
-          >
-            <span aria-hidden>
-              {roleLength}/{ROLE_TITLE_MAX}
-            </span>
-            {/* Always mounted, so going over the limit is announced. */}
-            <span role="status" className="sr-only">
-              {roleTooLong &&
-                t("roleTooLong", { count: roleLength, max: ROLE_TITLE_MAX })}
-            </span>
-          </span>
-        }
-        onChange={(event) => setRole(event.target.value)}
-        placeholder={t("rolePlaceholder")}
-        required
-        maxLength={80}
-        defaultValue={value("roleTitle", card?.roleTitle)}
-        error={fieldError("roleTitle")}
-      />
-      <FieldShell
-        name="companyId"
-        label={t("company")}
-        error={fieldError("companyId")}
-        labelAction={
-          !card && (
-            <Link
-              href="/companies"
-              className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+      <div className="grid items-start gap-4 sm:grid-cols-2">
+        <FormField
+          name="roleTitle"
+          label={t("role")}
+          labelAction={
+            <span
+              className={cn(
+                "font-mono text-xs text-muted-foreground",
+                roleTooLong && "font-medium text-destructive",
+              )}
             >
-              {t("newCompany")}
-            </Link>
-          )
-        }
-      >
-        {(control) => (
-          <Select
-            name="companyId"
-            required
-            defaultValue={value("companyId", card?.company.id)}
-          >
-            <SelectTrigger
-              id={control.id}
-              aria-invalid={control["aria-invalid"]}
-              aria-describedby={control["aria-describedby"]}
-              className="w-full"
+              <span aria-hidden>
+                {roleLength}/{ROLE_TITLE_MAX}
+              </span>
+              {/* Always mounted, so going over the limit is announced. */}
+              <span role="status" className="sr-only">
+                {roleTooLong &&
+                  t("roleTooLong", { count: roleLength, max: ROLE_TITLE_MAX })}
+              </span>
+            </span>
+          }
+          onChange={(event) => setRole(event.target.value)}
+          placeholder={t("rolePlaceholder")}
+          required
+          maxLength={80}
+          defaultValue={value("roleTitle", card?.roleTitle)}
+          error={fieldError("roleTitle")}
+        />
+        <FieldShell
+          name="companyId"
+          required
+          label={t("company")}
+          error={fieldError("companyId")}
+          labelAction={
+            !card && (
+              <Link
+                href="/companies"
+                className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                {t("newCompany")}
+              </Link>
+            )
+          }
+        >
+          {(control) => (
+            <Select
+              name="companyId"
+              required
+              defaultValue={value("companyId", card?.company.id)}
             >
-              <SelectValue placeholder={t("companyPlaceholder")} />
-            </SelectTrigger>
-            <SelectContent {...MENU}>
-              {companies.map((company) => (
-                <SelectItem
-                  key={company.id}
-                  value={company.id}
-                  textValue={company.name}
-                >
-                  <CompanyLogo
-                    name={company.name}
-                    logo={company.logo}
-                    size="xs"
-                  />
-                  <span className="truncate">{company.name}</span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-      </FieldShell>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FieldShell name="status" label={t("status")}>
+              <SelectTrigger
+                id={control.id}
+                aria-invalid={control["aria-invalid"]}
+                aria-describedby={control["aria-describedby"]}
+                className="w-full"
+              >
+                <SelectValue placeholder={t("companyPlaceholder")} />
+              </SelectTrigger>
+              <SelectContent {...MENU}>
+                {companies.map((company) => (
+                  <SelectItem
+                    key={company.id}
+                    value={company.id}
+                    textValue={company.name}
+                  >
+                    <CompanyLogo
+                      name={company.name}
+                      logo={company.logo}
+                      size="xs"
+                    />
+                    <span className="truncate">{company.name}</span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </FieldShell>
+        <FieldShell name="status" label={t("status")} required>
           {(control) => (
             <Select
               name="status"
@@ -201,6 +202,7 @@ export function ApplicationForm({
         </FieldShell>
         <FieldShell
           name="workMode"
+          required
           label={t("mode")}
           error={fieldError("workMode")}
         >
@@ -230,11 +232,9 @@ export function ApplicationForm({
         </FieldShell>
         <DatePicker
           name="appliedAt"
-          label={
-            status === "saved"
-              ? t("optional", { label: t("applied") })
-              : t("applied")
-          }
+          // A saved application hasn't been sent yet.
+          required={status !== "saved"}
+          label={t("applied")}
           defaultValue={value(
             "appliedAt",
             card ? card.appliedAt?.slice(0, 10) : newAppliedAt,
@@ -243,7 +243,7 @@ export function ApplicationForm({
         />
         <DatePicker
           name="deadline"
-          label={t("optional", { label: t("deadline") })}
+          label={t("deadline")}
           defaultValue={value("deadline", card?.deadline)}
           error={fieldError("deadline")}
         />

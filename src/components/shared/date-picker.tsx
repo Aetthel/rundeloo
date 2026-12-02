@@ -32,11 +32,13 @@ export function DatePicker({
   name,
   label,
   error,
+  required,
   defaultValue = "",
 }: {
   name: string;
   label: string;
   error?: string;
+  required?: boolean;
   defaultValue?: string;
 }) {
   const t = useTranslations("common");
@@ -52,7 +54,7 @@ export function DatePicker({
   };
 
   return (
-    <FieldShell name={name} label={label} error={error}>
+    <FieldShell {...{ name, label, error, required }}>
       {({ name: fieldName, ...control }) => (
         <>
           <input type="hidden" name={fieldName} value={value} />
