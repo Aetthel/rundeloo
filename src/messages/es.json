@@ -469,7 +469,9 @@
       "notesTabTitle": "Las notas están en camino",
       "notesTabBody": "Las notas vinculadas a esta empresa llegarán con el editor de notas.",
       "opensInNewTab": " (se abre en una pestaña nueva)",
-      "deleteShort": "Borrar"
+      "deleteShort": "Borrar",
+      "linkedin": "Buscar {name} en LinkedIn (se abre en una pestaña nueva)",
+      "linkedinTitle": "Buscar en LinkedIn"
     },
     "form": {
       "createTitle": "Añadir empresa",
