@@ -17,7 +17,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { CalendarClock, Plus } from "lucide-react";
+import { CalendarClock, Plus, Video } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
@@ -30,6 +30,7 @@ import {
   URGENT_DAYS,
 } from "@/components/applications/shared";
 import { CompanyLogo } from "@/components/companies/company-logo";
+import { useBrowserTimeZone } from "@/components/shared/local-date-time";
 import { Button } from "@/components/ui/button";
 import {
   type ApplicationStatus,
@@ -339,6 +340,12 @@ function CardBody({ card, now, modeLabel }: CardProps) {
   const t = useTranslations("applications.board");
   const format = useFormatter();
 
+  // A date, not "in 2 days": it always fits on the line.
+  const timeZone = useBrowserTimeZone();
+  const interviewAt =
+    card.status === "interview" && card.nextInterviewAt
+      ? new Date(card.nextInterviewAt)
+      : null;
   // Deadline tag only while the application is still open.
   const open = card.status === "saved" || card.status === "applied";
   const daysLeft = open ? daysUntil(card.deadline, now) : null;
@@ -398,6 +405,21 @@ function CardBody({ card, now, modeLabel }: CardProps) {
                 now,
                 unit: "day",
                 style: "short",
+              }),
+            })}
+          </span>
+        </p>
+      )}
+
+      {interviewAt && (
+        <p className="flex min-w-0 items-center gap-1.5 text-xs whitespace-nowrap text-status-interview">
+          <Video className="size-3.5 shrink-0" aria-hidden />
+          <span className="truncate">
+            {t("interview", {
+              time: format.dateTime(interviewAt, {
+                day: "numeric",
+                month: "short",
+                ...(timeZone && { timeZone }),
               }),
             })}
           </span>
