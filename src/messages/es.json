@@ -331,7 +331,6 @@
       "editTitle": "Editar candidatura",
       "edit": "Editar {role}",
       "role": "Puesto",
-      "roleHint": "Solo el puesto, hasta {max} caracteres: \"Desarrollador frontend\".",
       "rolePlaceholder": "Desarrollador frontend",
       "company": "Empresa",
       "status": "Estado",
@@ -347,7 +346,8 @@
       "createTitle": "Añadir candidatura",
       "create": "Añadir candidatura",
       "companyPlaceholder": "Elige una empresa",
-      "newCompany": "¿No está? Añádela en Empresas"
+      "newCompany": "¿No está? Añádela en Empresas",
+      "roleTooLong": "{count} caracteres, el límite es {max}."
     },
     "delete": {
       "button": "Borrar {role}",
