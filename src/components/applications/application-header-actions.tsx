@@ -101,6 +101,7 @@ export function ApplicationHeaderActions({
         </Select>
 
         <FormDialog
+          wide
           title={t("form.editTitle")}
           trigger={
             <Button variant="outline" size="sm" className="surface">

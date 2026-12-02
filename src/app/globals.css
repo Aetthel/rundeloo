@@ -234,6 +234,11 @@
  * dark (the Pro card's color). Borders and dividers inside switch to a color
  * that stays visible on it. Use `surface`, not `bg-background`, for new screens.
  */
+/* Still scrolls; only the bar is hidden. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
+
 @utility surface {
   background-color: var(--surface);
   --border: var(--surface-border);
