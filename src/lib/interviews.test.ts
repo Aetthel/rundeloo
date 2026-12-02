@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  needsResult,
+  groupInterviews,
   nextInterviewAt,
-  splitInterviews,
+  statusAfterInterview,
 } from "@/lib/interviews";
 
 const now = new Date("2026-12-02T12:00:00Z");
@@ -15,14 +15,17 @@ const soon = make("2026-12-04T10:00:00Z");
 const later = make("2026-12-09T10:00:00Z");
 const missed = make("2026-12-01T10:00:00Z");
 const done = make("2026-11-20T10:00:00Z", "done");
+const doneLater = make("2026-11-25T10:00:00Z", "done");
 const cancelled = make("2026-12-05T10:00:00Z", "cancelled");
-const all = [later, done, cancelled, missed, soon];
+const all = [later, done, cancelled, missed, soon, doneLater];
 
 describe("interviews", () => {
-  it("splits upcoming (soonest first) from the rest (newest first)", () => {
-    expect(splitInterviews(all, now)).toEqual({
+  it("groups them by what is left to do", () => {
+    expect(groupInterviews(all, now)).toEqual({
+      toConfirm: [missed],
       upcoming: [soon, later],
-      past: [cancelled, missed, done],
+      done: [doneLater, done],
+      cancelled: [cancelled],
     });
   });
 
@@ -30,10 +33,19 @@ describe("interviews", () => {
     expect(nextInterviewAt(all, now)).toBe(soon.scheduledAt);
     expect(nextInterviewAt([missed, done, cancelled], now)).toBeNull();
   });
+});
 
-  it("asks for a result only when the date has passed", () => {
-    expect(needsResult(missed, now)).toBe(true);
-    expect(needsResult(soon, now)).toBe(false);
-    expect(needsResult(done, now)).toBe(false);
+describe("statusAfterInterview", () => {
+  it.each([
+    ["saved", "scheduled", "interview"],
+    ["applied", "scheduled", "interview"],
+    ["applied", "done", "interview"],
+    ["applied", "cancelled", null],
+    ["interview", "scheduled", null],
+    ["offer", "scheduled", null],
+    ["on_hold", "scheduled", null],
+    ["rejected", "scheduled", null],
+  ] as const)("%s with a %s interview → %s", (current, interview, expected) => {
+    expect(statusAfterInterview(current, interview)).toBe(expected);
   });
 });

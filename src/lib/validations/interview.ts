@@ -42,4 +42,10 @@ export const interviewSchema = z
     interviewer,
   }));
 
+/** Result given to an interview in one click. */
+export const resultSchema = z.enum(["done", "cancelled"]);
+
+/** The user's local day, for the applied date of a moved application. */
+export const todaySchema = z.iso.date();
+
 export type InterviewInput = z.output<typeof interviewSchema>;

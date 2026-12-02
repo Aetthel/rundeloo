@@ -4,12 +4,16 @@ import "server-only";
 
 import { revalidatePath } from "next/cache";
 
+import { appliedDateAfterMove } from "@/lib/applications";
 import { fieldErrorsOf, type FormState } from "@/lib/form-state";
+import { statusAfterInterview } from "@/lib/interviews";
 import { createClient } from "@/lib/supabase/server";
 import { idSchema } from "@/lib/validations/company";
 import {
   type InterviewInput,
   interviewSchema,
+  resultSchema,
+  todaySchema,
 } from "@/lib/validations/interview";
 import { requireUser } from "@/server/auth/session";
 import { servePreviewData } from "@/server/preview";
@@ -51,14 +55,21 @@ const columns = (saved: InterviewInput) => ({
   interviewer_name: saved.interviewer,
 });
 
-/** Schedules an interview of one application. */
+/**
+ * Adds an interview to an application and, when it was only saved or applied,
+ * moves it to "interview".
+ */
 export async function createInterview(
   applicationId: string,
+  today: string,
   _prev: SaveInterviewState,
   formData: FormData,
 ): Promise<SaveInterviewState> {
   const values = readInterview(formData);
-  if (!idSchema.safeParse(applicationId).success) {
+  if (
+    !idSchema.safeParse(applicationId).success ||
+    !todaySchema.safeParse(today).success
+  ) {
     return { status: "error", error: "notFound", values };
   }
   const parsed = interviewSchema.safeParse(values);
@@ -78,7 +89,18 @@ export async function createInterview(
 
   const user = await requireUser();
   const supabase = await createClient();
-  // RLS refuses an application that isn't the user's.
+  // RLS hides other users' applications: no row means not found.
+  const { data: application, error: readError } = await supabase
+    .from("applications")
+    .select("status, applied_at, company_id")
+    .eq("id", applicationId)
+    .maybeSingle();
+  if (readError) {
+    console.error("Could not read application", user.id, readError.code);
+    return { status: "error", error: "saveFailed", values };
+  }
+  if (!application) return { status: "error", error: "notFound", values };
+
   const { data, error } = await supabase
     .from("interviews")
     .insert({ ...columns(saved), application_id: applicationId })
@@ -87,6 +109,24 @@ export async function createInterview(
   if (error) {
     console.error("Could not create interview", user.id, error.code);
     return { status: "error", error: "saveFailed", values };
+  }
+
+  const moved = statusAfterInterview(application.status, saved.status);
+  if (moved) {
+    const { error: moveError } = await supabase
+      .from("applications")
+      .update({
+        status: moved,
+        status_changed_at: new Date().toISOString(),
+        applied_at: appliedDateAfterMove(moved, application.applied_at, today),
+      })
+      .eq("id", applicationId);
+    // The interview is saved either way; the user can still move it by hand.
+    if (moveError) {
+      console.error("Could not move application", user.id, moveError.code);
+    } else {
+      revalidatePath(`/companies/${application.company_id}`);
+    }
   }
 
   refresh(applicationId);
@@ -132,9 +172,13 @@ export async function updateInterview(
   return { status: "success", id, saved };
 }
 
-/** One-click "done" for an interview whose date has passed. */
-export async function markInterviewDone(id: string): Promise<FormState> {
-  if (!idSchema.safeParse(id).success) {
+/** One-click result for an interview: done or cancelled. */
+export async function setInterviewResult(
+  id: string,
+  result: "done" | "cancelled",
+): Promise<FormState> {
+  const parsed = resultSchema.safeParse(result);
+  if (!idSchema.safeParse(id).success || !parsed.success) {
     return { status: "error", error: "notFound" };
   }
   if (await servePreviewData()) return { status: "success" };
@@ -143,7 +187,7 @@ export async function markInterviewDone(id: string): Promise<FormState> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("interviews")
-    .update({ status: "done" })
+    .update({ status: parsed.data })
     .eq("id", id)
     .select("application_id");
   if (error) {
