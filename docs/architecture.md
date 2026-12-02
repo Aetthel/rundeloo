@@ -111,7 +111,7 @@ Every action validates input with Zod (same schema as the form) and checks owner
 ## Forms and shared components
 
 - Server Actions return `FormState` (`src/lib/form-state.ts`) with i18n error keys; forms use `useActionState` and echo safe values back after an error.
-- `components/shared/`: `FormField` / `FormTextarea` / `FieldShell`, `FormMessage`, `SubmitButton`, `FormSheet` (create/edit panel), `ConfirmDelete`, `SectionCard`, `StatusBadge`, `PageHeader`, `EmptyState`.
+- `components/shared/`: `FormField` / `FormTextarea` / `FieldShell`, `FormMessage`, `SubmitButton`, `FormDialog` (create/edit popup), `ConfirmDelete`, `SectionCard`, `StatusBadge`, `PageHeader`, `EmptyState`.
 - Detail routes read `params` and data inside `<Suspense>`; `loadCompanyOr404()` returns 404 for malformed ids and for rows RLS hides.
 
 ## i18n (option B — no locale in the URL)

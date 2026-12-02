@@ -40,7 +40,7 @@ Specs come from the low-fi wireframes ([Figma "Rundeloo Design"](https://www.fig
 | 20 | Plan and billing | `/settings/billing` | No wireframe |
 | 21 | Mock interview · Pro | `/simulator/[id]` | |
 | 22 | Weekly summary · Pro | `/weekly-summary` | |
-| M1 | Create/edit application | — | Sheet (drawer) from Applications and Dashboard. No wireframe |
+| M1 | Create/edit application | — | Popup from Applications and Dashboard. No wireframe |
 | M2 | Paywall | — | Dialog. No wireframe |
 
 ## Specs
