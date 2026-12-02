@@ -69,6 +69,7 @@ export function ApplicationForm({
     IDLE,
   );
 
+  const [status, setStatus] = useState(card?.status ?? initialStatus);
   // Counts what gets saved, so red always means the form will refuse it.
   const [role, setRole] = useState(card?.roleTitle ?? "");
   const roleLength = briefRoleTitle(role).length;
@@ -143,6 +144,7 @@ export function ApplicationForm({
         {(control) => (
           <Select
             name="companyId"
+            required
             defaultValue={value("companyId", card?.company.id)}
           >
             <SelectTrigger
@@ -177,36 +179,46 @@ export function ApplicationForm({
           {(control) => (
             <Select
               name="status"
-              defaultValue={value("status", card?.status ?? initialStatus)}
+              value={status}
+              onValueChange={(next) => setStatus(next as ApplicationStatus)}
             >
               <SelectTrigger id={control.id} className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent {...MENU}>
-                {PIPELINE_FUNNEL.map((status) => (
-                  <SelectItem key={status} value={status}>
+                {PIPELINE_FUNNEL.map((option) => (
+                  <SelectItem key={option} value={option}>
                     <span
-                      className={cn("size-2 rounded-full", DOT_CLASS[status])}
+                      className={cn("size-2 rounded-full", DOT_CLASS[option])}
                       aria-hidden
                     />
-                    {tStatus(status)}
+                    {tStatus(option)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           )}
         </FieldShell>
-        <FieldShell name="workMode" label={t("mode")}>
+        <FieldShell
+          name="workMode"
+          label={t("mode")}
+          error={fieldError("workMode")}
+        >
           {(control) => (
             <Select
               name="workMode"
-              defaultValue={value("workMode", card?.workMode) || "none"}
+              required
+              defaultValue={value("workMode", card?.workMode)}
             >
-              <SelectTrigger id={control.id} className="w-full">
-                <SelectValue />
+              <SelectTrigger
+                id={control.id}
+                aria-invalid={control["aria-invalid"]}
+                aria-describedby={control["aria-describedby"]}
+                className="w-full"
+              >
+                <SelectValue placeholder={t("modePlaceholder")} />
               </SelectTrigger>
               <SelectContent {...MENU}>
-                <SelectItem value="none">{t("noMode")}</SelectItem>
                 {WORK_MODES.map((mode) => (
                   <SelectItem key={mode} value={mode}>
                     {tMode(mode)}
@@ -218,7 +230,11 @@ export function ApplicationForm({
         </FieldShell>
         <DatePicker
           name="appliedAt"
-          label={t("applied")}
+          label={
+            status === "saved"
+              ? t("optional", { label: t("applied") })
+              : t("applied")
+          }
           defaultValue={value(
             "appliedAt",
             card ? card.appliedAt?.slice(0, 10) : newAppliedAt,
@@ -227,13 +243,14 @@ export function ApplicationForm({
         />
         <DatePicker
           name="deadline"
-          label={t("deadline")}
+          label={t("optional", { label: t("deadline") })}
           defaultValue={value("deadline", card?.deadline)}
           error={fieldError("deadline")}
         />
       </div>
       <FormField
         name="jobUrl"
+        required
         label={t("jobUrl")}
         placeholder={t("jobUrlPlaceholder")}
         inputMode="url"

@@ -281,7 +281,10 @@
       "deleteFailed": "No hemos podido borrarla. Inténtalo de nuevo.",
       "notFound": "Esta candidatura ya no existe.",
       "unexpected": "Algo ha fallado. Inténtalo de nuevo.",
-      "companyRequired": "Elige una empresa."
+      "companyRequired": "Elige una empresa.",
+      "workModeRequired": "Elige la modalidad.",
+      "appliedAtRequired": "Elige la fecha de envío.",
+      "jobUrlRequired": "Añade el enlace a la oferta."
     },
     "view": {
       "label": "Vista",
@@ -335,7 +338,6 @@
       "company": "Empresa",
       "status": "Estado",
       "mode": "Modalidad",
-      "noMode": "Sin indicar",
       "applied": "Fecha de envío",
       "deadline": "Fecha de cierre",
       "jobUrl": "Enlace a la oferta",
@@ -347,7 +349,9 @@
       "create": "Añadir candidatura",
       "companyPlaceholder": "Elige una empresa",
       "newCompany": "¿No está? Añádela en Empresas",
-      "roleTooLong": "{count} caracteres, el límite es {max}."
+      "roleTooLong": "{count} caracteres, el límite es {max}.",
+      "modePlaceholder": "Elige la modalidad",
+      "optional": "{label} (opcional)"
     },
     "delete": {
       "button": "Borrar {role}",
