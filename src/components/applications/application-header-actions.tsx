@@ -8,7 +8,7 @@ import { useRef, useState, useTransition } from "react";
 import {
   ApplicationForm,
   type CompanyOption,
-} from "@/components/applications/application-row-actions";
+} from "@/components/applications/application-form";
 import { DOT_CLASS, MENU } from "@/components/applications/shared";
 import { ConfirmDelete } from "@/components/shared/confirm-delete";
 import { FormDialog } from "@/components/shared/form-dialog";

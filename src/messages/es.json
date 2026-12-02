@@ -266,7 +266,8 @@
         "dropped": "{role} movida a {stage}.",
         "cancelled": "Movimiento cancelado. {role} se queda donde estaba.",
         "failed": "No se ha podido mover {role}. Ha vuelto a su columna; inténtalo de nuevo."
-      }
+      },
+      "add": "Añadir a {stage}"
     },
     "errors": {
       "roleTitleRequired": "Escribe el puesto.",
@@ -277,7 +278,8 @@
       "saveFailed": "No hemos podido guardarlo. Inténtalo de nuevo.",
       "deleteFailed": "No hemos podido borrarla. Inténtalo de nuevo.",
       "notFound": "Esta candidatura ya no existe.",
-      "unexpected": "Algo ha fallado. Inténtalo de nuevo."
+      "unexpected": "Algo ha fallado. Inténtalo de nuevo.",
+      "companyRequired": "Elige una empresa."
     },
     "view": {
       "label": "Vista",
@@ -339,7 +341,11 @@
       "jobUrlPlaceholder": "linkedin.com/jobs/view/…",
       "save": "Guardar",
       "saving": "Guardando…",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "createTitle": "Añadir candidatura",
+      "create": "Añadir candidatura",
+      "companyPlaceholder": "Elige una empresa",
+      "newCompany": "¿No está? Añádela en Empresas"
     },
     "delete": {
       "button": "Borrar {role}",
