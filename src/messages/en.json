@@ -331,7 +331,6 @@
       "editTitle": "Edit application",
       "edit": "Edit {role}",
       "role": "Role",
-      "roleHint": "Just the role, up to {max} characters: \"Frontend developer\".",
       "rolePlaceholder": "Frontend developer",
       "company": "Company",
       "status": "Status",
@@ -347,7 +346,8 @@
       "createTitle": "Add application",
       "create": "Add application",
       "companyPlaceholder": "Choose a company",
-      "newCompany": "Not listed? Add it in Companies"
+      "newCompany": "Not listed? Add it in Companies",
+      "roleTooLong": "{count} characters, the limit is {max}."
     },
     "delete": {
       "button": "Delete {role}",

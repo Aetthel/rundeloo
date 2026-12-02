@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useState } from "react";
 
 import { DOT_CLASS, MENU } from "@/components/applications/shared";
 import { CompanyLogo } from "@/components/companies/company-logo";
@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ROLE_TITLE_MAX } from "@/lib/applications";
+import { briefRoleTitle, ROLE_TITLE_MAX } from "@/lib/applications";
 import {
   type ApplicationStatus,
   PIPELINE_FUNNEL,
@@ -69,6 +69,11 @@ export function ApplicationForm({
     IDLE,
   );
 
+  // Counts what gets saved, so red always means the form will refuse it.
+  const [role, setRole] = useState(card?.roleTitle ?? "");
+  const roleLength = briefRoleTitle(role).length;
+  const roleTooLong = roleLength > ROLE_TITLE_MAX;
+
   // Anything past "Saved" has been sent: today unless the user says otherwise.
   const newAppliedAt =
     initialStatus === "saved" ? null : new Date().toLocaleDateString("sv");
@@ -96,7 +101,24 @@ export function ApplicationForm({
       <FormField
         name="roleTitle"
         label={t("role")}
-        hint={t("roleHint", { max: ROLE_TITLE_MAX })}
+        labelAction={
+          <span
+            className={cn(
+              "font-mono text-xs text-muted-foreground",
+              roleTooLong && "font-medium text-destructive",
+            )}
+          >
+            <span aria-hidden>
+              {roleLength}/{ROLE_TITLE_MAX}
+            </span>
+            {/* Always mounted, so going over the limit is announced. */}
+            <span role="status" className="sr-only">
+              {roleTooLong &&
+                t("roleTooLong", { count: roleLength, max: ROLE_TITLE_MAX })}
+            </span>
+          </span>
+        }
+        onChange={(event) => setRole(event.target.value)}
         placeholder={t("rolePlaceholder")}
         required
         maxLength={80}
