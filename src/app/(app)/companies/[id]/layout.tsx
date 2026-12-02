@@ -5,8 +5,9 @@ import { Suspense } from "react";
 import { CompanyActions } from "@/components/companies/company-actions";
 import { CompanyLogo } from "@/components/companies/company-logo";
 import { DetailTabs } from "@/components/shared/detail-tabs";
+import { LinkedinIcon } from "@/components/shared/linkedin-icon";
 import { Skeleton } from "@/components/ui/skeleton";
-import { displayHost } from "@/lib/companies";
+import { displayHost, linkedinCompanySearch } from "@/lib/companies";
 import { companyLogo } from "@/server/companies/favicon";
 import { loadCompanyOr404 } from "@/server/companies/load";
 
@@ -62,6 +63,16 @@ async function CompanyHeader({ params }: { params: Promise<{ id: string }> }) {
                   {company.location}
                 </span>
               )}
+              <a
+                href={linkedinCompanySearch(company.name)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t("linkedin", { name: company.name })}
+                title={t("linkedinTitle")}
+                className="-m-1 inline-flex rounded-md p-1 transition-colors hover:bg-foreground/10 hover:text-foreground"
+              >
+                <LinkedinIcon />
+              </a>
             </p>
           </div>
         </div>

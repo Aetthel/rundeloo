@@ -58,3 +58,13 @@ export function initialsOf(name: string) {
   const words = name.trim().split(/\s+/).filter(Boolean);
   return ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? "")).toUpperCase() || "?";
 }
+
+/**
+ * LinkedIn company search for a name. We don't store each company's profile
+ * URL, and guessing its slug could open the wrong company.
+ */
+export function linkedinCompanySearch(name: string): string {
+  const url = new URL("https://www.linkedin.com/search/results/companies/");
+  url.searchParams.set("keywords", name.trim());
+  return url.toString();
+}

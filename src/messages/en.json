@@ -469,7 +469,9 @@
       "notesTabTitle": "Notes are coming",
       "notesTabBody": "Linked notes for this company arrive with the notes editor.",
       "opensInNewTab": " (opens in a new tab)",
-      "deleteShort": "Delete"
+      "deleteShort": "Delete",
+      "linkedin": "Find {name} on LinkedIn (opens in a new tab)",
+      "linkedinTitle": "Find on LinkedIn"
     },
     "form": {
       "createTitle": "Add company",
