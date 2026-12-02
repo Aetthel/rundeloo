@@ -15,6 +15,7 @@ type ShellProps = {
   hint?: string;
   error?: string;
   labelAction?: ReactNode;
+  required?: boolean;
 };
 
 type ControlProps = {
@@ -31,6 +32,7 @@ export function FieldShell({
   hint,
   error,
   labelAction,
+  required,
   children,
 }: ShellProps & { children: (control: ControlProps) => ReactNode }) {
   const id = `field-${name}`;
@@ -40,7 +42,19 @@ export function FieldShell({
   return (
     <Field data-invalid={error ? true : undefined}>
       <div className="flex items-center">
-        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+        <FieldLabel htmlFor={id} className="gap-1">
+          {label}
+          {/* Popups only: in the auth screens every field is required. The
+              control itself tells screen readers. */}
+          {required && (
+            <span
+              className="hidden text-destructive in-data-[slot=dialog-content]:inline"
+              aria-hidden
+            >
+              *
+            </span>
+          )}
+        </FieldLabel>
         {labelAction && <div className="ml-auto">{labelAction}</div>}
       </div>
       {children({
@@ -66,11 +80,12 @@ export function FormField({
   hint,
   error,
   labelAction,
+  required,
   ...inputProps
 }: ShellProps & Omit<ComponentProps<"input">, "name">) {
   return (
-    <FieldShell {...{ name, label, hint, error, labelAction }}>
-      {(control) => <Input {...control} {...inputProps} />}
+    <FieldShell {...{ name, label, hint, error, labelAction, required }}>
+      {(control) => <Input {...control} required={required} {...inputProps} />}
     </FieldShell>
   );
 }
@@ -81,11 +96,14 @@ export function FormTextarea({
   label,
   hint,
   error,
+  required,
   ...textareaProps
 }: ShellProps & Omit<ComponentProps<"textarea">, "name">) {
   return (
-    <FieldShell {...{ name, label, hint, error }}>
-      {(control) => <Textarea {...control} {...textareaProps} />}
+    <FieldShell {...{ name, label, hint, error, required }}>
+      {(control) => (
+        <Textarea {...control} required={required} {...textareaProps} />
+      )}
     </FieldShell>
   );
 }

@@ -350,8 +350,7 @@
       "companyPlaceholder": "Elige una empresa",
       "newCompany": "¿No está? Añádela en Empresas",
       "roleTooLong": "{count} caracteres, el límite es {max}.",
-      "modePlaceholder": "Elige la modalidad",
-      "optional": "{label} (opcional)"
+      "modePlaceholder": "Elige la modalidad"
     },
     "delete": {
       "button": "Borrar {role}",

@@ -350,8 +350,7 @@
       "companyPlaceholder": "Choose a company",
       "newCompany": "Not listed? Add it in Companies",
       "roleTooLong": "{count} characters, the limit is {max}.",
-      "modePlaceholder": "Choose a work mode",
-      "optional": "{label} (optional)"
+      "modePlaceholder": "Choose a work mode"
     },
     "delete": {
       "button": "Delete {role}",
