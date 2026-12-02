@@ -17,18 +17,18 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { CalendarClock, ExternalLink } from "lucide-react";
+import { CalendarClock } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { JobLink } from "@/components/applications/job-link";
 import {
   DOT_CLASS,
   daysUntil,
   URGENT_DAYS,
 } from "@/components/applications/shared";
 import { CompanyLogo } from "@/components/companies/company-logo";
-import { isLinkedinUrl, LinkedinIcon } from "@/components/shared/linkedin-icon";
 import { Button } from "@/components/ui/button";
 import {
   type ApplicationStatus,
@@ -340,26 +340,7 @@ function CardBody({ card, now, modeLabel }: CardProps) {
         <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
           {card.company.name}
         </span>
-        {card.jobUrl && (
-          // Above the stretched link, so it opens the posting, not the application.
-          <a
-            href={card.jobUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={
-              isLinkedinUrl(card.jobUrl)
-                ? t("jobLinkedin", { role: card.roleTitle })
-                : t("job", { role: card.roleTitle })
-            }
-            className="relative z-10 -m-1 rounded-md p-1 text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
-          >
-            {isLinkedinUrl(card.jobUrl) ? (
-              <LinkedinIcon className="size-3.5" />
-            ) : (
-              <ExternalLink className="size-3.5" aria-hidden />
-            )}
-          </a>
-        )}
+        {card.jobUrl && <JobLink url={card.jobUrl} role={card.roleTitle} />}
       </div>
 
       {/* Stretched link: the whole card opens the application. */}

@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { JobLink } from "@/components/applications/job-link";
 import {
   daysUntil,
   MENU,
@@ -324,6 +325,14 @@ export function ApplicationsTable({
                     <span className="truncate text-muted-foreground">
                       {card.company.name}
                     </span>
+                    {card.jobUrl && (
+                      <JobLink
+                        url={card.jobUrl}
+                        role={card.roleTitle}
+                        // Pushed to the end of the cell, so icons line up.
+                        className="ml-auto"
+                      />
+                    )}
                   </div>
                 </TableCell>
                 <TableCell className="max-w-56">
