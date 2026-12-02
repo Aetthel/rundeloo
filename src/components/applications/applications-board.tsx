@@ -310,7 +310,7 @@ function BoardCard(props: CardProps) {
         }
       }}
       className={cn(
-        "relative isolate grid cursor-grab touch-manipulation gap-2 rounded-lg border surface p-3 transition-colors outline-none hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50",
+        "relative isolate grid cursor-grab touch-manipulation gap-2 rounded-lg border surface p-3 transition-colors outline-none hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing",
         isDragging && "opacity-40",
       )}
     >
@@ -368,7 +368,7 @@ function CardBody({ card, now, modeLabel }: CardProps) {
         draggable={false}
         // One line per field: the full title shows on hover.
         title={card.roleTitle}
-        className="truncate text-sm leading-snug font-medium after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+        className="cursor-[inherit] truncate text-sm leading-snug font-medium after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
       >
         {card.roleTitle}
       </Link>
