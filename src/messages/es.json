@@ -566,32 +566,15 @@
     }
   },
   "interviews": {
-    "label": "Entrevistas de esta candidatura",
-    "title": "Entrevistas",
-    "noData": "Sin datos",
     "untyped": "Entrevista",
-    "upcoming": "Próximas",
-    "upcomingEmpty": "No hay entrevistas programadas.",
-    "past": "Anteriores",
+    "past": {
+      "title": "Realizadas",
+      "hint": "Las que ya has pasado",
+      "empty": "Aún no has hecho ninguna."
+    },
     "pending": "¿Cómo fue?",
-    "markDone": "Marcar como hecha: {type}",
+    "markDone": "Marcar como hecha",
     "edit": "Editar: {type}",
-    "stats": {
-      "next": "Próxima",
-      "none": "Sin programar",
-      "scheduled": "Programadas",
-      "done": "Hechas",
-      "cancelled": "Canceladas"
-    },
-    "columns": {
-      "date": "Fecha",
-      "when": "Cuándo",
-      "type": "Tipo",
-      "format": "Formato",
-      "interviewer": "Entrevistador",
-      "status": "Estado",
-      "actions": "Acciones"
-    },
     "empty": {
       "title": "Aún no hay entrevistas",
       "body": "Programa la primera y también saldrá en el tablero."
@@ -630,6 +613,13 @@
       "deleteFailed": "No hemos podido borrarla. Inténtalo de nuevo.",
       "notFound": "Esta entrevista ya no existe.",
       "unexpected": "Algo ha fallado. Inténtalo de nuevo."
+    },
+    "markCancelled": "Se canceló",
+    "noInterviewer": "Sin entrevistador",
+    "todo": {
+      "title": "Por hacer",
+      "hint": "Lo que tienes por delante",
+      "empty": "No hay nada programado."
     }
   }
 }
