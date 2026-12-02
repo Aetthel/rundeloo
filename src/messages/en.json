@@ -269,7 +269,8 @@
         "cancelled": "Move cancelled. {role} stays where it was.",
         "failed": "Could not move {role}. It is back in its column; try again."
       },
-      "add": "Add to {stage}"
+      "add": "Add to {stage}",
+      "interview": "Interview {time}"
     },
     "errors": {
       "roleTitleRequired": "Write the role.",
@@ -561,6 +562,73 @@
       "saveFailed": "We couldn't save it. Try again.",
       "deleteFailed": "We couldn't delete it. Try again.",
       "notFound": "This item no longer exists.",
+      "unexpected": "Something went wrong. Try again."
+    }
+  },
+  "interviews": {
+    "label": "Interviews of this application",
+    "title": "Interviews",
+    "noData": "No data",
+    "untyped": "Interview",
+    "upcoming": "Upcoming",
+    "upcomingEmpty": "No interviews scheduled.",
+    "past": "Past",
+    "pending": "How did it go?",
+    "markDone": "Mark {type} as done",
+    "edit": "Edit {type}",
+    "stats": {
+      "next": "Next",
+      "none": "Not scheduled",
+      "scheduled": "Scheduled",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "columns": {
+      "date": "Date",
+      "when": "When",
+      "type": "Type",
+      "format": "Format",
+      "interviewer": "Interviewer",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "empty": {
+      "title": "No interviews yet",
+      "body": "Schedule the first one and it will show on the board too."
+    },
+    "form": {
+      "create": "Schedule interview",
+      "createTitle": "Schedule interview",
+      "editTitle": "Edit interview",
+      "type": "Type",
+      "typePlaceholder": "Choose a type",
+      "format": "Format",
+      "formatPlaceholder": "Choose a format",
+      "date": "Date",
+      "time": "Time",
+      "interviewer": "Interviewer",
+      "interviewerPlaceholder": "Name, if you know it",
+      "status": "Status",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel"
+    },
+    "delete": {
+      "button": "Delete {type}",
+      "title": "Delete this interview: {type}?",
+      "body": "Its preparation list goes with it. This can't be undone.",
+      "confirm": "Delete",
+      "deleting": "Deleting…"
+    },
+    "errors": {
+      "typeRequired": "Choose a type.",
+      "formatRequired": "Choose a format.",
+      "dateRequired": "Pick the date.",
+      "timeRequired": "Add the time.",
+      "tooLong": "It's too long.",
+      "saveFailed": "We couldn't save it. Try again.",
+      "deleteFailed": "We couldn't delete it. Try again.",
+      "notFound": "This interview no longer exists.",
       "unexpected": "Something went wrong. Try again."
     }
   }

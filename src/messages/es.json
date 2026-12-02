@@ -269,7 +269,8 @@
         "cancelled": "Movimiento cancelado. {role} se queda donde estaba.",
         "failed": "No se ha podido mover {role}. Ha vuelto a su columna; inténtalo de nuevo."
       },
-      "add": "Añadir a {stage}"
+      "add": "Añadir a {stage}",
+      "interview": "Entrevista {time}"
     },
     "errors": {
       "roleTitleRequired": "Escribe el puesto.",
@@ -561,6 +562,73 @@
       "saveFailed": "No hemos podido guardarlo. Inténtalo de nuevo.",
       "deleteFailed": "No hemos podido borrarlo. Inténtalo de nuevo.",
       "notFound": "Este elemento ya no existe.",
+      "unexpected": "Algo ha fallado. Inténtalo de nuevo."
+    }
+  },
+  "interviews": {
+    "label": "Entrevistas de esta candidatura",
+    "title": "Entrevistas",
+    "noData": "Sin datos",
+    "untyped": "Entrevista",
+    "upcoming": "Próximas",
+    "upcomingEmpty": "No hay entrevistas programadas.",
+    "past": "Anteriores",
+    "pending": "¿Cómo fue?",
+    "markDone": "Marcar como hecha: {type}",
+    "edit": "Editar: {type}",
+    "stats": {
+      "next": "Próxima",
+      "none": "Sin programar",
+      "scheduled": "Programadas",
+      "done": "Hechas",
+      "cancelled": "Canceladas"
+    },
+    "columns": {
+      "date": "Fecha",
+      "when": "Cuándo",
+      "type": "Tipo",
+      "format": "Formato",
+      "interviewer": "Entrevistador",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "empty": {
+      "title": "Aún no hay entrevistas",
+      "body": "Programa la primera y también saldrá en el tablero."
+    },
+    "form": {
+      "create": "Programar entrevista",
+      "createTitle": "Programar entrevista",
+      "editTitle": "Editar entrevista",
+      "type": "Tipo",
+      "typePlaceholder": "Elige el tipo",
+      "format": "Formato",
+      "formatPlaceholder": "Elige el formato",
+      "date": "Fecha",
+      "time": "Hora",
+      "interviewer": "Entrevistador",
+      "interviewerPlaceholder": "Nombre, si lo sabes",
+      "status": "Estado",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "cancel": "Cancelar"
+    },
+    "delete": {
+      "button": "Borrar: {type}",
+      "title": "¿Borrar esta entrevista: {type}?",
+      "body": "También se borra su lista de preparación. No se puede deshacer.",
+      "confirm": "Borrar",
+      "deleting": "Borrando…"
+    },
+    "errors": {
+      "typeRequired": "Elige el tipo.",
+      "formatRequired": "Elige el formato.",
+      "dateRequired": "Elige la fecha.",
+      "timeRequired": "Pon la hora.",
+      "tooLong": "Es demasiado largo.",
+      "saveFailed": "No hemos podido guardarla. Inténtalo de nuevo.",
+      "deleteFailed": "No hemos podido borrarla. Inténtalo de nuevo.",
+      "notFound": "Esta entrevista ya no existe.",
       "unexpected": "Algo ha fallado. Inténtalo de nuevo."
     }
   }

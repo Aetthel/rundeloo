@@ -117,13 +117,15 @@ export function previewDetailExtras(
     at: at(step.at),
   }));
 
+  // Valid UUIDs, as the actions check them.
+  const interviewId = (i: number) => `0000000${i + 1}${app.id.slice(8)}`;
   const interviewer = (i: number) =>
     contacts.length ? contacts[i % contacts.length].full_name : null;
   // Next interview: two days ahead at 10:00, in the user's day.
   const ahead = new Date(Date.now() + (2 + (n % 3)) * DAY);
   ahead.setHours(10 + (n % 3) * 2, 0, 0, 0);
   const done = (i: number, type: InterviewSummary["type"], when: number) => ({
-    id: `${app.id}-i${i}`,
+    id: interviewId(i),
     type,
     format: (i % 2 ? "video" : "phone") as InterviewSummary["format"],
     scheduledAt: at(when),
@@ -136,7 +138,7 @@ export function previewDetailExtras(
     interviews.push(done(0, "hr", firstResponse + DAY));
     if (app.status === "interview") {
       interviews.push({
-        id: `${app.id}-i1`,
+        id: interviewId(1),
         type: n % 2 ? "technical" : "system_design",
         format: "video",
         scheduledAt: ahead.toISOString(),
