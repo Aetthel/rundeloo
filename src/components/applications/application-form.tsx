@@ -22,6 +22,7 @@ import {
 import {
   appliedDateAfterMove,
   briefRoleTitle,
+  isSentStatus,
   ROLE_TITLE_MAX,
 } from "@/lib/applications";
 import {
@@ -246,8 +247,8 @@ export function ApplicationForm({
         </FieldShell>
         <DatePicker
           name="appliedAt"
-          // A saved application hasn't been sent yet.
-          required={status !== "saved"}
+          // Saved, on hold and rejected may never have been sent.
+          required={isSentStatus(status)}
           label={t("applied")}
           value={appliedAt}
           onChange={setAppliedAt}

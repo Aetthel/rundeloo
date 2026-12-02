@@ -69,6 +69,11 @@ export function nextStepOf(
 // a saved posting can close before applying.
 const SENT = ["applied", "interview", "offer"];
 
+/** True when the status means the application was sent, so it needs a date. */
+export function isSentStatus(status: string): boolean {
+  return SENT.includes(status);
+}
+
 /**
  * Applied date after a status change: today when the application has just been
  * sent and has no date yet. A date the user already set is never replaced.
@@ -78,5 +83,5 @@ export function appliedDateAfterMove(
   appliedAt: string | null,
   today: string,
 ): string | null {
-  return appliedAt ?? (SENT.includes(status) ? today : null);
+  return appliedAt ?? (isSentStatus(status) ? today : null);
 }
