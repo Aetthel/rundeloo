@@ -13,7 +13,9 @@
     "save": "Save",
     "cancel": "Cancel",
     "loading": "Loading…",
-    "close": "Close"
+    "close": "Close",
+    "pickDate": "Pick a date",
+    "clearDate": "Clear date"
   },
   "enums": {
     "applicationStatus": {

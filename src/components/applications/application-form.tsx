@@ -6,6 +6,7 @@ import { startTransition, useActionState } from "react";
 
 import { DOT_CLASS, MENU } from "@/components/applications/shared";
 import { CompanyLogo } from "@/components/companies/company-logo";
+import { DatePicker } from "@/components/shared/date-picker";
 import { FieldShell, FormField } from "@/components/shared/form-field";
 import { FormMessage } from "@/components/shared/form-message";
 import { SubmitButton } from "@/components/shared/submit-button";
@@ -193,9 +194,8 @@ export function ApplicationForm({
             </Select>
           )}
         </FieldShell>
-        <FormField
+        <DatePicker
           name="appliedAt"
-          type="date"
           label={t("applied")}
           defaultValue={value(
             "appliedAt",
@@ -203,9 +203,8 @@ export function ApplicationForm({
           )}
           error={fieldError("appliedAt")}
         />
-        <FormField
+        <DatePicker
           name="deadline"
-          type="date"
           label={t("deadline")}
           defaultValue={value("deadline", card?.deadline)}
           error={fieldError("deadline")}
