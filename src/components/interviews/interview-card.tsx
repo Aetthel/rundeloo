@@ -14,6 +14,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
 import { InterviewForm } from "@/components/interviews/interview-form";
+import { InterviewNote } from "@/components/interviews/interview-note";
 import { ConfirmDelete } from "@/components/shared/confirm-delete";
 import { FormDialog } from "@/components/shared/form-dialog";
 import { IconButton } from "@/components/shared/icon-button";
@@ -23,6 +24,7 @@ import {
 } from "@/components/shared/local-date-time";
 import { useErrorText } from "@/components/shared/use-error-text";
 import { Button } from "@/components/ui/button";
+import type { NoteMoment } from "@/lib/interview-notes";
 import { cn } from "@/lib/utils";
 import type { InterviewInput } from "@/lib/validations/interview";
 import type { InterviewSummary } from "@/server/applications/detail";
@@ -42,6 +44,7 @@ export function InterviewCard({
   variant,
   next,
   onSaved,
+  onNote,
   onResult,
   onDeleted,
 }: {
@@ -52,6 +55,7 @@ export function InterviewCard({
   variant: "confirm" | "upcoming" | "past";
   next: boolean;
   onSaved: (id: string, saved: InterviewInput) => void;
+  onNote: (moment: NoteMoment, text: string) => void;
   onResult: (result: "done" | "cancelled") => void;
   onDeleted: () => void;
 }) {
@@ -100,7 +104,14 @@ export function InterviewCard({
               )}
             >
               {variant === "past"
-                ? tStatus(interview.status)
+                ? [
+                    tStatus(interview.status),
+                    interview.scheduledAt &&
+                      !cancelled &&
+                      format.relativeTime(new Date(interview.scheduledAt), now),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
                 : variant === "confirm"
                   ? t("pending")
                   : interview.scheduledAt &&
@@ -132,6 +143,26 @@ export function InterviewCard({
         </div>
       </div>
 
+      {/* Ahead: what will be covered. Behind: that, plus what was covered. */}
+      {(variant !== "past" || interview.notes.before) && (
+        <InterviewNote
+          interviewId={interview.id}
+          moment="before"
+          type={type}
+          text={interview.notes.before}
+          onSaved={(text) => onNote("before", text)}
+        />
+      )}
+      {variant === "past" && (!cancelled || interview.notes.after) && (
+        <InterviewNote
+          interviewId={interview.id}
+          moment="after"
+          type={type}
+          text={interview.notes.after}
+          onSaved={(text) => onNote("after", text)}
+        />
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-2">
           {variant !== "past" && (
@@ -155,11 +186,6 @@ export function InterviewCard({
                 <span className="sr-only">: {type}</span>
               </Button>
             </>
-          )}
-          {variant === "past" && interview.scheduledAt && (
-            <span className="text-xs text-muted-foreground">
-              {format.relativeTime(new Date(interview.scheduledAt), now)}
-            </span>
           )}
         </div>
         <div className="ml-auto flex items-center gap-0.5">
