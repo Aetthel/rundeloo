@@ -14,6 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
 
 /**
  * Centered popup that hosts a create/edit form. Opens from
@@ -28,6 +29,7 @@ export function FormDialog({
   returnFocusTo,
   title,
   description,
+  wide,
   children,
 }: {
   trigger?: ReactNode;
@@ -36,6 +38,8 @@ export function FormDialog({
   returnFocusTo?: RefObject<HTMLElement | null>;
   title: string;
   description?: string;
+  /** Room for two columns of fields. */
+  wide?: boolean;
   children: (close: () => void) => ReactNode;
 }) {
   const t = useTranslations("common");
@@ -47,7 +51,11 @@ export function FormDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent
-        className="max-h-[90svh] gap-6 overflow-y-auto p-6 sm:max-w-lg"
+        // Scrolls on very short screens only, and never shows the bar.
+        className={cn(
+          "max-h-[95svh] scrollbar-none gap-6 overflow-y-auto p-6 sm:max-w-lg",
+          wide && "sm:max-w-2xl",
+        )}
         // shadcn's close button has a hardcoded English label; ours is translated.
         showCloseButton={false}
         onCloseAutoFocus={(event) => {
