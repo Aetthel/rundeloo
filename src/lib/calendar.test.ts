@@ -4,10 +4,12 @@ import {
   type CalendarApplication,
   type CalendarClock,
   calendarEvents,
+  matchesQuery,
   monthGrid,
   overlapLanes,
   parseDay,
   shiftDay,
+  sortResults,
   timeIn,
   weekGrid,
 } from "@/lib/calendar";
@@ -191,5 +193,36 @@ describe("overlapLanes", () => {
       d: { lane: 0, lanes: 3 },
       e: { lane: 0, lanes: 1 },
     });
+  });
+});
+
+describe("matchesQuery", () => {
+  it.each([
+    ["Stripe Frontend engineer Technical interview", "", true],
+    ["Stripe Frontend engineer Technical interview", "stripe", true],
+    ["Stripe Frontend engineer Technical interview", "front STRIPE", true],
+    ["Stripe Frontend engineer Technical interview", "stripe backend", false],
+    ["Entrevista: Técnica · Revolut", "tecnica revolut", true],
+    ["Entrevista: Técnica · Revolut", "  revo  ", true],
+  ])("%s matches %j: %s", (text, query, result) => {
+    expect(matchesQuery(text, query)).toBe(result);
+  });
+});
+
+describe("sortResults", () => {
+  it("lists what is ahead first, then the past from the latest", () => {
+    const apps = [
+      app("saved", { deadline: "2026-12-20" }),
+      app("saved", { deadline: "2026-12-10" }),
+      app("saved", { deadline: "2026-12-01" }),
+      app("saved", { deadline: "2026-12-05" }),
+    ];
+    const events = calendarEvents(apps, clock, "2026-01-01", "2027-12-31");
+    expect(sortResults(events, "2026-12-09").map((e) => e.day)).toEqual([
+      "2026-12-10",
+      "2026-12-20",
+      "2026-12-05",
+      "2026-12-01",
+    ]);
   });
 });
