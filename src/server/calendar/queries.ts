@@ -68,10 +68,8 @@ async function fetchRows(): Promise<Row[]> {
         })),
     })),
     followUps: row.alerts.flatMap((alert) =>
-      alert.alert_type === "follow_up" &&
-      alert.status === "pending" &&
-      alert.due_at
-        ? [{ id: alert.id, dueAt: alert.due_at }]
+      alert.alert_type === "follow_up" && alert.due_at
+        ? [{ id: alert.id, dueAt: alert.due_at, status: alert.status }]
         : [],
     ),
   }));

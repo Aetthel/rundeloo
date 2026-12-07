@@ -149,13 +149,27 @@ describe("calendarEvents", () => {
       app("applied", { appliedAt: "2026-12-03" }),
       app("applied", {
         appliedAt: "2026-12-03",
-        followUps: [{ id: "f1", dueAt: "2026-12-12T08:00:00Z" }],
+        followUps: [
+          { id: "f1", dueAt: "2026-12-12T08:00:00Z", status: "pending" },
+        ],
       }),
     ];
     expect(kinds(apps, "2026-12-07", "2026-12-13")).toEqual([
       ["followUp", "2026-12-10", false, false],
       ["followUp", "2026-12-12", false, true],
     ]);
+  });
+
+  it("keeps the automatic follow-up away once the user's own is done", () => {
+    const apps = [
+      app("applied", {
+        appliedAt: "2026-12-03",
+        followUps: [
+          { id: "f1", dueAt: "2026-12-08T08:00:00Z", status: "done" },
+        ],
+      }),
+    ];
+    expect(kinds(apps, "2026-12-07", "2026-12-13")).toEqual([]);
   });
 
   it("puts each interview on the user's own day", () => {
