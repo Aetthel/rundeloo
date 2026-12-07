@@ -34,8 +34,16 @@ export type CalendarApplication = {
     /** In checklist order. */
     checklist: ChecklistItem[];
   }[];
-  /** Follow-ups the user added by hand (pending `alerts` of type follow_up). */
-  followUps: { id: string; dueAt: string }[];
+  /**
+   * Follow-ups the user added by hand (`alerts` of type follow_up). Any of
+   * them, even done or dismissed, replaces the automatic one; only pending
+   * ones show.
+   */
+  followUps: {
+    id: string;
+    dueAt: string;
+    status: Database["public"]["Enums"]["alert_status"];
+  }[];
 };
 
 /** One event of the calendar. Plain data, so client views can use it. */
@@ -187,7 +195,7 @@ export function calendarEvents(
     if (app.followUps.length > 0) {
       for (const followUp of app.followUps) {
         const day = dayOf(followUp.dueAt);
-        if (!within(day)) continue;
+        if (followUp.status !== "pending" || !within(day)) continue;
         out.push({
           ...base,
           id: `follow-up-${followUp.id}`,
