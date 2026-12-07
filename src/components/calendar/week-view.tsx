@@ -186,19 +186,26 @@ export function WeekView({
                         width: `calc(${100 / count}% - 0.5rem)`,
                       }}
                     >
+                      {/* One visible line: the type wraps to a hidden second
+                          line when it doesn't fit whole next to the time. */}
                       <span
                         className={cn(
-                          "truncate font-mono text-2xs font-medium",
+                          "flex h-4 flex-wrap overflow-hidden font-mono text-2xs leading-4 font-medium",
                           TEXT[event.kind],
                         )}
                       >
-                        {format.dateTime(new Date(event.at as string), {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          timeZone,
-                        })}
-                        {event.interview?.type &&
-                          ` · ${tType(event.interview.type)}`}
+                        <span>
+                          {format.dateTime(new Date(event.at as string), {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            timeZone,
+                          })}
+                        </span>
+                        {event.interview?.type && (
+                          <span className="whitespace-pre">
+                            {` · ${tType(event.interview.type)}`}
+                          </span>
+                        )}
                       </span>
                       <span className="truncate text-xs font-medium">
                         {event.application.company.name}
