@@ -238,3 +238,38 @@ export function timeIn(iso: string, timeZone: string): number {
     .map(Number);
   return hour + minute / 60;
 }
+
+/**
+ * Side-by-side layout of timed events that overlap in a day column. Each
+ * event lasts `duration` hours; events that overlap share the column width,
+ * each in its own lane.
+ */
+export function overlapLanes(
+  items: { id: string; hour: number }[],
+  duration = 1,
+): Record<string, { lane: number; lanes: number }> {
+  const sorted = [...items].sort((a, b) => a.hour - b.hour);
+  const result: Record<string, { lane: number; lanes: number }> = {};
+  let cluster: { id: string; lane: number }[] = [];
+  let laneEnds: number[] = [];
+  let clusterEnd = -Infinity;
+
+  const close = () => {
+    for (const item of cluster) {
+      result[item.id] = { lane: item.lane, lanes: laneEnds.length };
+    }
+    cluster = [];
+    laneEnds = [];
+  };
+
+  for (const item of sorted) {
+    if (item.hour >= clusterEnd) close();
+    let lane = laneEnds.findIndex((end) => end <= item.hour);
+    if (lane === -1) lane = laneEnds.push(0) - 1;
+    laneEnds[lane] = item.hour + duration;
+    clusterEnd = Math.max(clusterEnd, item.hour + duration);
+    cluster.push({ id: item.id, lane });
+  }
+  close();
+  return result;
+}
