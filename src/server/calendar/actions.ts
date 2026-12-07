@@ -5,8 +5,10 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 
 import { fieldErrorsOf, type FormState } from "@/lib/form-state";
+import { noonIn } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { deadlineSchema, followUpSchema } from "@/lib/validations/calendar";
+import { getUserClock } from "@/server/account/clock";
 import { requireUser } from "@/server/auth/session";
 import { servePreviewData } from "@/server/preview";
 
@@ -48,13 +50,14 @@ export async function createFollowUp(
 
   const user = await requireUser();
   const supabase = await createClient();
+  const { timeZone } = await getUserClock();
   // RLS only lets the owner add alerts to an application.
   const { error } = await supabase.from("alerts").insert({
     application_id: parsed.data.applicationId,
     alert_type: "follow_up",
     message: parsed.data.note,
-    // Midday UTC lands on the same calendar day in every time zone we serve.
-    due_at: `${parsed.data.day}T12:00:00Z`,
+    // Noon in the user's zone: the calendar shows it on the day they picked.
+    due_at: noonIn(parsed.data.day, timeZone),
   });
   if (error) {
     console.error("Could not create follow-up", user.id, error.code);
@@ -90,12 +93,20 @@ export async function setDeadline(
     .from("applications")
     .update({ deadline: parsed.data.day })
     .eq("id", parsed.data.applicationId)
+    // Only not-yet-sent applications have a deadline the calendar shows.
+    .in("status", ["saved", "applied"])
     .select("company_id");
   if (error) {
     console.error("Could not set deadline", user.id, error.code);
     return { status: "error", error: "saveFailed", values };
   }
-  if (!data.length) return { status: "error", error: "notFound", values };
+  if (!data.length) {
+    return {
+      status: "error",
+      fieldErrors: { applicationId: "notOpen" },
+      values,
+    };
+  }
 
   refresh(parsed.data.applicationId);
   revalidatePath("/applications");

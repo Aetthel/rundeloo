@@ -793,6 +793,7 @@
     },
     "errors": {
       "applicationRequired": "Elige una candidatura.",
+      "notOpen": "Elige una candidatura que aún no hayas enviado.",
       "invalidDate": "Elige una fecha válida.",
       "tooLong": "Hazlo más corto.",
       "saveFailed": "No hemos podido guardarlo. Inténtalo de nuevo.",
