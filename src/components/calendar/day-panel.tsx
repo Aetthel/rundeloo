@@ -8,6 +8,18 @@ import { DOT, noon } from "@/components/calendar/event-style";
 import type { CalendarEvent } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
 
+// Full class names so Tailwind can see them.
+const BESIDE = {
+  lg: {
+    aside: "lg:absolute lg:inset-0",
+    body: "lg:min-h-0 lg:overflow-y-auto",
+  },
+  xl: {
+    aside: "xl:absolute xl:inset-0",
+    body: "xl:min-h-0 xl:overflow-y-auto",
+  },
+} as const;
+
 /** Up to this many events in a day, the panel also shows "Coming up". */
 const UPCOMING_UNTIL = 1;
 
@@ -25,6 +37,7 @@ export function DayPanel({
   addToDay,
   onSelect,
   search,
+  besideFrom,
 }: {
   day: string;
   events: CalendarEvent[];
@@ -35,6 +48,8 @@ export function DayPanel({
   onSelect: (day: string) => void;
   /** While the user searches, the panel lists the results instead. */
   search: { query: string; results: CalendarEvent[] } | null;
+  /** Breakpoint from which the panel sits beside the grid, not below. */
+  besideFrom: keyof typeof BESIDE;
 }) {
   const t = useTranslations("calendar");
   const tType = useTranslations("enums.interviewType");
@@ -46,11 +61,14 @@ export function DayPanel({
     // so a busy day never stretches the calendar.
     <aside
       aria-label={t("panel.label")}
-      className="flex flex-col lg:absolute lg:inset-0"
+      className={cn("flex flex-col", BESIDE[besideFrom].aside)}
     >
       <div
         aria-live="polite"
-        className="flex flex-1 flex-col gap-4 p-4 lg:min-h-0 lg:overflow-y-auto"
+        className={cn(
+          "flex flex-1 flex-col gap-4 p-4",
+          BESIDE[besideFrom].body,
+        )}
       >
         {search ? (
           <SearchResults

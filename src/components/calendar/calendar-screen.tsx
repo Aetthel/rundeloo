@@ -303,8 +303,23 @@ export function CalendarScreen({
       </div>
 
       {/* One container: the grid and the selected day, same height. */}
-      <div className="grid overflow-hidden rounded-xl border surface lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0 border-b lg:border-r lg:border-b-0">
+      {/* The week needs more room: its panel moves to the side from xl. */}
+      <div
+        className={cn(
+          "grid overflow-hidden rounded-xl border surface",
+          view === "month"
+            ? "lg:grid-cols-[minmax(0,1fr)_20rem]"
+            : "xl:grid-cols-[minmax(0,1fr)_20rem]",
+        )}
+      >
+        <div
+          className={cn(
+            "min-w-0 border-b",
+            view === "month"
+              ? "lg:border-r lg:border-b-0"
+              : "xl:border-r xl:border-b-0",
+          )}
+        >
           {view === "month" ? (
             <MonthView
               days={days}
@@ -330,6 +345,7 @@ export function CalendarScreen({
         <div className="relative">
           <DayPanel
             key={searching ? "search" : selected}
+            besideFrom={view === "month" ? "lg" : "xl"}
             day={selected}
             events={dayEvents}
             upcoming={upcoming}

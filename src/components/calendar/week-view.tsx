@@ -57,8 +57,9 @@ export function WeekView({
     });
 
   return (
-    <div className="overflow-x-auto">
-      <div className="min-w-3xl">
+    // Fits from 1024px up; narrower screens swipe it sideways, with no bar.
+    <div className="scrollbar-none overflow-x-auto">
+      <div className="min-w-xl">
         {/* Day headers: each selects its day. */}
         <div className={cn(columns, "border-b")}>
           <span />
