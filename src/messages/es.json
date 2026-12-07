@@ -724,5 +724,77 @@
     },
     "emptyTitle": "Tu dashboard se llena a medida que te postulas",
     "emptyBody": "Añade tu primera candidatura y aquí verás tu semana, tu próxima entrevista y cómo va tu búsqueda."
+  },
+  "calendar": {
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "previousWeek": "Semana anterior",
+    "nextWeek": "Semana siguiente",
+    "today": "Hoy",
+    "view": {
+      "label": "Vista del calendario",
+      "month": "Mes",
+      "week": "Semana"
+    },
+    "filters": {
+      "label": "Mostrar en el calendario",
+      "all": "Todo",
+      "interview": "Entrevistas",
+      "deadline": "Plazos",
+      "followUp": "Seguimientos",
+      "reminders": "Recordatorios",
+      "pro": "Pro",
+      "locked": "Los recordatorios son una función Pro. Desbloquéala con Pro."
+    },
+    "todayTag": "Hoy",
+    "more": "+{count} más",
+    "allDay": "Todo el día",
+    "dayLabel": "{date}, {count, plural, =0 {sin eventos} one {# evento} other {# eventos}}",
+    "event": {
+      "interview": "Entrevista: {type}",
+      "interviewDefault": "Entrevista",
+      "deadline": "Cierra la oferta",
+      "followUp": "Hacer seguimiento"
+    },
+    "panel": {
+      "label": "Día seleccionado",
+      "count": "{count, plural, =0 {Sin eventos} one {# evento} other {# eventos}}",
+      "empty": "Nada en este día todavía.",
+      "prepare": "Preparar",
+      "viewApplication": "Ver candidatura",
+      "checklist": "Checklist",
+      "viewAll": "Ver las {count}",
+      "prep": "Preparación {done}/{total}",
+      "with": "con {name}",
+      "done": "Hecha",
+      "addedByYou": "Añadido por ti",
+      "automatic": "Una semana después de enviar, sin respuesta",
+      "upcoming": "Próximamente",
+      "upcomingEmpty": "Nada más a la vista."
+    },
+    "add": {
+      "trigger": "Añadir a este día",
+      "interview": "Programar entrevista",
+      "followUp": "Añadir seguimiento",
+      "deadline": "Poner plazo",
+      "application": "Candidatura",
+      "applicationPlaceholder": "Elige una candidatura",
+      "noApplications": "Añade primero una candidatura.",
+      "day": "Día",
+      "note": "Nota",
+      "notePlaceholder": "Qué preguntar o enviar",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "cancel": "Cancelar",
+      "deadlineHint": "Solo candidaturas que aún no has enviado."
+    },
+    "errors": {
+      "applicationRequired": "Elige una candidatura.",
+      "invalidDate": "Elige una fecha válida.",
+      "tooLong": "Hazlo más corto.",
+      "saveFailed": "No hemos podido guardarlo. Inténtalo de nuevo.",
+      "notFound": "Esta candidatura ya no existe.",
+      "unexpected": "Algo ha ido mal. Inténtalo de nuevo."
+    }
   }
 }
