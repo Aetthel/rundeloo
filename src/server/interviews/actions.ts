@@ -87,7 +87,11 @@ async function clashes(
     .neq("status", "cancelled")
     .gt("scheduled_at", new Date(when - gap).toISOString())
     .lt("scheduled_at", new Date(when + gap).toISOString());
-  if (error) return false;
+  if (error) {
+    // Let the save go on: blocking it on a failed check helps no one.
+    console.error("Could not check interview clashes", error.code);
+    return false;
+  }
   const others = data.map((row) => ({
     id: row.id,
     scheduledAt: row.scheduled_at,
@@ -200,7 +204,21 @@ export async function updateInterview(
 
   const user = await requireUser();
   const supabase = await createClient();
-  if (await clashes(supabase, saved, id)) {
+  // Only a new time (or reviving a cancelled one) is checked, so interviews
+  // booked before the rule can still be edited.
+  const { data: current } = await supabase
+    .from("interviews")
+    .select("scheduled_at, status")
+    .eq("id", id)
+    .maybeSingle();
+  const rescheduled =
+    !current ||
+    current.status === "cancelled" ||
+    !current.scheduled_at ||
+    !saved.scheduledAt ||
+    new Date(current.scheduled_at).getTime() !==
+      new Date(saved.scheduledAt).getTime();
+  if (rescheduled && (await clashes(supabase, saved, id))) {
     return { status: "error", fieldErrors: { time: "timeClash" }, values };
   }
   // RLS hides other users' rows: zero rows updated means not found.
