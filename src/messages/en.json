@@ -799,6 +799,16 @@
       "notFound": "This application no longer exists.",
       "unexpected": "Something went wrong. Try again."
     },
+    "legend": {
+      "label": "Calendar legend",
+      "title": "Legend",
+      "interview": "Interview, at its time",
+      "deadline": "Application deadline",
+      "followUp": "Follow-up",
+      "past": "Already past",
+      "today": "Today",
+      "now": "Current time"
+    },
     "search": {
       "label": "Search events",
       "placeholder": "Search company, role, interviewer…",

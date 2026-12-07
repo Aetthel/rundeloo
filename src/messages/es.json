@@ -799,6 +799,16 @@
       "notFound": "Esta candidatura ya no existe.",
       "unexpected": "Algo ha ido mal. Inténtalo de nuevo."
     },
+    "legend": {
+      "label": "Leyenda del calendario",
+      "title": "Leyenda",
+      "interview": "Entrevista, a su hora",
+      "deadline": "Plazo de la oferta",
+      "followUp": "Seguimiento",
+      "past": "Ya pasado",
+      "today": "Hoy",
+      "now": "Hora actual"
+    },
     "search": {
       "label": "Buscar eventos",
       "placeholder": "Busca empresa, puesto, entrevistador…",
