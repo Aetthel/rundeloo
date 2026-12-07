@@ -52,6 +52,8 @@ All tokens live in `src/app/globals.css`. Components use semantic tokens only â€
 
 **Statuses:** neutral UI with one restrained hue per status. Saved grey, Applied blue, Interviewing violet, Offer green, On hold dimmed grey, Rejected dimmed red. Each has a text/dot token (`status-<status>`) and a 12% tint for pills (`status-<status>-subtle`), tuned per theme to pass 4.5:1. Always shown with the label.
 
+**Event colors (2026-12-07):** dashboard and calendar events reuse the status hues (interviews violet, follow-ups blue, sent applications grey) plus one extra token, `deadline` (amber, with `deadline-subtle`), for posting deadlines. Always next to a label.
+
 **Shape and density:** compact, Linear-like. Base radius 6px (`rounded-lg`), Tailwind's 4px spacing scale, controls 32px high by default.
 
 **Type:** Geist (`font-sans`) for UI and in-app titles, Geist Mono (`font-mono`) for labels, statuses and numbers, Unbounded (`font-display`) loaded only in `(marketing)`. Tailwind's type scale plus `text-2xs` (11px) for section labels.
