@@ -323,6 +323,7 @@ export function CalendarScreen({
         </div>
         <div className="relative">
           <DayPanel
+            key={searching ? "search" : selected}
             day={selected}
             events={dayEvents}
             upcoming={upcoming}
