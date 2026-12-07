@@ -724,5 +724,77 @@
     },
     "emptyTitle": "Your dashboard fills up as you apply",
     "emptyBody": "Add your first application and this page will show your week, your next interview and how your search is going."
+  },
+  "calendar": {
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "today": "Today",
+    "view": {
+      "label": "Calendar view",
+      "month": "Month",
+      "week": "Week"
+    },
+    "filters": {
+      "label": "Show on the calendar",
+      "all": "All",
+      "interview": "Interviews",
+      "deadline": "Deadlines",
+      "followUp": "Follow-ups",
+      "reminders": "Reminders",
+      "pro": "Pro",
+      "locked": "Reminders are a Pro feature. Unlock with Pro."
+    },
+    "todayTag": "Today",
+    "more": "+{count} more",
+    "allDay": "All day",
+    "dayLabel": "{date}, {count, plural, =0 {no events} one {# event} other {# events}}",
+    "event": {
+      "interview": "{type} interview",
+      "interviewDefault": "Interview",
+      "deadline": "Posting closes",
+      "followUp": "Follow up"
+    },
+    "panel": {
+      "label": "Selected day",
+      "count": "{count, plural, =0 {No events} one {# event} other {# events}}",
+      "empty": "Nothing on this day yet.",
+      "prepare": "Prepare",
+      "viewApplication": "View application",
+      "checklist": "Checklist",
+      "viewAll": "View all {count}",
+      "prep": "Prep {done}/{total}",
+      "with": "with {name}",
+      "done": "Done",
+      "addedByYou": "Added by you",
+      "automatic": "A week after applying with no answer",
+      "upcoming": "Coming up",
+      "upcomingEmpty": "Nothing else coming up."
+    },
+    "add": {
+      "trigger": "Add to this day",
+      "interview": "Schedule interview",
+      "followUp": "Add follow-up",
+      "deadline": "Set deadline",
+      "application": "Application",
+      "applicationPlaceholder": "Choose an application",
+      "noApplications": "Add an application first.",
+      "day": "Day",
+      "note": "Note",
+      "notePlaceholder": "What to ask or send",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "deadlineHint": "Only applications you haven't sent yet."
+    },
+    "errors": {
+      "applicationRequired": "Choose an application.",
+      "invalidDate": "Pick a valid date.",
+      "tooLong": "Keep it shorter.",
+      "saveFailed": "We couldn't save it. Try again.",
+      "notFound": "This application no longer exists.",
+      "unexpected": "Something went wrong. Try again."
+    }
   }
 }
