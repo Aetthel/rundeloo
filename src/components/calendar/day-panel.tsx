@@ -50,7 +50,7 @@ export function DayPanel({
     >
       <div
         aria-live="polite"
-        className="flex flex-1 flex-col gap-4 p-4 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain"
+        className="flex flex-1 flex-col gap-4 p-4 lg:min-h-0 lg:overflow-y-auto"
       >
         {search ? (
           <SearchResults
