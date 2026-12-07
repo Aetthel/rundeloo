@@ -190,7 +190,7 @@ export function InterviewCard({
         </div>
         <div className="ml-auto flex items-center gap-0.5">
           <FormDialog
-            wide
+            size="wide"
             title={t("form.editTitle")}
             trigger={
               <IconButton label={t("edit", { type })}>

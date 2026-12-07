@@ -33,10 +33,15 @@ async function Calendar() {
       options={applications
         .map((app) => ({
           id: app.id,
-          label: `${app.company.name} · ${app.roleTitle}`,
+          roleTitle: app.roleTitle,
+          company: { name: app.company.name, logo: app.company.logo },
           status: app.status,
         }))
-        .sort((a, b) => a.label.localeCompare(b.label))}
+        .sort(
+          (a, b) =>
+            a.company.name.localeCompare(b.company.name) ||
+            a.roleTitle.localeCompare(b.roleTitle),
+        )}
       now={new Date().toISOString()}
       timeZone={clock.timeZone}
       weekStartsOn={clock.weekStartsOn}

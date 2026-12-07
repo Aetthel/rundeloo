@@ -780,6 +780,8 @@
       "deadline": "Poner plazo",
       "application": "Candidatura",
       "applicationPlaceholder": "Elige una candidatura",
+      "searchApplication": "Busca por empresa o puesto",
+      "noMatches": "Ninguna candidatura coincide.",
       "noApplications": "Añade primero una candidatura.",
       "day": "Día",
       "note": "Nota",
