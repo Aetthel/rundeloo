@@ -4,7 +4,7 @@ import { getLocale } from "next-intl/server";
 
 import { isLocale } from "@/i18n/config";
 import type { DashboardApplication } from "@/lib/dashboard";
-import { WEEK_STARTS_ON } from "@/lib/dates";
+import { dayIn, WEEK_STARTS_ON } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { previewDetailExtras } from "@/server/applications/preview-detail";
 import { requireUser } from "@/server/auth/session";
@@ -136,7 +136,10 @@ async function previewRows(): Promise<{ rows: Row[]; timeZone: string }> {
         status: app.status,
         statusChangedAt: app.status_changed_at,
         workMode: app.work_mode,
-        appliedAt: app.applied_at,
+        // The sample stores a moment; the column is a plain date.
+        appliedAt: app.applied_at
+          ? dayIn(new Date(app.applied_at), serverTimeZone())
+          : null,
         deadline: app.deadline,
         company: {
           id: company.id,
