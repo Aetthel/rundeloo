@@ -737,14 +737,15 @@
       "week": "Week"
     },
     "filters": {
-      "label": "Show on the calendar",
+      "label": "Type of event",
       "all": "All",
       "interview": "Interviews",
       "deadline": "Deadlines",
       "followUp": "Follow-ups",
       "reminders": "Reminders",
       "pro": "Pro",
-      "locked": "Reminders are a Pro feature. Unlock with Pro."
+      "locked": "Reminders are a Pro feature. Unlock with Pro.",
+      "remindersPro": "Reminders · Pro"
     },
     "todayTag": "Today",
     "more": "+{count} more",
@@ -795,6 +796,15 @@
       "saveFailed": "We couldn't save it. Try again.",
       "notFound": "This application no longer exists.",
       "unexpected": "Something went wrong. Try again."
+    },
+    "search": {
+      "label": "Search events",
+      "placeholder": "Search company, role, interviewer…",
+      "clear": "Clear search",
+      "resultsFor": "Results for “{query}”",
+      "results": "{count, plural, =0 {No results} one {# result} other {# results}}",
+      "empty": "Nothing matches “{query}”. Try a company, a role or an interviewer.",
+      "goToDay": "Go to day"
     }
   }
 }

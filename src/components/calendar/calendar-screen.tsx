@@ -1,7 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Lock } from "lucide-react";
-import Link from "next/link";
+import { ChevronLeft, ChevronRight, Lock, Search, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
@@ -15,15 +14,27 @@ import { DOT, noon } from "@/components/calendar/event-style";
 import { MonthView } from "@/components/calendar/month-view";
 import { WeekView } from "@/components/calendar/week-view";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   CALENDAR_KINDS,
   type CalendarApplication,
   type CalendarKind,
   type CalendarView,
+  type CalendarEvent,
   calendarEvents,
+  matchesQuery,
   monthGrid,
   parseDay,
   shiftDay,
+  sortResults,
   weekGrid,
 } from "@/lib/calendar";
 import { addDays, dayIn } from "@/lib/dates";
@@ -65,6 +76,9 @@ export function CalendarScreen({
     parseDay(params.get("date")) ?? today,
   );
   const [filter, setFilter] = useState<CalendarKind | null>(null);
+  const [query, setQuery] = useState("");
+  const tType = useTranslations("enums.interviewType");
+  const tFormat = useTranslations("enums.interviewFormat");
 
   const go = (next: { view?: CalendarView; date?: string }) => {
     const nextView = next.view ?? view;
@@ -77,23 +91,58 @@ export function CalendarScreen({
     window.history.replaceState(null, "", url);
   };
 
+  // Picking a day leaves the search: the panel goes back to that day.
+  const openDay = (date: string) => {
+    setQuery("");
+    go({ date });
+  };
+
   const days =
     view === "month"
       ? monthGrid(selected, weekStartsOn)
       : weekGrid(selected, weekStartsOn);
   const clock = { now, timeZone, weekStartsOn };
+  const searching = query.trim() !== "";
+
+  // What a search looks into: the company, the role, what the event is and,
+  // for interviews, type, format, interviewer and checklist.
+  const textOf = (event: CalendarEvent) =>
+    [
+      event.application.company.name,
+      event.application.roleTitle,
+      t(`filters.${event.kind}`),
+      t(
+        `event.${event.kind === "interview" ? "interviewDefault" : event.kind}`,
+      ),
+      event.interview?.type && tType(event.interview.type),
+      event.interview?.format && tFormat(event.interview.format),
+      event.interview?.interviewer,
+      ...(event.interview?.checklist.map((item) => item.label) ?? []),
+    ]
+      .filter(Boolean)
+      .join(" ");
+  const keep = (event: CalendarEvent) =>
+    (!filter || event.kind === filter) &&
+    (!searching || matchesQuery(textOf(event), query));
+
   const inRange = calendarEvents(applications, clock, days[0], days.at(-1)!);
-  const shown = filter
-    ? inRange.filter((event) => event.kind === filter)
-    : inRange;
+  const shown = inRange.filter(keep);
   const dayEvents = shown.filter((event) => event.day === selected);
+  const results = searching
+    ? sortResults(
+        calendarEvents(applications, clock, "0000-01-01", "9999-12-31").filter(
+          keep,
+        ),
+        today,
+      )
+    : [];
   const upcoming = calendarEvents(
     applications,
     clock,
     addDays(selected, 1),
     addDays(selected, UPCOMING_DAYS),
   )
-    .filter((event) => !filter || event.kind === filter)
+    .filter(keep)
     .slice(0, UPCOMING);
 
   const title =
@@ -149,64 +198,102 @@ export function CalendarScreen({
           </Button>
         </div>
 
-        <div
-          role="group"
-          aria-label={t("view.label")}
-          className="flex rounded-lg border surface p-0.5"
-        >
-          {(["month", "week"] as const).map((value) => (
-            <Button
-              key={value}
-              variant="ghost"
-              size="sm"
-              aria-pressed={view === value}
-              onClick={() => go({ view: value })}
-              className={cn(
-                "h-7 px-3 text-muted-foreground",
-                view === value &&
-                  "bg-foreground/10 text-foreground hover:bg-foreground/10",
-              )}
-            >
-              {t(`view.${value}`)}
-            </Button>
-          ))}
-        </div>
-      </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative w-full sm:w-72">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => event.key === "Escape" && setQuery("")}
+              placeholder={t("search.placeholder")}
+              aria-label={t("search.label")}
+              className="surface pr-8 pl-8 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label={t("search.clear")}
+                className="absolute top-1/2 right-1.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <X className="size-3.5" aria-hidden />
+              </button>
+            )}
+          </div>
 
-      {/* Type filters, which double as the legend. */}
-      <div
-        role="group"
-        aria-label={t("filters.label")}
-        className="flex flex-wrap items-center gap-2"
-      >
-        <FilterChip
-          active={filter === null}
-          onClick={() => setFilter(null)}
-          label={t("filters.all")}
-          count={inRange.length}
-        />
-        {CALENDAR_KINDS.map((kind) => (
-          <FilterChip
-            key={kind}
-            active={filter === kind}
-            onClick={() => setFilter(filter === kind ? null : kind)}
-            label={t(`filters.${kind}`)}
-            count={inRange.filter((event) => event.kind === kind).length}
-            dot={DOT[kind]}
-          />
-        ))}
-        <Link
-          href="/settings/billing"
-          title={t("filters.locked")}
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-dashed px-3 text-sm text-locked outline-none hover:bg-foreground/[0.03] focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Lock className="size-3.5" aria-hidden />
-          {t("filters.reminders")}
-          <span className="font-mono text-2xs uppercase">
-            {t("filters.pro")}
-          </span>
-          <span className="sr-only">{t("filters.locked")}</span>
-        </Link>
+          <Select
+            value={filter ?? "all"}
+            onValueChange={(value) =>
+              setFilter(value === "all" ? null : (value as CalendarKind))
+            }
+          >
+            <SelectTrigger
+              aria-label={t("filters.label")}
+              className="w-48 surface"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" align="end">
+              <SelectItem value="all">
+                <span className="flex w-full items-center justify-between gap-3">
+                  {t("filters.all")}
+                  <Count value={inRange.length} />
+                </span>
+              </SelectItem>
+              {CALENDAR_KINDS.map((kind) => (
+                <SelectItem key={kind} value={kind}>
+                  <span className="flex items-center gap-2">
+                    <span
+                      className={cn("size-2 rounded-full", DOT[kind])}
+                      aria-hidden
+                    />
+                    {t(`filters.${kind}`)}
+                    <Count
+                      value={
+                        inRange.filter((event) => event.kind === kind).length
+                      }
+                    />
+                  </span>
+                </SelectItem>
+              ))}
+              <SelectSeparator />
+              {/* Pro: visible, never selectable by free users. */}
+              <SelectItem value="reminders" disabled>
+                <span className="flex items-center gap-2 text-locked">
+                  <Lock className="size-3.5" aria-hidden />
+                  {t("filters.remindersPro")}
+                </span>
+              </SelectItem>
+            </SelectContent>
+          </Select>
+
+          <div
+            role="group"
+            aria-label={t("view.label")}
+            className="flex rounded-lg border surface p-0.5"
+          >
+            {(["month", "week"] as const).map((value) => (
+              <Button
+                key={value}
+                variant="ghost"
+                size="sm"
+                aria-pressed={view === value}
+                onClick={() => go({ view: value })}
+                className={cn(
+                  "h-7 px-3 text-muted-foreground",
+                  view === value &&
+                    "bg-foreground/10 text-foreground hover:bg-foreground/10",
+                )}
+              >
+                {t(`view.${value}`)}
+              </Button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* One container: the grid and the selected day, same height. */}
@@ -220,7 +307,7 @@ export function CalendarScreen({
               selected={selected}
               events={shown}
               timeZone={timeZone}
-              onSelect={(date) => go({ date })}
+              onSelect={openDay}
             />
           ) : (
             <WeekView
@@ -230,7 +317,7 @@ export function CalendarScreen({
               events={shown}
               timeZone={timeZone}
               now={now}
-              onSelect={(date) => go({ date })}
+              onSelect={openDay}
             />
           )}
         </div>
@@ -240,7 +327,8 @@ export function CalendarScreen({
             events={dayEvents}
             upcoming={upcoming}
             timeZone={timeZone}
-            onSelect={(date) => go({ date })}
+            onSelect={openDay}
+            search={searching ? { query: query.trim(), results } : null}
             addToDay={<AddToDay day={selected} applications={options} />}
           />
         </div>
@@ -249,34 +337,11 @@ export function CalendarScreen({
   );
 }
 
-function FilterChip({
-  active,
-  onClick,
-  label,
-  count,
-  dot,
-}: {
-  active: boolean;
-  onClick: () => void;
-  label: string;
-  count: number;
-  dot?: string;
-}) {
+/** Number of events next to an option. */
+function Count({ value }: { value: number }) {
   return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "inline-flex h-8 items-center gap-2 rounded-lg border surface px-3 text-sm outline-none hover:bg-foreground/[0.03] focus-visible:ring-2 focus-visible:ring-ring",
-        active && "border-foreground",
-      )}
-    >
-      {dot && <span className={cn("size-2 rounded-full", dot)} aria-hidden />}
-      {label}
-      <span className="font-mono text-xs text-muted-foreground tabular-nums">
-        {count}
-      </span>
-    </button>
+    <span className="font-mono text-xs text-muted-foreground tabular-nums">
+      {value}
+    </span>
   );
 }
