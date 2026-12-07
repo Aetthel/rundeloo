@@ -645,52 +645,84 @@
     }
   },
   "dashboard": {
-    "greeting": "Hi, {name}",
-    "greetingAnonymous": "Your job search at a glance",
-    "overview": "This week",
-    "today": "today",
-    "thisWeek": "{count} this week",
-    "metrics": {
-      "interviews": "Interviews",
-      "followUps": "Follow-ups",
-      "deadlines": "Deadlines",
-      "applied": "Applied",
-      "prepTasks": "Prep tasks"
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
     },
-    "prepNext": "Next: {company}",
-    "prepNone": "Nothing to prepare",
-    "nextInterview": "Next interview",
-    "nextInterviewTitle": "{type} interview · {company}",
-    "interview": "Interview",
-    "interviewWith": "with {name}",
-    "prepLeft": "{pending} of {total} prep tasks left",
-    "prepDone": "Prep done",
-    "prepare": "Prepare",
-    "pipeline": "Pipeline",
-    "pipelineLabel": "Applications by status",
-    "total": "{count} total",
-    "active": "{count} active",
-    "responseRate": "{rate} response rate",
-    "recent": "Recent applications",
-    "viewAll": "View all",
-    "updated": "Updated",
-    "role": "Role",
-    "status": "Status",
-    "mode": "Work mode",
-    "upcoming": "Next 7 days",
-    "upcomingEmpty": "Nothing in the next 7 days.",
-    "calendar": "Calendar",
-    "eventInterview": "{type} interview",
-    "eventDeadline": "The posting closes",
-    "eventFollowUp": "Follow up",
-    "overdue": "Overdue",
-    "dayToday": "Today",
-    "dayTomorrow": "Tomorrow",
-    "weeklySummary": "Weekly summary",
-    "weeklySummaryBody": "Every Monday, a short read of your week: what moved, what's stuck and what to do next.",
-    "weeklySummaryCta": "Unlock with Pro",
-    "weeklySummaryOpen": "Open the summary",
+    "greetingAnonymous": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "summary": "{interviews, plural, =0 {No interviews} one {# interview} other {# interviews}} and {followUps, plural, =0 {no follow-ups} one {# follow-up} other {# follow-ups}} this week.",
+    "summaryNext": "Next up: {company}, {when}.",
+    "week": {
+      "title": "Your week",
+      "all": "All",
+      "today": "{count} today",
+      "more": "+{count} more",
+      "nothingToday": "Nothing today",
+      "empty": "Nothing planned this week. Add a deadline or schedule an interview to see it here.",
+      "filterLabel": "Show on the board"
+    },
+    "kinds": {
+      "interview": "Interviews",
+      "followUp": "Follow-ups",
+      "deadline": "Deadlines",
+      "applied": "Applied",
+      "prep": "Prep tasks"
+    },
+    "event": {
+      "interview": "{type}",
+      "interviewDefault": "Interview",
+      "followUp": "Follow up",
+      "deadline": "Closes",
+      "applied": "Applied",
+      "prepLeft": "{count} to prep"
+    },
+    "upNext": {
+      "title": "Up next",
+      "interviewLabel": "{type} interview",
+      "interviewDefault": "Interview",
+      "with": "with {name}",
+      "prepProgress": "{done} of {total} prep tasks done",
+      "prepNone": "No prep checklist yet",
+      "prepare": "Prepare",
+      "none": "No interviews scheduled. When you add one, it shows up here with its prep."
+    },
+    "attention": {
+      "title": "Needs attention",
+      "empty": "You're all caught up.",
+      "more": "+{count} more in Applications",
+      "offer": "Answer the offer from {company}",
+      "offerCta": "Answer",
+      "logInterview": "How did the {type} interview at {company} go?",
+      "logInterviewGeneric": "How did the interview at {company} go?",
+      "logInterviewCta": "Log it",
+      "followUp": "Follow up with {company}",
+      "followUpDetail": "No answer for {days, plural, one {# day} other {# days}}",
+      "followUpCta": "Follow up",
+      "deadline": "Apply to {company} before it closes",
+      "deadlineCta": "Apply"
+    },
+    "pipeline": {
+      "title": "Pipeline",
+      "total": "{count} total",
+      "active": "Active",
+      "responseRate": "Response rate",
+      "closed": "{onHold} on hold · {rejected} rejected",
+      "label": "Applications by status",
+      "recent": "Recent moves",
+      "viewAll": "View all"
+    },
+    "summaryCard": {
+      "title": "Weekly summary",
+      "body": "Every Monday, a short read of your week: what moved, what's stuck and what to do next.",
+      "cta": "Unlock with Pro",
+      "open": "Open the summary"
+    },
     "emptyTitle": "Your dashboard fills up as you apply",
-    "emptyBody": "Add the first application and this page will show your interviews, deadlines and follow-ups."
+    "emptyBody": "Add your first application and this page will show your week, your next interview and how your search is going."
   }
 }
