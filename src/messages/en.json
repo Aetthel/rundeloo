@@ -793,6 +793,7 @@
     },
     "errors": {
       "applicationRequired": "Choose an application.",
+      "notOpen": "Pick an application you haven't sent yet.",
       "invalidDate": "Pick a valid date.",
       "tooLong": "Keep it shorter.",
       "saveFailed": "We couldn't save it. Try again.",

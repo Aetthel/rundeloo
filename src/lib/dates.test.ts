@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addDays, dayIn, weekOf } from "@/lib/dates";
+import { addDays, dayIn, noonIn, weekOf } from "@/lib/dates";
 
 describe("dayIn", () => {
   it.each([
@@ -34,4 +34,25 @@ describe("weekOf", () => {
   ])("week of %s starting on day %i", (day, startsOn, start, end) => {
     expect(weekOf(day, startsOn)).toEqual({ start, end });
   });
+});
+
+describe("noonIn", () => {
+  it.each([
+    ["UTC", "2026-12-12T12:00:00.000Z"],
+    ["Europe/Madrid", "2026-12-12T11:00:00.000Z"],
+    ["America/Los_Angeles", "2026-12-12T20:00:00.000Z"],
+    ["Pacific/Auckland", "2026-12-11T23:00:00.000Z"],
+    ["Pacific/Kiritimati", "2026-12-11T22:00:00.000Z"],
+  ])("noon in %s", (zone, expected) => {
+    expect(noonIn("2026-12-12", zone)).toBe(expected);
+  });
+
+  it.each(["UTC", "Europe/Madrid", "Pacific/Kiritimati", "Pacific/Pago_Pago"])(
+    "stays on the same day in %s",
+    (zone) => {
+      expect(dayIn(new Date(noonIn("2026-12-12", zone)), zone)).toBe(
+        "2026-12-12",
+      );
+    },
+  );
 });

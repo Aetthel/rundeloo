@@ -37,3 +37,34 @@ export function weekOf(
   const start = addDays(day, -((weekday - weekStartsOn + 7) % 7));
   return { start, end: addDays(start, 6) };
 }
+
+/**
+ * ISO instant of noon on a YYYY-MM-DD day in the given IANA time zone, so a
+ * date-only event lands on that same day for the user. Noon is far from the
+ * night-time DST switches, so one offset lookup is enough.
+ */
+export function noonIn(day: string, timeZone: string): string {
+  const utcNoon = new Date(`${day}T12:00:00Z`);
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+      .formatToParts(utcNoon)
+      .map((part) => [part.type, part.value]),
+  );
+  const local = Date.UTC(
+    Number(parts.year),
+    Number(parts.month) - 1,
+    Number(parts.day),
+    Number(parts.hour),
+    Number(parts.minute),
+  );
+  const offset = local - utcNoon.getTime();
+  return new Date(utcNoon.getTime() - offset).toISOString();
+}
