@@ -41,7 +41,7 @@ export function ApplicationRowActions({
     // Above the stretched link, so the buttons don't open the application.
     <div className="relative z-10 flex items-center justify-end gap-0.5">
       <FormDialog
-        wide
+        size="wide"
         title={t("form.editTitle")}
         trigger={
           <IconButton label={t("form.edit", { role: card.roleTitle })}>

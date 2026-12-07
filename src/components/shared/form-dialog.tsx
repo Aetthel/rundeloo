@@ -29,7 +29,7 @@ export function FormDialog({
   returnFocusTo,
   title,
   description,
-  wide,
+  size = "default",
   children,
 }: {
   trigger?: ReactNode;
@@ -38,8 +38,8 @@ export function FormDialog({
   returnFocusTo?: RefObject<HTMLElement | null>;
   title: string;
   description?: string;
-  /** Room for two columns of fields. */
-  wide?: boolean;
+  /** compact: a few fields; wide: room for two columns of fields. */
+  size?: "compact" | "default" | "wide";
   children: (close: () => void) => ReactNode;
 }) {
   const t = useTranslations("common");
@@ -53,8 +53,12 @@ export function FormDialog({
       <DialogContent
         // Scrolls on very short screens only, and never shows the bar.
         className={cn(
-          "max-h-[95svh] scrollbar-none gap-6 overflow-y-auto p-6 sm:max-w-lg",
-          wide && "sm:max-w-2xl",
+          "max-h-[95svh] scrollbar-none gap-6 overflow-y-auto p-6",
+          {
+            compact: "sm:max-w-md",
+            default: "sm:max-w-lg",
+            wide: "sm:max-w-2xl",
+          }[size],
         )}
         // shadcn's close button has a hardcoded English label; ours is translated.
         showCloseButton={false}

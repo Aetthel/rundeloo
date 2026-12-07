@@ -94,7 +94,7 @@ export function CreateApplicationDialog({
       open={status !== null}
       onOpenChange={(next) => !next && close()}
       returnFocusTo={opener}
-      wide
+      size="wide"
       title={t("createTitle")}
     >
       {() => (

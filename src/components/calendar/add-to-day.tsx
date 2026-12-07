@@ -5,7 +5,10 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useActionState, useRef, useState } from "react";
 
-import { MENU } from "@/components/applications/shared";
+import {
+  ApplicationPicker,
+  type ApplicationOption,
+} from "@/components/calendar/application-picker";
 import { InterviewForm } from "@/components/interviews/interview-form";
 import { DatePicker } from "@/components/shared/date-picker";
 import { FieldShell, FormField } from "@/components/shared/form-field";
@@ -20,23 +23,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import type { ApplicationStatus } from "@/lib/constants";
 import { type FormState, IDLE } from "@/lib/form-state";
 import { FOLLOW_UP_NOTE_MAX } from "@/lib/validations/calendar";
 import { createFollowUp, setDeadline } from "@/server/calendar/actions";
 
-export type ApplicationOption = {
-  id: string;
-  label: string;
-  status: ApplicationStatus;
-};
+export type { ApplicationOption };
 
 type Kind = "interview" | "followUp" | "deadline";
 
@@ -56,8 +47,13 @@ export function AddToDay({
   const router = useRouter();
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState<Kind | null>(null);
+  // The interview dialog widens once its two-column form shows up.
+  const [interviewFor, setInterviewFor] = useState("");
 
-  const close = () => setOpen(null);
+  const close = () => {
+    setOpen(null);
+    setInterviewFor("");
+  };
   const saved = () => {
     close();
     router.refresh();
@@ -97,7 +93,7 @@ export function AddToDay({
           onOpenChange={(next) => !next && close()}
           returnFocusTo={trigger}
           title={t(kind)}
-          wide={kind === "interview"}
+          size={kind === "interview" && interviewFor ? "wide" : "compact"}
         >
           {() =>
             applications.length === 0 ? (
@@ -108,6 +104,8 @@ export function AddToDay({
               <InterviewDialog
                 day={day}
                 applications={applications}
+                applicationId={interviewFor}
+                onPick={setInterviewFor}
                 onCancel={close}
                 onSaved={saved}
               />
@@ -143,7 +141,7 @@ function ApplicationSelect({
 }: {
   applications: ApplicationOption[];
   value: string;
-  onChange?: (value: string) => void;
+  onChange: (value: string) => void;
   error?: string;
   hint?: string;
 }) {
@@ -157,28 +155,15 @@ function ApplicationSelect({
       hint={hint}
     >
       {(control) => (
-        <Select
+        <ApplicationPicker
+          id={control.id}
           name="applicationId"
-          required
-          value={value || undefined}
-          onValueChange={onChange}
-        >
-          <SelectTrigger
-            id={control.id}
-            aria-invalid={control["aria-invalid"]}
-            aria-describedby={control["aria-describedby"]}
-            className="w-full"
-          >
-            <SelectValue placeholder={t("applicationPlaceholder")} />
-          </SelectTrigger>
-          <SelectContent {...MENU}>
-            {applications.map((app) => (
-              <SelectItem key={app.id} value={app.id}>
-                {app.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          applications={applications}
+          value={value}
+          onChange={onChange}
+          invalid={Boolean(control["aria-invalid"])}
+          describedBy={control["aria-describedby"]}
+        />
       )}
     </FieldShell>
   );
@@ -188,21 +173,24 @@ function ApplicationSelect({
 function InterviewDialog({
   day,
   applications,
+  applicationId,
+  onPick,
   onCancel,
   onSaved,
 }: {
   day: string;
   applications: ApplicationOption[];
+  applicationId: string;
+  onPick: (id: string) => void;
   onCancel: () => void;
   onSaved: () => void;
 }) {
-  const [applicationId, setApplicationId] = useState("");
   return (
     <div className="grid gap-4">
       <ApplicationSelect
         applications={applications}
         value={applicationId}
-        onChange={setApplicationId}
+        onChange={onPick}
       />
       {applicationId && (
         <InterviewForm

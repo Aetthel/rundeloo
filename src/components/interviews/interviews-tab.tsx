@@ -87,7 +87,7 @@ export function InterviewsTab({
 
   const schedule = (
     <FormDialog
-      wide
+      size="wide"
       title={t("form.createTitle")}
       trigger={
         <Button size="sm">

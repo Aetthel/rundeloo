@@ -780,6 +780,8 @@
       "deadline": "Set deadline",
       "application": "Application",
       "applicationPlaceholder": "Choose an application",
+      "searchApplication": "Search by company or role",
+      "noMatches": "No applications match.",
       "noApplications": "Add an application first.",
       "day": "Day",
       "note": "Note",
