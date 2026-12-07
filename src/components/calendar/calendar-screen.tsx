@@ -153,12 +153,16 @@ export function CalendarScreen({
           year: "numeric",
           timeZone: "UTC",
         })
-      : format.dateTimeRange(noon(days[0]), noon(days[6]), {
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-          timeZone: "UTC",
-        });
+      : format
+          .dateTimeRange(noon(days[0]), noon(days[6]), {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            timeZone: "UTC",
+          })
+          // Node and browsers put different spaces (thin or not) around the
+          // dash; plain spaces keep server and client HTML identical.
+          .replace(/\s/g, " ");
 
   return (
     <div className="grid gap-4">

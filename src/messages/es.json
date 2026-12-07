@@ -749,7 +749,6 @@
     },
     "todayTag": "Hoy",
     "more": "+{count} más",
-    "allDay": "Todo el día",
     "dayLabel": "{date}, {count, plural, =0 {sin eventos} one {# evento} other {# eventos}}",
     "event": {
       "interview": "Entrevista: {type}",

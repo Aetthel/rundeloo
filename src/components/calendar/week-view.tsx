@@ -101,9 +101,8 @@ export function WeekView({
 
         {/* All-day row: deadlines and follow-ups. */}
         <div className={cn(columns, "min-h-12 border-b")}>
-          <span className="px-2 py-2 text-right font-mono text-2xs text-muted-foreground">
-            {t("allDay")}
-          </span>
+          {/* No label: the legend explains the chips of this row. */}
+          <span aria-hidden />
           {days.map((day) => (
             <div key={day} className="grid content-start gap-1 border-l p-1">
               {allDay
