@@ -607,6 +607,7 @@
       "formatRequired": "Elige el formato.",
       "dateRequired": "Elige la fecha.",
       "timeRequired": "Pon la hora.",
+      "timeClash": "Tienes otra entrevista a menos de 1 h. Deja al menos 1 h entre ellas.",
       "tooLong": "Es demasiado largo.",
       "saveFailed": "No hemos podido guardarla. Inténtalo de nuevo.",
       "deleteFailed": "No hemos podido borrarla. Inténtalo de nuevo.",

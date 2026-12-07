@@ -13,7 +13,11 @@ import {
   NOTE_MOMENTS,
   type NoteMoment,
 } from "@/lib/interview-notes";
-import { statusAfterInterview } from "@/lib/interviews";
+import {
+  clashingInterview,
+  INTERVIEW_GAP_MINUTES,
+  statusAfterInterview,
+} from "@/lib/interviews";
 import { createClient } from "@/lib/supabase/server";
 import { idSchema } from "@/lib/validations/company";
 import {
@@ -65,6 +69,34 @@ const columns = (saved: InterviewInput) => ({
 });
 
 /**
+ * Whether the user already has an interview less than an hour from this
+ * one (RLS keeps the read to their own interviews). Errors count as no clash:
+ * the save itself reports a broken connection.
+ */
+async function clashes(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  saved: InterviewInput,
+  ignoreId?: string,
+): Promise<boolean> {
+  if (!saved.scheduledAt || saved.status === "cancelled") return false;
+  const when = new Date(saved.scheduledAt).getTime();
+  const gap = INTERVIEW_GAP_MINUTES * 60_000;
+  const { data, error } = await supabase
+    .from("interviews")
+    .select("id, scheduled_at, status")
+    .neq("status", "cancelled")
+    .gt("scheduled_at", new Date(when - gap).toISOString())
+    .lt("scheduled_at", new Date(when + gap).toISOString());
+  if (error) return false;
+  const others = data.map((row) => ({
+    id: row.id,
+    scheduledAt: row.scheduled_at,
+    status: row.status,
+  }));
+  return clashingInterview(saved.scheduledAt, others, ignoreId) !== null;
+}
+
+/**
  * Adds an interview to an application and, when it was only saved or applied,
  * moves it to "interview".
  */
@@ -109,6 +141,9 @@ export async function createInterview(
     return { status: "error", error: "saveFailed", values };
   }
   if (!application) return { status: "error", error: "notFound", values };
+  if (await clashes(supabase, saved)) {
+    return { status: "error", fieldErrors: { time: "timeClash" }, values };
+  }
 
   const { data, error } = await supabase
     .from("interviews")
@@ -165,6 +200,9 @@ export async function updateInterview(
 
   const user = await requireUser();
   const supabase = await createClient();
+  if (await clashes(supabase, saved, id)) {
+    return { status: "error", fieldErrors: { time: "timeClash" }, values };
+  }
   // RLS hides other users' rows: zero rows updated means not found.
   const { data, error } = await supabase
     .from("interviews")

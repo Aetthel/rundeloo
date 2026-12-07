@@ -150,9 +150,11 @@ export function previewDetailExtras(
   const interviewId = (i: number) => `0000000${i + 1}${app.id.slice(8)}`;
   const interviewer = (i: number) =>
     contacts.length ? contacts[i % contacts.length].full_name : null;
-  // Next interview: two days ahead at 10:00, in the user's day.
+  // Next interview: two to four days ahead, in the user's day. Interviews
+  // that share a day sit two hours apart (9:00, 11:00…), never closer than
+  // the hour the app requires between them.
   const ahead = new Date(Date.now() + (2 + (n % 3)) * DAY);
-  ahead.setHours(10 + (n % 3) * 2, 0, 0, 0);
+  ahead.setHours(9 + (Math.floor(n / 3) % 5) * 2, 0, 0, 0);
   const done = (i: number, type: InterviewSummary["type"], when: number) => ({
     id: interviewId(i),
     type,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  clashingInterview,
   groupInterviews,
   nextInterviewAt,
   statusAfterInterview,
@@ -47,5 +48,42 @@ describe("statusAfterInterview", () => {
     ["rejected", "scheduled", null],
   ] as const)("%s with a %s interview → %s", (current, interview, expected) => {
     expect(statusAfterInterview(current, interview)).toBe(expected);
+  });
+});
+
+describe("clashingInterview", () => {
+  const booked = {
+    id: "a",
+    scheduledAt: "2026-12-09T10:00:00Z",
+    status: "scheduled",
+  };
+
+  it.each([
+    ["at the same time", "2026-12-09T10:00:00Z", "a"],
+    ["30 minutes later", "2026-12-09T10:30:00Z", "a"],
+    ["59 minutes earlier", "2026-12-09T09:01:00Z", "a"],
+    ["exactly an hour later", "2026-12-09T11:00:00Z", null],
+    ["exactly an hour earlier", "2026-12-09T09:00:00Z", null],
+    ["on another day", "2026-12-10T10:00:00Z", null],
+  ])("a new one %s → %s", (_, at, expected) => {
+    expect(clashingInterview(at, [booked])?.id ?? null).toBe(expected);
+  });
+
+  it("counts done interviews, not cancelled ones", () => {
+    const at = "2026-12-09T10:15:00Z";
+    expect(
+      clashingInterview(at, [{ ...booked, status: "done" }]),
+    ).not.toBeNull();
+    expect(
+      clashingInterview(at, [{ ...booked, status: "cancelled" }]),
+    ).toBeNull();
+  });
+
+  it("ignores the interview being edited and ones without a date", () => {
+    const at = "2026-12-09T10:15:00Z";
+    expect(clashingInterview(at, [booked], "a")).toBeNull();
+    expect(
+      clashingInterview(at, [{ ...booked, scheduledAt: null }]),
+    ).toBeNull();
   });
 });

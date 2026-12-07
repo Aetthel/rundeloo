@@ -43,3 +43,30 @@ export function statusAfterInterview(
   if (interviewStatus === "cancelled") return null;
   return current === "saved" || current === "applied" ? "interview" : null;
 }
+
+/** Least time between two interviews of the same user. */
+export const INTERVIEW_GAP_MINUTES = 60;
+
+type Booked = { id: string; scheduledAt: string | null; status: string };
+
+/**
+ * The interview that leaves less than an hour to one at `at`, if any.
+ * Cancelled interviews and the one being edited (`ignoreId`) don't count.
+ */
+export function clashingInterview<T extends Booked>(
+  at: string,
+  others: T[],
+  ignoreId?: string,
+): T | null {
+  const when = new Date(at).getTime();
+  const gap = INTERVIEW_GAP_MINUTES * 60_000;
+  return (
+    others.find(
+      (other) =>
+        other.id !== ignoreId &&
+        other.status !== "cancelled" &&
+        other.scheduledAt !== null &&
+        Math.abs(new Date(other.scheduledAt).getTime() - when) < gap,
+    ) ?? null
+  );
+}
