@@ -5,6 +5,7 @@ import {
   type CalendarClock,
   calendarEvents,
   monthGrid,
+  overlapLanes,
   parseDay,
   shiftDay,
   timeIn,
@@ -169,5 +170,26 @@ describe("timeIn", () => {
   it("gives the hour of a moment in the user's time zone", () => {
     expect(timeIn("2026-12-09T09:30:00Z", "Europe/Madrid")).toBe(10.5);
     expect(timeIn("2026-12-09T09:30:00Z", "UTC")).toBe(9.5);
+  });
+});
+
+describe("overlapLanes", () => {
+  it("puts overlapping events side by side and lone ones full width", () => {
+    expect(
+      overlapLanes([
+        { id: "a", hour: 10 },
+        { id: "b", hour: 10 },
+        { id: "c", hour: 10.5 },
+        { id: "d", hour: 11 },
+        { id: "e", hour: 14 },
+      ]),
+    ).toEqual({
+      a: { lane: 0, lanes: 3 },
+      b: { lane: 1, lanes: 3 },
+      c: { lane: 2, lanes: 3 },
+      // Reuses the first lane once "a" has ended.
+      d: { lane: 0, lanes: 3 },
+      e: { lane: 0, lanes: 1 },
+    });
   });
 });
