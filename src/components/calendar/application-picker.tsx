@@ -124,9 +124,13 @@ export function ApplicationPicker({
             />
           </button>
         </PopoverTrigger>
+        {/* Always below the field; the list gets shorter if room runs out. */}
         <PopoverContent
+          side="bottom"
           align="start"
-          className="w-(--radix-popover-trigger-width) gap-0 p-0"
+          avoidCollisions={false}
+          collisionPadding={16}
+          className="max-h-(--radix-popover-content-available-height) w-(--radix-popover-trigger-width) gap-0 p-0"
         >
           <div className="flex items-center gap-2 border-b px-2.5">
             <Search
@@ -156,7 +160,7 @@ export function ApplicationPicker({
             id={listId}
             role="listbox"
             aria-label={t("application")}
-            className="max-h-64 overflow-y-auto p-1"
+            className="max-h-64 min-h-0 scrollbar-none overflow-y-auto overscroll-contain p-1"
           >
             {matches.length === 0 ? (
               <li className="px-2 py-6 text-center text-sm text-muted-foreground">

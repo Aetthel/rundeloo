@@ -51,9 +51,11 @@ export function FormDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent
-        // Scrolls on very short screens only, and never shows the bar.
+        // Anchored near the top, not centered: it doesn't jump as fields
+        // appear, and dropdowns have room to open downwards. Scrolls on very
+        // short screens only, and never shows the bar.
         className={cn(
-          "max-h-[95svh] scrollbar-none gap-6 overflow-y-auto p-6",
+          "top-24 max-h-[calc(100svh-8rem)] translate-y-0 scrollbar-none gap-6 overflow-y-auto p-6",
           {
             compact: "sm:max-w-md",
             default: "sm:max-w-lg",
