@@ -119,3 +119,8 @@ Binding decisions. This file is the single source of truth (the Notion Decision 
 - View toggles are query params (`?view=board|table`, `?view=month|week`).
 - Components organized by feature.
 - **i18n without locale in the URL (option B).** Priority: `profiles.language` → cookie → `Accept-Language` → English. Changed in Settings. Drives UI, AI responses, date formats and first day of the week. User content is never translated.
+
+## Calendar (2026-12-07)
+
+- **At least one hour between two interviews** of the same user, across all applications. Cancelled interviews don't count; exactly one hour apart is allowed. Checked on the server when an interview is created or rescheduled (`clashingInterview` in `src/lib/interviews.ts`), so interviews booked before the rule stay editable. Anything that creates interviews later (imports, AI, screen 16) must go through the same check.
+- **A follow-up added by hand replaces the automatic one** (7 days after applying) for good, even once it is done or dismissed. Hand-added follow-ups are `alerts` of type `follow_up`, due at noon in the user's time zone so they land on the day picked.
