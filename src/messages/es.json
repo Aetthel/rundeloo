@@ -737,14 +737,15 @@
       "week": "Semana"
     },
     "filters": {
-      "label": "Mostrar en el calendario",
+      "label": "Tipo de evento",
       "all": "Todo",
       "interview": "Entrevistas",
       "deadline": "Plazos",
       "followUp": "Seguimientos",
       "reminders": "Recordatorios",
       "pro": "Pro",
-      "locked": "Los recordatorios son una función Pro. Desbloquéala con Pro."
+      "locked": "Los recordatorios son una función Pro. Desbloquéala con Pro.",
+      "remindersPro": "Recordatorios · Pro"
     },
     "todayTag": "Hoy",
     "more": "+{count} más",
@@ -795,6 +796,15 @@
       "saveFailed": "No hemos podido guardarlo. Inténtalo de nuevo.",
       "notFound": "Esta candidatura ya no existe.",
       "unexpected": "Algo ha ido mal. Inténtalo de nuevo."
+    },
+    "search": {
+      "label": "Buscar eventos",
+      "placeholder": "Busca empresa, puesto, entrevistador…",
+      "clear": "Borrar búsqueda",
+      "resultsFor": "Resultados para «{query}»",
+      "results": "{count, plural, =0 {Sin resultados} one {# resultado} other {# resultados}}",
+      "empty": "Nada coincide con «{query}». Prueba con una empresa, un puesto o un entrevistador.",
+      "goToDay": "Ver día"
     }
   }
 }
