@@ -343,6 +343,22 @@ export function CalendarScreen({
           )}
         </div>
         <div className="relative">
+          {/* What screen readers hear when the panel changes: just the
+              summary, not the whole panel. Outside the keyed panel so it
+              survives a change of day. */}
+          <p role="status" className="sr-only">
+            {searching
+              ? t("search.results", { count: results.length })
+              : t("dayLabel", {
+                  date: format.dateTime(noon(selected), {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    timeZone: "UTC",
+                  }),
+                  count: dayEvents.length,
+                })}
+          </p>
           <DayPanel
             key={searching ? "search" : selected}
             besideFrom={view === "month" ? "lg" : "xl"}

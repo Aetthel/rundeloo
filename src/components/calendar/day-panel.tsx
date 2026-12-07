@@ -64,7 +64,6 @@ export function DayPanel({
       className={cn("flex flex-col", BESIDE[besideFrom].aside)}
     >
       <div
-        aria-live="polite"
         className={cn(
           "flex flex-1 flex-col gap-4 p-4",
           BESIDE[besideFrom].body,

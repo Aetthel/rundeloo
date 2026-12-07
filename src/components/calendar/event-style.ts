@@ -21,5 +21,17 @@ export const TEXT: Record<CalendarKind, string> = {
   followUp: "text-status-applied",
 };
 
+/**
+ * Past events: a grey chip with muted text instead of a faded one, so the
+ * text keeps 4.5:1 contrast while it steps back from upcoming events.
+ */
+const PAST_CHIP = "border-border bg-foreground/[0.03] text-muted-foreground";
+
+export const chipOf = (event: { kind: CalendarKind; past: boolean }) =>
+  event.past ? PAST_CHIP : CHIP[event.kind];
+
+export const textOf = (event: { kind: CalendarKind; past: boolean }) =>
+  event.past ? "text-muted-foreground" : TEXT[event.kind];
+
 /** Noon UTC of a YYYY-MM-DD day, to format it without shifting the date. */
 export const noon = (day: string) => new Date(`${day}T12:00:00Z`);
