@@ -91,12 +91,15 @@ export function ApplicationPicker({
           <button
             id={id}
             type="button"
+            // Select-only combobox, like Radix Select: its text is read as
+            // the value and it can be marked invalid.
+            role="combobox"
+            aria-controls={listId}
             aria-haspopup="listbox"
             aria-expanded={open}
-            // A button can't carry aria-invalid; the error is in describedBy.
-            data-invalid={invalid || undefined}
+            aria-invalid={invalid || undefined}
             aria-describedby={describedBy}
-            className="flex h-8 w-full items-center gap-2 rounded-lg border border-input bg-transparent pr-2 pl-2.5 text-left text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-invalid:border-destructive data-invalid:ring-3 data-invalid:ring-destructive/20 dark:bg-input/30 dark:hover:bg-input/50 dark:data-invalid:border-destructive/50 dark:data-invalid:ring-destructive/40"
+            className="flex h-8 w-full items-center gap-2 rounded-lg border border-input bg-transparent pr-2 pl-2.5 text-left text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
           >
             {selected ? (
               <>
@@ -162,44 +165,46 @@ export function ApplicationPicker({
             aria-label={t("application")}
             className="max-h-64 min-h-0 scrollbar-none overflow-y-auto overscroll-contain p-1"
           >
-            {matches.length === 0 ? (
-              <li className="px-2 py-6 text-center text-sm text-muted-foreground">
-                {t("noMatches")}
-              </li>
-            ) : (
-              matches.map((app, index) => (
-                <li
-                  key={app.id}
-                  id={optionId(index)}
-                  role="option"
-                  aria-selected={app.id === value}
-                  onClick={() => pick(app)}
-                  onMouseMove={() => setActive(index)}
-                  className={cn(
-                    "flex cursor-default items-center gap-2.5 rounded-md px-2 py-1.5",
-                    index === active && "bg-accent text-accent-foreground",
-                  )}
-                >
-                  <CompanyLogo
-                    name={app.company.name}
-                    logo={app.company.logo}
-                    size="xs"
-                  />
-                  <span className="grid min-w-0 flex-1">
-                    <span className="truncate font-medium">
-                      {app.company.name}
-                    </span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      {app.roleTitle}
-                    </span>
+            {matches.map((app, index) => (
+              <li
+                key={app.id}
+                id={optionId(index)}
+                role="option"
+                aria-selected={app.id === value}
+                onClick={() => pick(app)}
+                onMouseMove={() => setActive(index)}
+                className={cn(
+                  "flex cursor-default items-center gap-2.5 rounded-md px-2 py-1.5",
+                  index === active && "bg-accent text-accent-foreground",
+                )}
+              >
+                <CompanyLogo
+                  name={app.company.name}
+                  logo={app.company.logo}
+                  size="xs"
+                />
+                <span className="grid min-w-0 flex-1">
+                  <span className="truncate font-medium">
+                    {app.company.name}
                   </span>
-                  {app.id === value && (
-                    <Check className="size-4 shrink-0" aria-hidden />
-                  )}
-                </li>
-              ))
-            )}
+                  <span className="truncate text-xs text-muted-foreground">
+                    {app.roleTitle}
+                  </span>
+                </span>
+                {app.id === value && (
+                  <Check className="size-4 shrink-0" aria-hidden />
+                )}
+              </li>
+            ))}
           </ul>
+          {matches.length === 0 && (
+            <p
+              role="status"
+              className="px-2 pt-5 pb-6 text-center text-sm text-muted-foreground"
+            >
+              {t("noMatches")}
+            </p>
+          )}
         </PopoverContent>
       </Popover>
     </>

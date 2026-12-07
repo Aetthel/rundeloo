@@ -3,7 +3,7 @@
 import { BellRing, CalendarClock } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 
-import { TEXT } from "@/components/calendar/event-style";
+import { textOf } from "@/components/calendar/event-style";
 import type { CalendarEvent } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +26,7 @@ export function ChipLabel({
   return (
     <>
       {event.kind === "interview" && event.at ? (
-        <span className={cn("shrink-0 font-mono", TEXT[event.kind])}>
+        <span className={cn("shrink-0 font-mono", textOf(event))}>
           {format.dateTime(new Date(event.at), {
             hour: "2-digit",
             minute: "2-digit",
@@ -34,7 +34,7 @@ export function ChipLabel({
           })}
         </span>
       ) : (
-        <Icon className={cn("size-3 shrink-0", TEXT[event.kind])} aria-hidden />
+        <Icon className={cn("size-3 shrink-0", textOf(event))} aria-hidden />
       )}
       <span className="sr-only">{t(`filters.${event.kind}`)}: </span>
       <span className="truncate">{event.application.company.name}</span>

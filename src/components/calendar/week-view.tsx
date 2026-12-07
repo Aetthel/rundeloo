@@ -3,7 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 
 import { ChipLabel } from "@/components/calendar/chip-label";
-import { CHIP, noon, TEXT } from "@/components/calendar/event-style";
+import { chipOf, noon, textOf } from "@/components/calendar/event-style";
 import { type CalendarEvent, overlapLanes, timeIn } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
 
@@ -115,8 +115,7 @@ export function WeekView({
                     onClick={() => onSelect(day)}
                     className={cn(
                       "flex min-w-0 items-center gap-1 rounded-sm border-l-2 px-1.5 py-0.5 text-left text-2xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      CHIP[event.kind],
-                      event.past && "opacity-50",
+                      chipOf(event),
                     )}
                   >
                     <ChipLabel event={event} />
@@ -176,8 +175,7 @@ export function WeekView({
                       onClick={() => onSelect(day)}
                       className={cn(
                         "absolute grid content-start gap-0.5 overflow-hidden rounded-md border-l-2 px-1.5 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        CHIP[event.kind],
-                        event.past && "opacity-50",
+                        chipOf(event),
                       )}
                       style={{
                         top: `${(hour - first) * HOUR_REM}rem`,
@@ -191,9 +189,12 @@ export function WeekView({
                       <span
                         className={cn(
                           "flex h-4 flex-wrap overflow-hidden font-mono text-2xs leading-4 font-medium",
-                          TEXT[event.kind],
+                          textOf(event),
                         )}
                       >
+                        <span className="sr-only">
+                          {t(`filters.${event.kind}`)}:{" "}
+                        </span>
                         <span>
                           {format.dateTime(new Date(event.at as string), {
                             hour: "2-digit",

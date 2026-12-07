@@ -3,7 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 
 import { ChipLabel } from "@/components/calendar/chip-label";
-import { CHIP, DOT, noon } from "@/components/calendar/event-style";
+import { chipOf, DOT, noon } from "@/components/calendar/event-style";
 import type { CalendarEvent } from "@/lib/calendar";
 import { cn } from "@/lib/utils";
 
@@ -119,8 +119,7 @@ export function MonthView({
                     key={event.id}
                     className={cn(
                       "flex min-w-0 items-center gap-1 rounded-sm border-l-2 px-1.5 py-0.5 text-2xs font-medium",
-                      CHIP[event.kind],
-                      event.past && "opacity-50",
+                      chipOf(event),
                     )}
                   >
                     <ChipLabel event={event} timeZone={timeZone} />
