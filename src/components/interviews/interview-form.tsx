@@ -53,12 +53,15 @@ const momentOf = (date: string, time: string) => {
 export function InterviewForm({
   applicationId,
   interview,
+  defaultDate,
   contacts,
   onCancel,
   onSaved,
 }: {
   applicationId: string;
   interview?: InterviewSummary;
+  /** YYYY-MM-DD a new interview starts on, like the day picked in the calendar. */
+  defaultDate?: string;
   /** Names suggested as interviewer. */
   contacts: string[];
   onCancel: () => void;
@@ -72,7 +75,7 @@ export function InterviewForm({
   const listId = useId();
   const scheduledAt = interview?.scheduledAt;
   const [date, setDate] = useState(
-    scheduledAt ? toIsoDay(new Date(scheduledAt)) : "",
+    scheduledAt ? toIsoDay(new Date(scheduledAt)) : (defaultDate ?? ""),
   );
 
   const [state, formAction, pending] = useActionState(
