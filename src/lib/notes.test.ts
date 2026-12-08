@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { interviewNoteDoc } from "@/lib/interview-notes";
 import {
-  canPin,
   type LinkCatalog,
   completeLinks,
   linksAreConsistent,
@@ -99,17 +98,6 @@ describe("withDocAttrs", () => {
   it("leaves other notes as the editor sent them", () => {
     expect(withDocAttrs(doc, edited)).toBe(edited);
     expect(withDocAttrs(null, edited)).toBe(edited);
-  });
-});
-
-describe("canPin", () => {
-  it.each([
-    [0, true],
-    [2, true],
-    [3, false],
-    [4, false],
-  ])("with %i pinned → %s", (count, expected) => {
-    expect(canPin(count)).toBe(expected);
   });
 });
 

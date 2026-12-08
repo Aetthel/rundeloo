@@ -6,7 +6,6 @@ import { revalidatePath } from "next/cache";
 import { redirect, RedirectType } from "next/navigation";
 
 import {
-  canPin,
   EMPTY_DOC,
   type NoteLinks,
   linksAreConsistent,
@@ -28,7 +27,6 @@ export type NoteError =
   | "notFound"
   | "saveFailed"
   | "deleteFailed"
-  | "pinLimit"
   | "invalidLinks"
   | "tooLong"
   | "titleTooLong";
@@ -193,19 +191,6 @@ export async function setNotePinned(
 
   const user = await requireUser();
   const supabase = await createClient();
-  if (pinned) {
-    const { count, error } = await supabase
-      .from("notes")
-      .select("id", { count: "exact", head: true })
-      .not("pinned_at", "is", null)
-      .neq("id", id);
-    if (error) {
-      console.error("Could not count pinned notes", user.id, error.code);
-      return fail("saveFailed");
-    }
-    if (!canPin(count ?? 0)) return fail("pinLimit");
-  }
-
   const { data, error } = await supabase
     .from("notes")
     .update({ pinned_at: pinnedAt })
