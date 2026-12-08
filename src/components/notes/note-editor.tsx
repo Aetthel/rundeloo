@@ -1,0 +1,328 @@
+"use client";
+
+import { TaskItem, TaskList } from "@tiptap/extension-list";
+import { Placeholder } from "@tiptap/extensions";
+import { EditorContent, useEditor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import { ArrowLeft, MoreHorizontal, Pin, PinOff, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useFormatter, useTranslations } from "next-intl";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { NoteLinksBar } from "@/components/notes/note-links";
+import { useNotes } from "@/components/notes/notes-context";
+import { slashCommand } from "@/components/notes/slash-command";
+import { ConfirmDelete } from "@/components/shared/confirm-delete";
+import { FormMessage } from "@/components/shared/form-message";
+import { useErrorText } from "@/components/shared/use-error-text";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  type LinkLevel,
+  linkTo,
+  noteExcerpt,
+  noteText,
+  TITLE_MAX,
+  unlink,
+} from "@/lib/notes";
+import {
+  deleteNote,
+  saveNote,
+  setNoteLinks,
+  setNotePinned,
+} from "@/server/notes/actions";
+import type { NoteDetail } from "@/server/notes/queries";
+
+/** Quiet time after the last keystroke before saving. */
+const SAVE_DELAY_MS = 800;
+
+type SaveStatus = "saved" | "saving" | "error";
+type Draft = { title: string; content: unknown };
+
+/**
+ * Editor of one note (screen 18): what it's linked to, pin, delete, title
+ * and a TipTap document with a "/" menu. Saves itself while the user types.
+ */
+export function NoteEditor({ note }: { note: NoteDetail }) {
+  const t = useTranslations("notes");
+  const errorText = useErrorText("notes.errors");
+  const format = useFormatter();
+  const router = useRouter();
+  const { options, now, update, remove } = useNotes();
+
+  const [title, setTitle] = useState(note.title ?? "");
+  const [links, setLinks] = useState(note.links);
+  const [pinnedAt, setPinnedAt] = useState(note.pinnedAt);
+  const [updatedAt, setUpdatedAt] = useState(note.updatedAt);
+  const [status, setStatus] = useState<SaveStatus>("saved");
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+
+  // Autosave: the latest unsaved draft, the timer and whether a save runs.
+  const draft = useRef<Draft | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const inFlight = useRef(false);
+
+  // Sends drafts one at a time until none is left: edits made while a
+  // save runs go out right after it.
+  const flush = useCallback(async () => {
+    clearTimeout(timer.current);
+    if (inFlight.current) return;
+    inFlight.current = true;
+    while (draft.current) {
+      const sending = draft.current;
+      draft.current = null;
+      const result = await saveNote(note.id, sending);
+      if (!result.ok) {
+        // Keep it for "Try again", unless newer edits replaced it.
+        draft.current ??= sending;
+        inFlight.current = false;
+        setStatus("error");
+        setError(errorText(result.error));
+        return;
+      }
+      setUpdatedAt(result.data.updatedAt);
+      update(note.id, { updatedAt: result.data.updatedAt });
+    }
+    inFlight.current = false;
+    setStatus("saved");
+    setError(undefined);
+  }, [note.id, update, errorText]);
+
+  const schedule = useCallback(
+    (next: Draft) => {
+      draft.current = next;
+      setStatus("saving");
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => void flush(), SAVE_DELAY_MS);
+    },
+    [flush],
+  );
+
+  const titleRef = useRef(title);
+  const editor = useEditor({
+    immediatelyRender: false,
+    content: note.content as object,
+    extensions: [
+      StarterKit.configure({
+        heading: { levels: [2, 3] },
+        link: { openOnClick: false, autolink: true },
+      }),
+      TaskList,
+      TaskItem.configure({ nested: true }),
+      Placeholder.configure({ placeholder: t("editor.bodyPlaceholder") }),
+      slashCommand({
+        label: t("slash.label"),
+        noMatches: t("slash.noMatches"),
+        paragraph: t("slash.paragraph"),
+        heading2: t("slash.heading2"),
+        heading3: t("slash.heading3"),
+        bulletList: t("slash.bulletList"),
+        orderedList: t("slash.orderedList"),
+        taskList: t("slash.taskList"),
+        blockquote: t("slash.blockquote"),
+        codeBlock: t("slash.codeBlock"),
+        divider: t("slash.divider"),
+      }),
+    ],
+    editorProps: {
+      attributes: {
+        class: "note-content min-h-64 outline-none",
+        "aria-label": t("editor.body"),
+        "aria-multiline": "true",
+        role: "textbox",
+      },
+    },
+    onUpdate: ({ editor: current }) => {
+      const content = current.getJSON();
+      update(note.id, {
+        excerpt: noteExcerpt(content),
+        text: noteText(content),
+      });
+      schedule({ title: titleRef.current, content });
+    },
+  });
+
+  // Leaving the note saves what's pending; closing the tab with unsaved
+  // changes asks first.
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (draft.current || inFlight.current) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      clearTimeout(timer.current);
+      if (draft.current) void saveNote(note.id, draft.current);
+    };
+  }, [note.id]);
+
+  const changeTitle = (value: string) => {
+    setTitle(value);
+    titleRef.current = value;
+    update(note.id, { title: value.trim() || null });
+    if (editor) schedule({ title: value, content: editor.getJSON() });
+  };
+
+  const togglePin = async () => {
+    setBusy(true);
+    setError(undefined);
+    const result = await setNotePinned(note.id, !pinnedAt);
+    setBusy(false);
+    if (!result.ok) return setError(errorText(result.error));
+    setPinnedAt(result.data.pinnedAt);
+    update(note.id, { pinnedAt: result.data.pinnedAt });
+  };
+
+  const changeLinks = async (next: typeof links | null) => {
+    if (!next) return setError(errorText("invalidLinks"));
+    const previous = links;
+    setLinks(next);
+    update(note.id, { links: next });
+    setBusy(true);
+    setError(undefined);
+    const result = await setNoteLinks(note.id, next);
+    setBusy(false);
+    if (!result.ok) {
+      setLinks(previous);
+      update(note.id, { links: previous });
+      setError(errorText(result.error));
+    }
+  };
+  const link = (level: LinkLevel, id: string) =>
+    changeLinks(linkTo(links, level, id, options));
+  const unlinkLevel = (level: LinkLevel) => changeLinks(unlink(links, level));
+
+  return (
+    <article className="flex min-h-full flex-col">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2.5 md:px-6">
+        <Link
+          href="/notes"
+          className="flex items-center gap-1 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+        >
+          <ArrowLeft className="size-4" aria-hidden />
+          {t("back")}
+        </Link>
+        {/* Below the back link and actions on mobile, between them from md. */}
+        <div className="order-last w-full min-w-0 md:order-0 md:w-auto md:flex-1">
+          <NoteLinksBar
+            links={links}
+            onLink={link}
+            onUnlink={unlinkLevel}
+            disabled={busy}
+          />
+        </div>
+        <div className="ml-auto flex items-center gap-1">
+          <span
+            aria-live="polite"
+            className="mr-1 font-mono text-2xs text-muted-foreground"
+          >
+            {status === "saving"
+              ? t("editor.saving")
+              : status === "error"
+                ? t("editor.notSaved")
+                : t("editor.saved")}
+          </span>
+          {status === "error" && (
+            <Button size="sm" variant="ghost" onClick={() => void flush()}>
+              {t("editor.retry")}
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={togglePin}
+            disabled={busy}
+            aria-pressed={Boolean(pinnedAt)}
+            aria-label={pinnedAt ? t("editor.unpin") : t("editor.pin")}
+            className={pinnedAt ? "text-foreground" : "text-muted-foreground"}
+          >
+            {pinnedAt ? <PinOff aria-hidden /> : <Pin aria-hidden />}
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                ref={menuTrigger}
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t("editor.more")}
+                className="text-muted-foreground"
+              >
+                <MoreHorizontal aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                variant="destructive"
+                onSelect={() => setConfirming(true)}
+              >
+                <Trash2 aria-hidden />
+                {t("editor.delete")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+
+      <div className="mx-auto grid w-full max-w-3xl flex-1 content-start gap-2 px-4 py-8 md:px-10">
+        <FormMessage message={error} />
+        <textarea
+          rows={1}
+          value={title}
+          // One line of text: pasted line breaks become spaces.
+          onChange={(event) =>
+            changeTitle(event.target.value.replace(/\r?\n/g, " "))
+          }
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              editor?.commands.focus("start");
+            }
+          }}
+          maxLength={TITLE_MAX}
+          placeholder={t("editor.titlePlaceholder")}
+          aria-label={t("editor.title")}
+          className="field-sizing-content w-full resize-none bg-transparent text-xl font-semibold tracking-tight outline-none placeholder:text-muted-foreground/60 md:text-2xl"
+        />
+        <p className="font-mono text-2xs text-muted-foreground">
+          {t("editor.updated", {
+            time: format.relativeTime(new Date(updatedAt), {
+              now: new Date(Math.max(Date.parse(now), Date.parse(updatedAt))),
+            }),
+          })}
+        </p>
+        <EditorContent editor={editor} className="pt-4" />
+      </div>
+
+      <ConfirmDelete
+        open={confirming}
+        onOpenChange={setConfirming}
+        returnFocusTo={menuTrigger}
+        title={t("editor.deleteTitle")}
+        description={t("editor.deleteBody", {
+          title: title.trim() || t("untitled"),
+        })}
+        confirmLabel={t("editor.delete")}
+        pendingLabel={t("editor.deleting")}
+        cancelLabel={t("editor.cancel")}
+        onConfirm={async () => {
+          const result = await deleteNote(note.id);
+          if (!result.ok) return errorText(result.error);
+          clearTimeout(timer.current);
+          draft.current = null;
+          remove(note.id);
+          router.push("/notes");
+          return undefined;
+        }}
+      />
+    </article>
+  );
+}
