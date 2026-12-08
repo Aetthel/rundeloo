@@ -825,6 +825,7 @@
     "creating": "Creando…",
     "search": {
       "label": "Buscar notas",
+      "placeholder": "Buscar",
       "clear": "Borrar búsqueda",
       "noResults": "Ninguna nota coincide con «{query}»."
     },

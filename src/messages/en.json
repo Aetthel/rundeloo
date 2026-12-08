@@ -825,6 +825,7 @@
     "creating": "Creating…",
     "search": {
       "label": "Search notes",
+      "placeholder": "Search",
       "clear": "Clear search",
       "noResults": "No notes match “{query}”."
     },
