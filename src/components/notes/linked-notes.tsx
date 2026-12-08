@@ -124,13 +124,6 @@ export function LinkedNotesList({
   );
 }
 
-/** Paper colors, in turn, so neighbours never match. */
-const PAPER = [
-  "bg-postit-yellow",
-  "bg-postit-pink",
-  "bg-postit-blue",
-  "bg-postit-green",
-];
 /** A slight tilt per column, like notes stuck by hand. */
 const TILT = ["-rotate-1", "rotate-1", "rotate-0"];
 
@@ -164,9 +157,8 @@ export function NotesBoard({
             <Link
               href={`/notes/${note.id}`}
               className={cn(
-                "relative flex aspect-4/3 flex-col gap-2 rounded-sm px-5 pt-6 pb-4 text-postit-foreground shadow-md outline-none",
+                "relative flex aspect-4/3 flex-col gap-2 rounded-sm bg-postit px-5 pt-6 pb-4 text-postit-foreground shadow-md outline-none",
                 "transition-transform duration-200 hover:-translate-y-1 hover:rotate-0 hover:shadow-lg focus-visible:rotate-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none motion-reduce:hover:translate-y-0",
-                PAPER[index % PAPER.length],
                 TILT[index % TILT.length],
               )}
             >
