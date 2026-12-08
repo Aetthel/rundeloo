@@ -58,6 +58,8 @@ export function InterviewsTab({
           before: "",
           after: "",
         },
+        formattedNotes:
+          list.find((item) => item.id === id)?.formattedNotes ?? {},
       },
     ]);
   const setNote = (id: string, moment: NoteMoment, text: string) =>

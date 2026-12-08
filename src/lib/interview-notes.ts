@@ -44,6 +44,45 @@ export function isNoteOf(content: unknown, moment: NoteMoment): boolean {
   );
 }
 
+/**
+ * True when a short note is still plain text the Interviews tab can edit:
+ * paragraphs of unformatted text within the length limit. Once it gets
+ * formatting in the notes editor, it is edited there only.
+ */
+export function isPlainNote(content: unknown): boolean {
+  if (!isObject(content) || !Array.isArray(content.content)) return false;
+  const plain = content.content.every(
+    (block) =>
+      isObject(block) &&
+      block.type === "paragraph" &&
+      (block.content === undefined ||
+        (Array.isArray(block.content) &&
+          block.content.every(
+            (inline) =>
+              isObject(inline) &&
+              inline.type === "text" &&
+              (inline.marks === undefined ||
+                (Array.isArray(inline.marks) && inline.marks.length === 0)),
+          ))),
+  );
+  return (
+    plain &&
+    content.content.map(textOf).join("\n").trim().length <= INTERVIEW_NOTE_MAX
+  );
+}
+
+/** Ids of the short notes of an interview that are edited in Notes only. */
+export function formattedInterviewNotes(
+  rows: { id: string; content: unknown }[],
+): Partial<Record<NoteMoment, string>> {
+  const ids: Partial<Record<NoteMoment, string>> = {};
+  for (const { id, content } of rows) {
+    const moment = NOTE_MOMENTS.find((value) => isNoteOf(content, value));
+    if (moment && !isPlainNote(content)) ids[moment] = id;
+  }
+  return ids;
+}
+
 /** True for the short note of an interview, whichever its moment. */
 export function isInterviewNote(content: unknown): boolean {
   return NOTE_MOMENTS.some((moment) => isNoteOf(content, moment));

@@ -166,6 +166,7 @@ export function previewDetailExtras(
       before: pick(BEFORE[i % BEFORE.length]),
       after: pick(AFTER[i % AFTER.length]),
     },
+    formattedNotes: {},
   });
 
   const interviews: InterviewSummary[] = [];
@@ -180,6 +181,7 @@ export function previewDetailExtras(
         interviewer: interviewer(1),
         status: "scheduled",
         notes: { before: pick(BEFORE[(n + 1) % BEFORE.length]), after: "" },
+        formattedNotes: {},
       });
     }
     if (app.status === "offer") {

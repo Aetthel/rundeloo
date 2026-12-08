@@ -613,7 +613,8 @@
       "deleteFailed": "We couldn't delete it. Try again.",
       "notFound": "This interview no longer exists.",
       "unexpected": "Something went wrong. Try again.",
-      "noteTooLong": "Use 300 characters at most."
+      "noteTooLong": "Use 300 characters at most.",
+      "noteFormatted": "This note has formatting. Edit it in Notes."
     },
     "markCancelled": "It was cancelled",
     "noInterviewer": "Interviewer unknown",
@@ -642,7 +643,9 @@
       "tooLong": "{count} characters, the limit is {max}.",
       "save": "Save",
       "saving": "Saving…",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "formatted": "Has formatting, so it's edited in Notes.",
+      "openInNotes": "Open in Notes"
     }
   },
   "dashboard": {

@@ -1,6 +1,7 @@
 "use client";
 
-import { NotebookPen } from "lucide-react";
+import { ArrowUpRight, NotebookPen } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState, useTransition } from "react";
 
@@ -20,6 +21,7 @@ export function InterviewNote({
   moment,
   type,
   text,
+  formattedId,
   onSaved,
 }: {
   interviewId: string;
@@ -27,6 +29,8 @@ export function InterviewNote({
   /** Interview type, to tell the buttons apart when read out. */
   type: string;
   text: string;
+  /** Set when the note got formatting in Notes: read-only here. */
+  formattedId?: string;
   onSaved: (text: string) => void;
 }) {
   const t = useTranslations("interviews.notes");
@@ -43,6 +47,31 @@ export function InterviewNote({
     // Back to the button that opened the field, once it is there again.
     requestAnimationFrame(() => openRef.current?.focus());
   };
+
+  if (formattedId) {
+    return (
+      <div className="grid gap-1 rounded-lg border px-3 py-2 text-sm">
+        <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <NotebookPen className="size-3.5" aria-hidden />
+            {t(`label.${moment}`)}
+            <span className="sr-only">: {type}</span>
+          </span>
+          <Link
+            href={`/notes/${formattedId}`}
+            className="inline-flex items-center gap-0.5 rounded-sm text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            {t("openInNotes")}
+            <ArrowUpRight className="size-3.5" aria-hidden />
+          </Link>
+        </span>
+        <span className="line-clamp-4 wrap-break-word whitespace-pre-wrap">
+          {text}
+        </span>
+        <span className="text-xs text-muted-foreground">{t("formatted")}</span>
+      </div>
+    );
+  }
 
   if (draft === null) {
     return (

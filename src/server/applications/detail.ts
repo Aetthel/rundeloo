@@ -6,7 +6,12 @@ import { cache } from "react";
 
 import { isLocale } from "@/i18n/config";
 import type { ApplicationStatus, WorkMode } from "@/lib/constants";
-import { type InterviewNotes, readInterviewNotes } from "@/lib/interview-notes";
+import {
+  formattedInterviewNotes,
+  type InterviewNotes,
+  type NoteMoment,
+  readInterviewNotes,
+} from "@/lib/interview-notes";
 import { createClient } from "@/lib/supabase/server";
 import { idSchema } from "@/lib/validations/company";
 import { requireUser } from "@/server/auth/session";
@@ -34,6 +39,8 @@ export type InterviewSummary = {
   interviewer: string | null;
   status: Enums["interview_status"];
   notes: InterviewNotes;
+  /** Short notes with formatting, edited in Notes only: note id by moment. */
+  formattedNotes: Partial<Record<NoteMoment, string>>;
 };
 
 export type ApplicationDetail = {
@@ -107,7 +114,7 @@ async function fetchDetail(id: string): Promise<Detail | null> {
   const { data, error } = await supabase
     .from("applications")
     .select(
-      "*, company:companies!inner(id, name, website, location, contacts(*)), application_status_history(id, from_status, to_status, changed_at), interviews(id, interview_type, format, scheduled_at, interviewer_name, status, notes(content))",
+      "*, company:companies!inner(id, name, website, location, contacts(*)), application_status_history(id, from_status, to_status, changed_at), interviews(id, interview_type, format, scheduled_at, interviewer_name, status, notes(id, content))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -143,6 +150,7 @@ async function fetchDetail(id: string): Promise<Detail | null> {
       interviewer: row.interviewer_name,
       status: row.status,
       notes: readInterviewNotes(row.notes),
+      formattedNotes: formattedInterviewNotes(row.notes),
     })),
   };
 }
