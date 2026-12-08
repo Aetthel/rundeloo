@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { interviewNoteDoc, readInterviewNotes } from "@/lib/interview-notes";
+import {
+  interviewNoteDoc,
+  isInterviewNote,
+  readInterviewNotes,
+} from "@/lib/interview-notes";
 import { interviewNoteSchema } from "@/lib/validations/interview";
 
 describe("interview notes", () => {
@@ -32,4 +36,19 @@ describe("interviewNoteSchema", () => {
     const result = interviewNoteSchema.safeParse("x".repeat(301));
     expect(result.error?.issues[0]?.message).toBe("noteTooLong");
   });
+});
+
+describe("isInterviewNote", () => {
+  it.each([
+    [interviewNoteDoc("before", "a"), true],
+    [interviewNoteDoc("after", "a"), true],
+    [{ type: "doc", content: [] }, false],
+    [{ type: "doc", attrs: { moment: "later" }, content: [] }, false],
+    [null, false],
+  ])(
+    "tells the short note of an interview from other notes",
+    (doc, expected) => {
+      expect(isInterviewNote(doc)).toBe(expected);
+    },
+  );
 });

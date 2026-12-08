@@ -44,6 +44,11 @@ export function isNoteOf(content: unknown, moment: NoteMoment): boolean {
   );
 }
 
+/** True for the short note of an interview, whichever its moment. */
+export function isInterviewNote(content: unknown): boolean {
+  return NOTE_MOMENTS.some((moment) => isNoteOf(content, moment));
+}
+
 /** Both notes of an interview from its rows; other notes are ignored. */
 export function readInterviewNotes(
   rows: { content: unknown }[],
