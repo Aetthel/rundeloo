@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { displayHost } from "@/lib/companies";
 import { companyLogo } from "@/server/companies/favicon";
 import { loadCompanyOr404 } from "@/server/companies/load";
+import { loadLinkedNotes } from "@/server/notes/queries";
 
 /** Screen 14 header and tabs, shared by the Applications, Contacts and Notes tabs. */
 export default function CompanyDetailLayout({
@@ -30,7 +31,10 @@ async function CompanyHeader({ params }: { params: Promise<{ id: string }> }) {
     loadCompanyOr404(params),
     getTranslations("companies.detail"),
   ]);
-  const logo = await companyLogo(company.website);
+  const [logo, { notes }] = await Promise.all([
+    companyLogo(company.website),
+    loadLinkedNotes("company", company.id),
+  ]);
   const base = `/companies/${company.id}`;
 
   return (
@@ -92,8 +96,11 @@ async function CompanyHeader({ params }: { params: Promise<{ id: string }> }) {
             label: t("tabs.contacts"),
             count: company.contacts.length,
           },
-          // Linked notes arrive with the notes editor (task 11).
-          { href: `${base}/notes`, label: t("tabs.notes"), count: 0 },
+          {
+            href: `${base}/notes`,
+            label: t("tabs.notes"),
+            count: notes.length,
+          },
         ]}
       />
     </div>
