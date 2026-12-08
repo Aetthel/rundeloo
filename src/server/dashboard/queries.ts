@@ -23,7 +23,8 @@ type Row = Omit<DashboardApplication, "company"> & {
 
 /**
  * Everything the dashboard (screen 07) counts: every application of the user
- * with its interviews and how much of each prep checklist is left, plus the
+ * with its interviews, how much of each prep checklist is left and its status
+ * history (for the rates and their trend), plus the
  * user's time zone and first weekday. RLS limits the rows to the user.
  */
 export async function loadDashboard(): Promise<DashboardData> {
@@ -54,7 +55,7 @@ async function fetchRows(): Promise<Row[]> {
   const applications = await supabase
     .from("applications")
     .select(
-      "id, role_title, status, status_changed_at, work_mode, applied_at, deadline, company:companies!inner(id, name, website), interviews(id, interview_type, format, scheduled_at, interviewer_name, status, checklist_items(is_completed))",
+      "id, role_title, status, status_changed_at, work_mode, applied_at, deadline, company:companies!inner(id, name, website), interviews(id, interview_type, format, scheduled_at, interviewer_name, status, checklist_items(is_completed)), application_status_history(to_status, changed_at)",
     );
   if (applications.error) {
     throw new Error("Could not load the dashboard", {
@@ -71,6 +72,10 @@ async function fetchRows(): Promise<Row[]> {
     appliedAt: row.applied_at,
     deadline: row.deadline,
     company: row.company,
+    history: row.application_status_history.map((step) => ({
+      to: step.to_status,
+      at: step.changed_at,
+    })),
     interviews: row.interviews.map((interview) => ({
       id: interview.id,
       type: interview.interview_type,
@@ -92,7 +97,7 @@ async function previewRows(): Promise<Row[]> {
   const rows = companies.flatMap((company) =>
     company.applications.map((app) => {
       const n = Number.parseInt(app.id.slice(-2), 10);
-      const { interviews } = previewDetailExtras(
+      const { interviews, history } = previewDetailExtras(
         {
           id: app.id,
           status: app.status,
@@ -118,6 +123,7 @@ async function previewRows(): Promise<Row[]> {
           name: company.name,
           website: company.website,
         },
+        history: history.map((step) => ({ to: step.to, at: step.at })),
         // Sample checklists: upcoming interviews have some prep left.
         interviews: interviews.map((interview) => ({
           id: interview.id,
