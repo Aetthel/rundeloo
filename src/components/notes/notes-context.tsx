@@ -65,7 +65,6 @@ export function NotesProvider({
     );
   }, []);
   const remove = useCallback((id: string) => {
-    emitNoteChange({ id, deleted: true });
     setNotes((current) => current.filter((note) => note.id !== id));
   }, []);
 
