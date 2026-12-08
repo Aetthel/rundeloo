@@ -11,7 +11,7 @@ Binding decisions. This file is the single source of truth (the Notion Decision 
 - **No global contacts screen**: contacts live inside each company.
 - **Calendar has no events of its own**: only derived from interviews, deadlines, alerts and (Pro) contact reminders. No Google Calendar sync in v1.
 - **Alerts are a bell dropdown**, not a page. Snooze updates `due_at`; dismiss sets `status = dismissed`.
-- **Pinned notes in the sidebar**, max 3, ordered by `notes.pinned_at`.
+- **Pinned notes in the sidebar**, ordered by `notes.pinned_at`. **No limit on how many notes can be pinned** (2026-12-08, replaces "max 3"): Alex chose not to cap it.
 - **Onboarding:** completion flag in `profiles.onboarding_completed`; step progress in `localStorage` (v1). Login with onboarding incomplete → back to onboarding. **A written spec is mandatory before coding it.**
 - Responsive web only (basic). No native app in v1.
 - Figma work ended 2026-11-04: the design system and high fidelity are built in code.
