@@ -4,7 +4,7 @@ import { getLocale } from "next-intl/server";
 import { cache } from "react";
 
 import type { ApplicationStatus } from "@/lib/constants";
-import { type NoteLinks, noteExcerpt, noteText } from "@/lib/notes";
+import { isLinkedTo, type NoteLinks, noteExcerpt, noteText } from "@/lib/notes";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/server/auth/session";
 import { loadCalendar } from "@/server/calendar/queries";
@@ -117,6 +117,52 @@ export async function loadNote(id: string): Promise<NoteDetail | null> {
     .maybeSingle();
   if (error) throw new Error(`Could not load note: ${error.code}`);
   return data && toDetail(data);
+}
+
+/** A pinned note in the sidebar. */
+export type PinnedNote = { id: string; title: string | null; pinnedAt: string };
+
+/** Pinned notes for the sidebar, latest pinned first. Only what it shows. */
+export const loadPinnedNotes = cache(async (): Promise<PinnedNote[]> => {
+  if (await servePreviewData()) {
+    return (await previewNotes())
+      .filter((note) => note.pinnedAt)
+      .map((note) => ({
+        id: note.id,
+        title: note.title,
+        pinnedAt: note.pinnedAt as string,
+      }))
+      .sort((a, b) => b.pinnedAt.localeCompare(a.pinnedAt));
+  }
+  await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("notes")
+    .select("id, title, pinned_at")
+    .not("pinned_at", "is", null)
+    .order("pinned_at", { ascending: false });
+  if (error) throw new Error(`Could not load pinned notes: ${error.code}`);
+  return data.map((row) => ({
+    id: row.id,
+    title: row.title,
+    pinnedAt: row.pinned_at as string,
+  }));
+});
+
+/**
+ * Notes of a company or application (their Notes tabs), latest edited
+ * first, including those linked through one of its applications or
+ * interviews.
+ */
+export async function loadLinkedNotes(
+  level: "company" | "application",
+  id: string,
+): Promise<{ notes: NoteSummary[]; options: LinkOptions }> {
+  const [notes, options] = await Promise.all([loadNotes(), loadLinkOptions()]);
+  return {
+    notes: notes.filter((note) => isLinkedTo(note.links, level, id, options)),
+    options,
+  };
 }
 
 /** Companies, applications and interviews of the user, to link notes to. */
