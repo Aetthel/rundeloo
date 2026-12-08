@@ -4,7 +4,7 @@ import { NotebookPen, Pin, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { CompanyLogo } from "@/components/companies/company-logo";
 import { useLinkLabels } from "@/components/notes/link-labels";
@@ -13,7 +13,7 @@ import { FormMessage } from "@/components/shared/form-message";
 import { useErrorText } from "@/components/shared/use-error-text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NO_LINKS } from "@/lib/notes";
+import { completeLinks, NO_LINKS } from "@/lib/notes";
 import { matchesQuery } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import { createNote } from "@/server/notes/actions";
@@ -28,27 +28,47 @@ export function NotesList({ openId }: { openId: string | null }) {
   const errorText = useErrorText("notes.errors");
   const router = useRouter();
   const { notes, options, add } = useNotes();
-  const { contextOf } = useLinkLabels(options);
+  const { chipsOf } = useLinkLabels(options);
   const [query, setQuery] = useState("");
   const [creating, startCreating] = useTransition();
   const [error, setError] = useState<string>();
+  const list = useRef<HTMLElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+
+  // Closing a note (back on mobile, or deleting it) hands focus to its row,
+  // or to the search when the row is gone, instead of dropping it.
+  const lastOpen = useRef(openId);
+  useEffect(() => {
+    const closed = lastOpen.current;
+    lastOpen.current = openId;
+    if (!closed || openId) return;
+    const row = list.current?.querySelector<HTMLElement>(
+      `[data-note-id="${closed}"]`,
+    );
+    (row ?? search.current)?.focus();
+  }, [openId]);
+
+  // Keyword search over the note and what it's linked to: company,
+  // role and interview, so "acme frontend" finds the notes of that process.
+  const searchable = (note: NoteSummary) =>
+    [
+      note.title,
+      note.text,
+      ...chipsOf(completeLinks(note.links, options)).map((chip) => chip.label),
+    ]
+      .filter(Boolean)
+      .join(" ");
 
   const shown = notes
-    .filter((note) =>
-      matchesQuery(
-        [note.title, note.text, contextOf(note.links)?.label]
-          .filter(Boolean)
-          .join(" "),
-        query,
-      ),
-    )
+    .filter((note) => matchesQuery(searchable(note), query))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const pinned = shown
     .filter((note) => note.pinnedAt)
     .sort((a, b) => (b.pinnedAt ?? "").localeCompare(a.pinnedAt ?? ""));
   const rest = shown.filter((note) => !note.pinnedAt);
 
-  const create = () =>
+  const create = () => {
+    if (creating) return;
     startCreating(async () => {
       setError(undefined);
       const result = await createNote(NO_LINKS);
@@ -67,9 +87,14 @@ export function NotesList({ openId }: { openId: string | null }) {
       });
       router.push(`/notes/${result.data.id}`);
     });
+  };
 
   return (
-    <nav aria-label={t("listLabel")} className="flex min-h-0 flex-1 flex-col">
+    <nav
+      ref={list}
+      aria-label={t("listLabel")}
+      className="flex min-h-0 flex-1 flex-col"
+    >
       <div className="grid gap-2 border-b p-3">
         <div className="flex gap-2">
           <div className="relative min-w-0 flex-1">
@@ -78,6 +103,7 @@ export function NotesList({ openId }: { openId: string | null }) {
               aria-hidden
             />
             <Input
+              ref={search}
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -99,7 +125,8 @@ export function NotesList({ openId }: { openId: string | null }) {
           </div>
           <Button
             onClick={create}
-            disabled={creating}
+            // Not `disabled`: that would drop focus while it creates.
+            aria-disabled={creating}
             aria-label={creating ? t("creating") : t("newNote")}
             className="shrink-0"
           >
@@ -112,6 +139,12 @@ export function NotesList({ openId }: { openId: string | null }) {
         <FormMessage message={error} />
       </div>
 
+      {/* Always mounted, so screen readers hear it when it fills. */}
+      <p role="status" className="sr-only">
+        {notes.length > 0 && shown.length === 0
+          ? t("search.noResults", { query: query.trim() })
+          : ""}
+      </p>
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
         {notes.length === 0 ? (
           <div className="grid justify-items-center gap-2 px-4 py-10 text-center">
@@ -125,7 +158,7 @@ export function NotesList({ openId }: { openId: string | null }) {
             <p className="text-sm text-muted-foreground">{t("empty.body")}</p>
           </div>
         ) : shown.length === 0 ? (
-          <p className="px-3 py-6 text-sm text-muted-foreground" role="status">
+          <p aria-hidden className="px-3 py-6 text-sm text-muted-foreground">
             {t("search.noResults", { query: query.trim() })}
           </p>
         ) : (
@@ -160,7 +193,7 @@ function Section({
     <section className="grid gap-0.5 pb-2">
       <h2 className="flex items-center gap-1.5 px-2 pt-2 pb-1 font-mono text-2xs tracking-wide text-muted-foreground uppercase">
         {pinned && <Pin className="size-3" aria-hidden />}
-        {label} · {notes.length}
+        {label} <span aria-hidden>·</span> {notes.length}
       </h2>
       <ul className="grid gap-0.5">
         {notes.map((note) => (
@@ -178,11 +211,12 @@ function NoteRow({ note, open }: { note: NoteSummary; open: boolean }) {
   const format = useFormatter();
   const { options, now } = useNotes();
   const { contextOf } = useLinkLabels(options);
-  const context = contextOf(note.links);
+  const context = contextOf(completeLinks(note.links, options));
 
   return (
     <Link
       href={`/notes/${note.id}`}
+      data-note-id={note.id}
       aria-current={open ? "page" : undefined}
       className={cn(
         "grid gap-0.5 rounded-lg px-2.5 py-2 outline-none hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-ring",
