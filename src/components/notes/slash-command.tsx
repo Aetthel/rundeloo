@@ -25,7 +25,7 @@ import {
   Pilcrow,
   Quote,
 } from "lucide-react";
-import { useImperativeHandle, useState } from "react";
+import { useEffect, useId, useImperativeHandle, useState } from "react";
 
 import { matchesQuery } from "@/lib/search";
 import { cn } from "@/lib/utils";
@@ -101,6 +101,8 @@ const ITEMS: SlashItem[] = [
 type Labels = Record<SlashItemId, string> & {
   label: string;
   noMatches: string;
+  /** "{label}, {position} of {total}", read when the active block changes. */
+  position: (label: string, position: number, total: number) => string;
 };
 
 type MenuHandle = { onKeyDown: (event: KeyboardEvent) => boolean };
@@ -109,14 +111,34 @@ type MenuProps = SuggestionProps<SlashItem, SlashItem> & {
   ref?: React.Ref<MenuHandle>;
 };
 
-/** The floating list of blocks. Focus stays in the editor; keys come here. */
-function SlashMenu({ items, command, labels, ref }: MenuProps) {
+/**
+ * The floating list of blocks. Focus stays in the editor, so the editor
+ * points at the list and its active option, and a live region reads it.
+ */
+function SlashMenu({ items, command, labels, editor, ref }: MenuProps) {
+  const menuId = useId();
+  const optionId = (id: SlashItemId) => `${menuId}-${id}`;
   const [active, setActive] = useState(0);
   const [lastItems, setLastItems] = useState(items);
   if (lastItems !== items) {
     setLastItems(items);
     setActive(0);
   }
+
+  const current = items[active] as SlashItem | undefined;
+  useEffect(() => {
+    const dom = editor.view.dom;
+    dom.setAttribute("aria-expanded", "true");
+    dom.setAttribute("aria-controls", menuId);
+    if (current)
+      dom.setAttribute("aria-activedescendant", optionId(current.id));
+    else dom.removeAttribute("aria-activedescendant");
+    return () => {
+      dom.removeAttribute("aria-expanded");
+      dom.removeAttribute("aria-controls");
+      dom.removeAttribute("aria-activedescendant");
+    };
+  });
 
   useImperativeHandle(ref, () => ({
     onKeyDown: (event) => {
@@ -136,13 +158,26 @@ function SlashMenu({ items, command, labels, ref }: MenuProps) {
 
   return (
     <div className="w-56 rounded-lg bg-popover p-1 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10">
+      <p aria-live="polite" className="sr-only">
+        {current
+          ? labels.position(labels[current.id], active + 1, items.length)
+          : labels.noMatches}
+      </p>
       {items.length === 0 ? (
-        <p className="px-2 py-1.5 text-muted-foreground">{labels.noMatches}</p>
+        <p aria-hidden className="px-2 py-1.5 text-muted-foreground">
+          {labels.noMatches}
+        </p>
       ) : (
-        <ul role="listbox" aria-label={labels.label} className="grid">
+        <ul
+          id={menuId}
+          role="listbox"
+          aria-label={labels.label}
+          className="grid"
+        >
           {items.map((item, index) => (
             <li
               key={item.id}
+              id={optionId(item.id)}
               role="option"
               aria-selected={index === active}
               onMouseDown={(event) => {

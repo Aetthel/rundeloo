@@ -825,7 +825,7 @@
     "creating": "Creating…",
     "search": {
       "label": "Search notes",
-      "placeholder": "Search notes",
+      "placeholder": "Note, company, role…",
       "clear": "Clear search",
       "noResults": "No notes match “{query}”."
     },
@@ -852,14 +852,15 @@
       "notSaved": "Not saved",
       "retry": "Try again",
       "pin": "Pin to the sidebar",
-      "unpin": "Unpin",
       "more": "More actions",
       "delete": "Delete note",
       "deleteTitle": "Delete this note?",
       "deleteBody": "“{title}” will be deleted for good.",
       "deleting": "Deleting…",
       "cancel": "Cancel",
-      "updated": "Edited {time}"
+      "updated": "Edited {time}",
+      "task": "Task: {text}",
+      "emptyTask": "empty task"
     },
     "links": {
       "label": "Linked to",
@@ -872,7 +873,8 @@
         "interview": "Interviews"
       },
       "noMatches": "Nothing matches.",
-      "none": "Not linked yet"
+      "none": "Not linked yet",
+      "linked": "linked"
     },
     "slash": {
       "label": "Blocks",
@@ -885,7 +887,8 @@
       "blockquote": "Quote",
       "codeBlock": "Code",
       "divider": "Divider",
-      "noMatches": "No blocks match."
+      "noMatches": "No blocks match.",
+      "position": "{label}, {position} of {total}"
     },
     "errors": {
       "notFound": "This note no longer exists.",
