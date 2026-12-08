@@ -10,7 +10,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { matchesQuery } from "@/lib/calendar";
+import { matchesQuery } from "@/lib/search";
 import type { ApplicationStatus } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
