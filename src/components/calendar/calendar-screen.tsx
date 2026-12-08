@@ -31,7 +31,6 @@ import {
   type CalendarView,
   type CalendarEvent,
   calendarEvents,
-  matchesQuery,
   monthGrid,
   parseDay,
   shiftDay,
@@ -39,6 +38,7 @@ import {
   weekGrid,
 } from "@/lib/calendar";
 import { addDays, dayIn } from "@/lib/dates";
+import { matchesQuery } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
 /** "Coming up" in the side panel: this many events within this many days. */
