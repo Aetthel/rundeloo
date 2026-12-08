@@ -109,6 +109,28 @@ export type LinkCatalog = {
 export type LinkLevel = "company" | "application" | "interview";
 
 /**
+ * Fills in the application and company an interview or application belongs
+ * to. Short notes of an interview are saved with only the interview.
+ */
+export function completeLinks(
+  links: NoteLinks,
+  catalog: LinkCatalog,
+): NoteLinks {
+  const interview = links.interviewId
+    ? catalog.interviews.find((item) => item.id === links.interviewId)
+    : undefined;
+  const applicationId = links.applicationId ?? interview?.applicationId ?? null;
+  const application = applicationId
+    ? catalog.applications.find((item) => item.id === applicationId)
+    : undefined;
+  return {
+    companyId: links.companyId ?? application?.companyId ?? null,
+    applicationId,
+    interviewId: links.interviewId,
+  };
+}
+
+/**
  * Links after picking a target: an interview brings its application and
  * company, an application its company. Picking a company keeps the
  * application and interview only if they belong to it. Null when the target

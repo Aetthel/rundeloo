@@ -4,6 +4,7 @@ import { interviewNoteDoc } from "@/lib/interview-notes";
 import {
   canPin,
   type LinkCatalog,
+  completeLinks,
   linksAreConsistent,
   linkTo,
   NO_LINKS,
@@ -129,6 +130,27 @@ describe("links", () => {
     applicationId: "app-a1",
     interviewId: "int-a1",
   };
+
+  it("completes the chain of a note saved with only an interview", () => {
+    const short = { ...NO_LINKS, interviewId: "int-a1" };
+    expect(completeLinks(short, catalog)).toEqual(full);
+    expect(linksAreConsistent(completeLinks(short, catalog), catalog)).toBe(
+      true,
+    );
+  });
+
+  it("keeps the interview when a completed short note links to its company", () => {
+    const short = completeLinks(
+      { ...NO_LINKS, interviewId: "int-a1" },
+      catalog,
+    );
+    expect(linkTo(short, "company", "acme", catalog)).toEqual(full);
+  });
+
+  it("leaves complete or empty links as they are", () => {
+    expect(completeLinks(full, catalog)).toEqual(full);
+    expect(completeLinks(NO_LINKS, catalog)).toEqual(NO_LINKS);
+  });
 
   it("brings the application and company of an interview", () => {
     expect(linkTo(NO_LINKS, "interview", "int-b1", catalog)).toEqual({
