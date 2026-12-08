@@ -39,7 +39,12 @@ export function NewLinkedNote({ links }: { links: NoteLinks }) {
   return (
     <div className="grid justify-items-end gap-2">
       {/* Not `disabled`: that would drop focus while it creates. */}
-      <Button onClick={create} aria-disabled={creating}>
+      <Button
+        onClick={create}
+        aria-disabled={creating || undefined}
+        aria-busy={creating || undefined}
+        className="aria-disabled:opacity-50"
+      >
         <Plus aria-hidden />
         {creating ? t("creating") : t("newNote")}
       </Button>
