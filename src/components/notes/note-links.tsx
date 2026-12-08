@@ -2,7 +2,13 @@
 
 import { Check, Link2, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type KeyboardEvent, useId, useState } from "react";
+import {
+  type KeyboardEvent,
+  type RefObject,
+  useId,
+  useRef,
+  useState,
+} from "react";
 
 import { CompanyLogo } from "@/components/companies/company-logo";
 import { type LinkTarget, useLinkLabels } from "@/components/notes/link-labels";
@@ -27,16 +33,21 @@ export function NoteLinksBar({
   onLink,
   onUnlink,
   disabled,
+  locked,
 }: {
   links: NoteLinks;
   onLink: (level: LinkLevel, id: string) => void;
   onUnlink: (level: LinkLevel) => void;
   disabled?: boolean;
+  /** Chips only, no remove or "Link": the short note of an interview. */
+  locked?: boolean;
 }) {
   const t = useTranslations("notes.links");
   const { options } = useNotes();
   const { chipsOf } = useLinkLabels(options);
   const chips = chipsOf(links);
+  // Removing a chip unmounts its button: focus moves on to "Link".
+  const linkButton = useRef<HTMLButtonElement>(null);
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -49,7 +60,10 @@ export function NoteLinksBar({
       {chips.map((chip) => (
         <span
           key={chip.level}
-          className="flex h-7 max-w-64 items-center gap-1.5 rounded-md border pr-0.5 pl-2 text-xs"
+          className={cn(
+            "flex h-7 max-w-64 items-center gap-1.5 rounded-md border pl-2 text-xs",
+            locked ? "pr-2" : "pr-0.5",
+          )}
         >
           {chip.level === "company" && chip.logo && (
             <CompanyLogo
@@ -59,18 +73,32 @@ export function NoteLinksBar({
             />
           )}
           <span className="truncate">{chip.label}</span>
-          <button
-            type="button"
-            onClick={() => onUnlink(chip.level)}
-            disabled={disabled}
-            aria-label={t("remove", { name: chip.label })}
-            className="flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground outline-none hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-          >
-            <X className="size-3" aria-hidden />
-          </button>
+          {!locked && (
+            <button
+              type="button"
+              onClick={() => {
+                if (disabled) return;
+                onUnlink(chip.level);
+                linkButton.current?.focus();
+              }}
+              // Not `disabled`: that would drop focus while a change saves.
+              aria-disabled={disabled}
+              aria-label={t("remove", { name: chip.label })}
+              className="flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground outline-none hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-50"
+            >
+              <X className="size-3" aria-hidden />
+            </button>
+          )}
         </span>
       ))}
-      <LinkPicker links={links} onPick={onLink} disabled={disabled} />
+      {!locked && (
+        <LinkPicker
+          links={links}
+          onPick={onLink}
+          disabled={disabled}
+          trigger={linkButton}
+        />
+      )}
     </div>
   );
 }
@@ -80,10 +108,12 @@ function LinkPicker({
   links,
   onPick,
   disabled,
+  trigger,
 }: {
   links: NoteLinks;
   onPick: (level: LinkLevel, id: string) => void;
   disabled?: boolean;
+  trigger: RefObject<HTMLButtonElement | null>;
 }) {
   const t = useTranslations("notes.links");
   const listId = useId();
@@ -108,8 +138,7 @@ function LinkPicker({
     onPick(target.level, target.id);
     setOpen(false);
   };
-  const move = (step: number) => {
-    const next = (active + step + matches.length) % matches.length;
+  const goTo = (next: number) => {
     setActive(next);
     document
       .getElementById(optionId(next))
@@ -117,8 +146,11 @@ function LinkPicker({
   };
   const onKeyDown = (event: KeyboardEvent) => {
     if (matches.length === 0) return;
-    if (event.key === "ArrowDown") move(1);
-    else if (event.key === "ArrowUp") move(-1);
+    if (event.key === "ArrowDown") goTo((active + 1) % matches.length);
+    else if (event.key === "ArrowUp")
+      goTo((active - 1 + matches.length) % matches.length);
+    else if (event.key === "Home") goTo(0);
+    else if (event.key === "End") goTo(matches.length - 1);
     else if (event.key === "Enter") pick(matches[active]);
     else return;
     event.preventDefault();
@@ -128,6 +160,7 @@ function LinkPicker({
     <Popover
       open={open}
       onOpenChange={(next) => {
+        if (next && disabled) return;
         setOpen(next);
         if (next) {
           setQuery("");
@@ -137,9 +170,11 @@ function LinkPicker({
     >
       <PopoverTrigger asChild>
         <button
+          ref={trigger}
           type="button"
-          disabled={disabled}
-          className="flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground outline-none hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          // Not `disabled`: focus returns here after a pick, while it saves.
+          aria-disabled={disabled}
+          className="flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground outline-none hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-disabled:opacity-50"
         >
           <Link2 className="size-3.5" aria-hidden />
           {t("add")}
@@ -148,9 +183,8 @@ function LinkPicker({
       <PopoverContent
         side="bottom"
         align="start"
-        avoidCollisions={false}
         collisionPadding={16}
-        className="max-h-(--radix-popover-content-available-height) w-80 gap-0 p-0"
+        className="max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-2rem)] gap-0 p-0"
       >
         <div className="flex items-center gap-2 border-b px-2.5">
           <Search
@@ -202,7 +236,7 @@ function LinkPicker({
                         key={target.id}
                         id={optionId(index)}
                         role="option"
-                        aria-selected={selected}
+                        aria-selected={index === active}
                         onClick={() => pick(target)}
                         onMouseMove={() => setActive(index)}
                         className={cn(
@@ -222,6 +256,9 @@ function LinkPicker({
                           <span className="truncate text-sm">
                             {target.label}
                           </span>
+                          {selected && (
+                            <span className="sr-only">{t("linked")}</span>
+                          )}
                           {target.detail && (
                             <span className="truncate text-xs text-muted-foreground">
                               {target.detail}
@@ -239,14 +276,16 @@ function LinkPicker({
             );
           })}
         </ul>
-        {matches.length === 0 && (
-          <p
-            role="status"
-            className="px-2 pt-5 pb-6 text-center text-sm text-muted-foreground"
-          >
-            {t("noMatches")}
-          </p>
-        )}
+        {/* Always mounted, so screen readers hear it when it fills. */}
+        <p
+          role="status"
+          className={cn(
+            "text-center text-sm text-muted-foreground",
+            matches.length === 0 ? "px-2 pt-5 pb-6" : "sr-only",
+          )}
+        >
+          {matches.length === 0 ? t("noMatches") : ""}
+        </p>
       </PopoverContent>
     </Popover>
   );

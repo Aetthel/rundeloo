@@ -825,7 +825,7 @@
     "creating": "Creando…",
     "search": {
       "label": "Buscar notas",
-      "placeholder": "Buscar notas",
+      "placeholder": "Nota, empresa, puesto…",
       "clear": "Borrar búsqueda",
       "noResults": "Ninguna nota coincide con «{query}»."
     },
@@ -852,14 +852,15 @@
       "notSaved": "Sin guardar",
       "retry": "Reintentar",
       "pin": "Fijar en la barra lateral",
-      "unpin": "Quitar de fijadas",
       "more": "Más acciones",
       "delete": "Borrar nota",
       "deleteTitle": "¿Borrar esta nota?",
       "deleteBody": "«{title}» se borrará para siempre.",
       "deleting": "Borrando…",
       "cancel": "Cancelar",
-      "updated": "Editada {time}"
+      "updated": "Editada {time}",
+      "task": "Tarea: {text}",
+      "emptyTask": "tarea vacía"
     },
     "links": {
       "label": "Vinculada a",
@@ -872,7 +873,8 @@
         "interview": "Entrevistas"
       },
       "noMatches": "No hay coincidencias.",
-      "none": "Sin vincular"
+      "none": "Sin vincular",
+      "linked": "vinculada"
     },
     "slash": {
       "label": "Bloques",
@@ -885,7 +887,8 @@
       "blockquote": "Cita",
       "codeBlock": "Código",
       "divider": "Separador",
-      "noMatches": "Ningún bloque coincide."
+      "noMatches": "Ningún bloque coincide.",
+      "position": "{label}, {position} de {total}"
     },
     "errors": {
       "notFound": "Esta nota ya no existe.",

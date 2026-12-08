@@ -23,7 +23,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { isInterviewNote } from "@/lib/interview-notes";
 import {
+  completeLinks,
   type LinkLevel,
   linkTo,
   noteExcerpt,
@@ -45,6 +47,13 @@ const SAVE_DELAY_MS = 800;
 type SaveStatus = "saved" | "saving" | "error";
 type Draft = { title: string; content: unknown };
 
+/** A save the server refused, with its error code. */
+class SaveError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+  }
+}
+
 /**
  * Editor of one note (screen 18): what it's linked to, pin, delete, title
  * and a TipTap document with a "/" menu. Saves itself while the user types.
@@ -57,7 +66,10 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
   const { options, now, update, remove } = useNotes();
 
   const [title, setTitle] = useState(note.title ?? "");
-  const [links, setLinks] = useState(note.links);
+  // Short notes of an interview are saved with only the interview.
+  const [links, setLinks] = useState(() => completeLinks(note.links, options));
+  // Their interview link is fixed: the Interviews tab finds them by it.
+  const linksLocked = isInterviewNote(note.content);
   const [pinnedAt, setPinnedAt] = useState(note.pinnedAt);
   const [updatedAt, setUpdatedAt] = useState(note.updatedAt);
   const [status, setStatus] = useState<SaveStatus>("saved");
@@ -65,6 +77,16 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const menuTrigger = useRef<HTMLButtonElement>(null);
+  const titleField = useRef<HTMLTextAreaElement>(null);
+
+  // A new note starts on its title. On mobile the list hides when a note
+  // opens, so focus moves here instead of getting lost.
+  useEffect(() => {
+    const empty = !note.title && !noteText(note.content);
+    if (empty || window.matchMedia("(max-width: 767px)").matches) {
+      titleField.current?.focus();
+    }
+  }, [note]);
 
   // Autosave: the latest unsaved draft, the timer and whether a save runs.
   const draft = useRef<Draft | null>(null);
@@ -77,24 +99,30 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
     clearTimeout(timer.current);
     if (inFlight.current) return;
     inFlight.current = true;
-    while (draft.current) {
-      const sending = draft.current;
-      draft.current = null;
-      const result = await saveNote(note.id, sending);
-      if (!result.ok) {
-        // Keep it for "Try again", unless newer edits replaced it.
-        draft.current ??= sending;
-        inFlight.current = false;
-        setStatus("error");
-        setError(errorText(result.error));
-        return;
+    let sending: Draft | null = null;
+    try {
+      while (draft.current) {
+        sending = draft.current;
+        draft.current = null;
+        const result = await saveNote(note.id, sending);
+        if (!result.ok) throw new SaveError(result.error);
+        sending = null;
+        setUpdatedAt(result.data.updatedAt);
+        update(note.id, { updatedAt: result.data.updatedAt });
       }
-      setUpdatedAt(result.data.updatedAt);
-      update(note.id, { updatedAt: result.data.updatedAt });
+      setStatus("saved");
+      setError(undefined);
+    } catch (cause) {
+      // Keep it for "Try again", unless newer edits replaced it. A thrown
+      // action (offline, server restarting) fails the same way.
+      draft.current ??= sending;
+      setStatus("error");
+      setError(
+        errorText(cause instanceof SaveError ? cause.code : "saveFailed"),
+      );
+    } finally {
+      inFlight.current = false;
     }
-    inFlight.current = false;
-    setStatus("saved");
-    setError(undefined);
   }, [note.id, update, errorText]);
 
   const schedule = useCallback(
@@ -117,7 +145,15 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
         link: { openOnClick: false, autolink: true },
       }),
       TaskList,
-      TaskItem.configure({ nested: true }),
+      TaskItem.configure({
+        nested: true,
+        a11y: {
+          checkboxLabel: (node) =>
+            t("editor.task", {
+              text: node.textContent || t("editor.emptyTask"),
+            }),
+        },
+      }),
       Placeholder.configure({ placeholder: t("editor.bodyPlaceholder") }),
       slashCommand({
         label: t("slash.label"),
@@ -131,6 +167,8 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
         blockquote: t("slash.blockquote"),
         codeBlock: t("slash.codeBlock"),
         divider: t("slash.divider"),
+        position: (label, position, total) =>
+          t("slash.position", { label, position, total }),
       }),
     ],
     editorProps: {
@@ -161,7 +199,12 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
     return () => {
       window.removeEventListener("beforeunload", warn);
       clearTimeout(timer.current);
-      if (draft.current) void saveNote(note.id, draft.current);
+      if (draft.current) {
+        // Taken, so a save still running doesn't send it a second time.
+        const pending = draft.current;
+        draft.current = null;
+        saveNote(note.id, pending).catch(() => undefined);
+      }
     };
   }, [note.id]);
 
@@ -169,32 +212,46 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
     setTitle(value);
     titleRef.current = value;
     update(note.id, { title: value.trim() || null });
-    if (editor) schedule({ title: value, content: editor.getJSON() });
+    // Before TipTap mounts, the body is still the loaded one.
+    schedule({ title: value, content: editor?.getJSON() ?? note.content });
   };
 
   const togglePin = async () => {
+    if (busy) return;
     setBusy(true);
     setError(undefined);
-    const result = await setNotePinned(note.id, !pinnedAt);
-    setBusy(false);
-    if (!result.ok) return setError(errorText(result.error));
-    setPinnedAt(result.data.pinnedAt);
-    update(note.id, { pinnedAt: result.data.pinnedAt });
+    try {
+      const result = await setNotePinned(note.id, !pinnedAt);
+      if (!result.ok) return setError(errorText(result.error));
+      setPinnedAt(result.data.pinnedAt);
+      update(note.id, { pinnedAt: result.data.pinnedAt });
+    } catch {
+      setError(errorText("saveFailed"));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const changeLinks = async (next: typeof links | null) => {
+    if (busy) return;
     if (!next) return setError(errorText("invalidLinks"));
     const previous = links;
+    const undo = (code: string) => {
+      setLinks(previous);
+      update(note.id, { links: previous });
+      setError(errorText(code));
+    };
     setLinks(next);
     update(note.id, { links: next });
     setBusy(true);
     setError(undefined);
-    const result = await setNoteLinks(note.id, next);
-    setBusy(false);
-    if (!result.ok) {
-      setLinks(previous);
-      update(note.id, { links: previous });
-      setError(errorText(result.error));
+    try {
+      const result = await setNoteLinks(note.id, next);
+      if (!result.ok) undo(result.error);
+    } catch {
+      undo("saveFailed");
+    } finally {
+      setBusy(false);
     }
   };
   const link = (level: LinkLevel, id: string) =>
@@ -218,13 +275,13 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
             onLink={link}
             onUnlink={unlinkLevel}
             disabled={busy}
+            locked={linksLocked}
           />
         </div>
         <div className="ml-auto flex items-center gap-1">
-          <span
-            aria-live="polite"
-            className="mr-1 font-mono text-2xs text-muted-foreground"
-          >
+          {/* Not live: it changes on every pause. Errors are read by the
+              alert below. */}
+          <span className="mr-1 font-mono text-2xs text-muted-foreground">
             {status === "saving"
               ? t("editor.saving")
               : status === "error"
@@ -240,9 +297,10 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
             variant="ghost"
             size="icon-sm"
             onClick={togglePin}
-            disabled={busy}
+            // Not `disabled`: that would drop focus while it saves.
+            aria-disabled={busy}
             aria-pressed={Boolean(pinnedAt)}
-            aria-label={pinnedAt ? t("editor.unpin") : t("editor.pin")}
+            aria-label={t("editor.pin")}
             className={pinnedAt ? "text-foreground" : "text-muted-foreground"}
           >
             {pinnedAt ? <PinOff aria-hidden /> : <Pin aria-hidden />}
@@ -275,6 +333,7 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
       <div className="mx-auto grid w-full max-w-3xl flex-1 content-start gap-2 px-4 py-8 md:px-10">
         <FormMessage message={error} />
         <textarea
+          ref={titleField}
           rows={1}
           value={title}
           // One line of text: pasted line breaks become spaces.
@@ -290,7 +349,7 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
           maxLength={TITLE_MAX}
           placeholder={t("editor.titlePlaceholder")}
           aria-label={t("editor.title")}
-          className="field-sizing-content w-full resize-none bg-transparent text-xl font-semibold tracking-tight outline-none placeholder:text-muted-foreground/60 md:text-2xl"
+          className="field-sizing-content w-full resize-none bg-transparent text-xl font-semibold tracking-tight outline-none placeholder:text-muted-foreground md:text-2xl"
         />
         <p className="font-mono text-2xs text-muted-foreground">
           {t("editor.updated", {
@@ -314,12 +373,19 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
         pendingLabel={t("editor.deleting")}
         cancelLabel={t("editor.cancel")}
         onConfirm={async () => {
-          const result = await deleteNote(note.id);
-          if (!result.ok) return errorText(result.error);
+          // No autosave may race the delete; restored if it fails.
           clearTimeout(timer.current);
+          const pending = draft.current;
           draft.current = null;
+          // Goes back to the list on success.
+          const result = await deleteNote(note.id);
+          if (!result.ok) {
+            if (pending) schedule(pending);
+            return errorText(result.error);
+          }
+          // Preview mode doesn't write, so it doesn't redirect either.
           remove(note.id);
-          router.push("/notes");
+          router.replace("/notes");
           return undefined;
         }}
       />
