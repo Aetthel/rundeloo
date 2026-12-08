@@ -84,6 +84,8 @@ export function PinnedNotes({ notes: initial }: { notes: PinnedNote[] }) {
                 <SidebarMenuButton asChild isActive={active}>
                   <Link
                     href={href}
+                    // Long titles are cut: the whole one on hover.
+                    title={note.title || t("untitledNote")}
                     aria-current={active ? "page" : undefined}
                     onClick={() => setOpenMobile(false)}
                   >

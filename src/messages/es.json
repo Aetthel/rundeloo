@@ -202,7 +202,7 @@
     "breadcrumb": "Ruta de navegación",
     "toggleSidebar": "Mostrar u ocultar la barra lateral",
     "pinned": "Fijadas",
-    "allPinned": "Ver todas ({count})",
+    "allPinned": "Ver todas las fijadas ({count})",
     "untitledNote": "Sin título"
   },
   "shell": {

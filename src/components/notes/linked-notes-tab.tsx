@@ -42,6 +42,7 @@ export async function LinkedNotesTab({
 
   return (
     <div className="grid gap-4">
+      <h2 className="sr-only">{t("linked.title")}</h2>
       <div className="flex items-start justify-between gap-4">
         <p className="pt-2 text-sm text-muted-foreground">
           {t("linked.count", { count: notes.length })}

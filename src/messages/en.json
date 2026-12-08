@@ -202,7 +202,7 @@
     "breadcrumb": "Breadcrumb",
     "toggleSidebar": "Toggle sidebar",
     "pinned": "Pinned",
-    "allPinned": "View all ({count})",
+    "allPinned": "View all pinned ({count})",
     "untitledNote": "Untitled"
   },
   "shell": {
