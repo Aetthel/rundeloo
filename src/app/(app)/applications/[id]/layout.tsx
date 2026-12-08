@@ -15,6 +15,7 @@ import {
   loadApplicationOr404,
 } from "@/server/applications/detail";
 import { listCompanies } from "@/server/companies/queries";
+import { loadLinkedNotes } from "@/server/notes/queries";
 
 /** Screen 10 header and tabs, shared by Overview, Interviews, Study path and Notes. */
 export default function ApplicationDetailLayout({
@@ -41,6 +42,7 @@ async function ApplicationHeader({
     listCompanies(),
     getTranslations("applications.detail"),
   ]);
+  const { notes } = await loadLinkedNotes("application", app.id);
   const base = `/applications/${app.id}`;
 
   return (
@@ -131,7 +133,11 @@ async function ApplicationHeader({
             label: t("tabs.studyPath"),
             locked: true,
           },
-          { href: `${base}/notes`, label: t("tabs.notes") },
+          {
+            href: `${base}/notes`,
+            label: t("tabs.notes"),
+            count: notes.length,
+          },
         ]}
       />
     </div>

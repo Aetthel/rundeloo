@@ -481,8 +481,6 @@
       "contacts": "Contactos",
       "contactsEmpty": "Aún no hay contactos.",
       "viewAll": "Ver todos",
-      "notesTabTitle": "Las notas están en camino",
-      "notesTabBody": "Las notas vinculadas a esta empresa llegarán con el editor de notas.",
       "opensInNewTab": " (se abre en una pestaña nueva)",
       "deleteShort": "Borrar"
     },
@@ -904,6 +902,20 @@
       "tooLong": "Esta nota es demasiado larga para guardarla. Divídela en dos.",
       "titleTooLong": "Usa 200 caracteres como máximo en el título.",
       "unexpected": "Algo ha ido mal. Inténtalo de nuevo."
+    },
+    "linked": {
+      "title": "Notas",
+      "empty": {
+        "application": {
+          "title": "Aún no hay notas de esta candidatura",
+          "body": "Apunta lo que preparas, lo que te preguntaron o cómo fue. Queda vinculada a esta candidatura."
+        },
+        "company": {
+          "title": "Aún no hay notas de esta empresa",
+          "body": "Apunta lo que sabes de la empresa, del equipo o del proceso. Queda vinculada a esta empresa."
+        }
+      },
+      "count": "{count, plural, one {# nota} other {# notas}}"
     }
   }
 }

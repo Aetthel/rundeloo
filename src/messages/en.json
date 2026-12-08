@@ -481,8 +481,6 @@
       "contacts": "Contacts",
       "contactsEmpty": "No contacts yet.",
       "viewAll": "View all",
-      "notesTabTitle": "Notes are coming",
-      "notesTabBody": "Linked notes for this company arrive with the notes editor.",
       "opensInNewTab": " (opens in a new tab)",
       "deleteShort": "Delete"
     },
@@ -904,6 +902,20 @@
       "tooLong": "This note is too long to save. Split it in two.",
       "titleTooLong": "Use 200 characters at most for the title.",
       "unexpected": "Something went wrong. Try again."
+    },
+    "linked": {
+      "title": "Notes",
+      "empty": {
+        "application": {
+          "title": "No notes for this application yet",
+          "body": "Write down what you prepare, what they asked or how it went. It stays linked to this application."
+        },
+        "company": {
+          "title": "No notes for this company yet",
+          "body": "Write down what you know about the company, the team or the process. It stays linked to this company."
+        }
+      },
+      "count": "{count, plural, one {# note} other {# notes}}"
     }
   }
 }
