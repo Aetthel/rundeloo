@@ -825,7 +825,6 @@
     "creating": "Creating…",
     "search": {
       "label": "Search notes",
-      "placeholder": "Note, company, role…",
       "clear": "Clear search",
       "noResults": "No notes match “{query}”."
     },
