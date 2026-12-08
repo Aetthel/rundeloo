@@ -1,36 +1,34 @@
-import { Lock, Plus, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { Plus } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { CreateFromDashboard } from "@/components/dashboard/create-from-dashboard";
-import { PipelinePanel } from "@/components/dashboard/pipeline-panel";
-import { UpNext } from "@/components/dashboard/up-next";
-import { WeekBoard } from "@/components/dashboard/week-board";
+import { FunnelCard } from "@/components/dashboard/funnel-card";
+import { MetricRow } from "@/components/dashboard/metric-row";
+import { NextInterviews } from "@/components/dashboard/next-interviews";
+import { PipelineCard } from "@/components/dashboard/pipeline-card";
+import { TodayCard } from "@/components/dashboard/today-card";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  attentionItems,
   type Clock,
+  conversion,
+  metricTrends,
+  nextInterviews,
   partOfDay,
   pipelineCounts,
-  recentApplications,
-  responseRate,
-  upcomingInterviews,
-  weekEvents,
-  weekMetrics,
+  todayItems,
 } from "@/lib/dashboard";
 import { getShellUser } from "@/server/account/queries";
 import { listCompanies } from "@/server/companies/queries";
 import { loadDashboard } from "@/server/dashboard/queries";
 
-const RECENT = 4;
+/** Interviews listed after today's. */
+const NEXT = 3;
 
 /**
- * Dashboard (screen 07): the week ahead and the state of the search. A
- * greeting that sums the week up, the week board (metrics that filter the
- * seven days), then what's next and how the pipeline looks.
+ * Dashboard (screen 07): today at a glance. What asks for the user today and
+ * the next few interviews, then how the search converts and evolves.
  */
 export default function DashboardPage() {
   return (
@@ -56,9 +54,7 @@ async function Dashboard() {
     weekStartsOn: data.weekStartsOn,
   };
 
-  const week = weekEvents(apps, clock);
-  const metrics = weekMetrics(week);
-  const next = upcomingInterviews(apps, clock.now)[0];
+  const today = todayItems(apps, clock);
   const part = partOfDay(clock);
   const firstName = user.name?.trim().split(/\s+/)[0];
 
@@ -82,18 +78,7 @@ async function Dashboard() {
           </p>
           {apps.length > 0 && (
             <p className="text-sm text-muted-foreground">
-              {t("summary", {
-                interviews: metrics.interview.week,
-                followUps: metrics.followUp.week,
-              })}
-              {next &&
-                ` ${t("summaryNext", {
-                  company: next.app.company.name,
-                  when: format.relativeTime(
-                    new Date(next.interview.scheduledAt),
-                    clock.now,
-                  ),
-                })}`}
+              {t("summary", { count: today.length })}
             </p>
           )}
         </div>
@@ -112,46 +97,19 @@ async function Dashboard() {
         />
       ) : (
         <div className="grid gap-6">
-          <WeekBoard
-            week={week}
-            metrics={metrics}
-            timeZone={clock.timeZone}
-            footer={
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t px-5 py-3">
-                <Sparkles
-                  className="size-4 shrink-0 text-muted-foreground"
-                  aria-hidden
-                />
-                <p className="min-w-0 flex-1 basis-64 text-sm">
-                  <span className="font-medium">{t("summaryCard.title")}</span>
-                  <span className="text-muted-foreground">
-                    {" · "}
-                    {t("summaryCard.body")}
-                  </span>
-                </p>
-                <Button asChild variant="outline" size="sm">
-                  <Link href="/weekly-summary">
-                    {!user.isPro && (
-                      <Lock className="text-locked" aria-hidden />
-                    )}
-                    {user.isPro ? t("summaryCard.open") : t("summaryCard.cta")}
-                  </Link>
-                </Button>
-              </div>
-            }
-          />
-          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-            <UpNext
-              next={next}
-              attention={attentionItems(apps, clock)}
+          <div className="grid items-stretch gap-6 lg:grid-cols-2">
+            <TodayCard items={today} clock={clock} />
+            <NextInterviews
+              items={nextInterviews(apps, clock, NEXT)}
               clock={clock}
             />
-            <PipelinePanel
-              pipeline={pipelineCounts(apps)}
-              rate={responseRate(apps)}
-              recent={recentApplications(apps, RECENT)}
-              now={clock.now}
+          </div>
+          <MetricRow trends={metricTrends(apps, clock)} />
+          <div className="grid items-stretch gap-6 lg:grid-cols-2">
+            <FunnelCard
+              counts={conversion(apps, clock.now, clock.timeZone).counts}
             />
+            <PipelineCard pipeline={pipelineCounts(apps)} />
           </div>
         </div>
       )}
@@ -171,10 +129,14 @@ function DashboardSkeleton() {
         <Skeleton className="h-8 w-36 rounded-lg" />
       </div>
       <div className="grid gap-6">
-        <Skeleton className="h-96 rounded-xl" />
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <Skeleton className="h-80 rounded-xl" />
-          <Skeleton className="h-80 rounded-xl" />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Skeleton className="h-72 rounded-xl" />
+          <Skeleton className="h-72 rounded-xl" />
+        </div>
+        <Skeleton className="h-32 rounded-xl" />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Skeleton className="h-60 rounded-xl" />
+          <Skeleton className="h-60 rounded-xl" />
         </div>
       </div>
     </>

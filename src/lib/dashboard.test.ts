@@ -2,20 +2,19 @@ import { describe, expect, it } from "vitest";
 
 import type { ApplicationStatus } from "@/lib/constants";
 import {
-  attentionItems,
   type Clock,
+  conversion,
   type DashboardApplication,
   type DashboardInterview,
   followUpDay,
+  metricTrends,
+  nextInterviews,
   partOfDay,
   pipelineCounts,
-  recentApplications,
-  responseRate,
-  weekEvents,
-  weekMetrics,
+  todayItems,
 } from "@/lib/dashboard";
 
-// Wednesday 2026-12-09, 12:00 in Madrid. Week Mon 7 – Sun 13.
+// Wednesday 2026-12-09, 12:00 in Madrid.
 const clock: Clock = {
   now: new Date("2026-12-09T11:00:00Z"),
   timeZone: "Europe/Madrid",
@@ -50,11 +49,13 @@ const app = (
   deadline: null,
   company: { id: "c1", name: "Acme", logo: null },
   interviews: [],
+  history: [],
   ...fields,
 });
 
-const summary = (apps: DashboardApplication[], at: Clock = clock) =>
-  weekEvents(apps, at).events.map((e) => [e.kind, e.day, e.past]);
+/** A status path: [status, ISO moment] pairs, oldest first. */
+const path = (...steps: [ApplicationStatus, string][]) =>
+  steps.map(([to, at]) => ({ to, at }));
 
 describe("followUpDay", () => {
   it("is a week after applying, only while waiting for an answer", () => {
@@ -68,148 +69,229 @@ describe("followUpDay", () => {
   });
 });
 
-describe("weekEvents", () => {
-  it("lays out the seven days of the user's week", () => {
-    expect(weekEvents([], clock)).toEqual({
-      today: "2026-12-09",
-      days: [
-        "2026-12-07",
-        "2026-12-08",
-        "2026-12-09",
-        "2026-12-10",
-        "2026-12-11",
-        "2026-12-12",
-        "2026-12-13",
-      ],
-      events: [],
-    });
-    expect(weekEvents([], { ...clock, weekStartsOn: 0 }).days[0]).toBe(
-      "2026-12-06",
-    );
-  });
-
-  it("places scheduled interviews of this week, past ones marked", () => {
+describe("todayItems", () => {
+  it("lists what asks for the user today, in order", () => {
+    const later = interview("2026-12-09T15:00:00Z", 2);
+    const past = interview("2026-12-08T09:00:00Z");
+    const tomorrow = interview("2026-12-10T09:00:00Z");
     const apps = [
-      app("interview", {
-        interviews: [
-          interview("2026-12-10T15:00:00Z"),
-          interview("2026-12-08T09:00:00Z"),
-          interview("2026-12-14T09:00:00Z"), // next week
-          interview("2026-12-08T10:00:00Z", 0, "done"),
-          interview("2026-12-10T09:00:00Z", 0, "cancelled"),
-        ],
-      }),
-    ];
-    expect(summary(apps)).toEqual([
-      ["interview", "2026-12-08", true],
-      ["interview", "2026-12-10", false],
-    ]);
-  });
-
-  it("uses the user's time zone to tell which day an interview is on", () => {
-    // 23:30 UTC on the 13th is already Monday the 14th in Madrid.
-    const apps = [
-      app("interview", { interviews: [interview("2026-12-13T23:30:00Z")] }),
-    ];
-    expect(summary(apps)).toEqual([]);
-    expect(summary(apps, { ...clock, timeZone: "UTC" })).toEqual([
-      ["interview", "2026-12-13", false],
-    ]);
-  });
-
-  it("adds deadlines of open applications, follow-ups due and applications sent", () => {
-    const apps = [
-      app("saved", { deadline: "2026-12-11" }),
-      app("rejected", { deadline: "2026-12-11" }), // closed: no deadline
-      app("applied", { appliedAt: "2026-12-02" }), // follow-up due today
-      app("applied", { appliedAt: "2026-12-08" }), // sent this week
-      app("applied", { appliedAt: "2026-11-20" }), // follow-up overdue: not here
-    ];
-    expect(summary(apps)).toEqual([
-      ["applied", "2026-12-08", true],
-      ["followUp", "2026-12-09", false],
-      ["deadline", "2026-12-11", false],
-    ]);
-  });
-
-  it("orders a day: interviews by time, then deadlines, follow-ups and sent", () => {
-    const apps = [
-      app("applied", { appliedAt: "2026-12-09" }),
-      app("applied", { appliedAt: "2026-12-02" }),
       app("saved", { deadline: "2026-12-09" }),
-      app("interview", {
-        interviews: [
-          interview("2026-12-09T16:00:00Z"),
-          interview("2026-12-09T13:00:00Z"),
-        ],
-      }),
+      app("saved", { deadline: "2026-12-10" }),
+      app("applied", { appliedAt: "2026-12-02" }),
+      app("applied", { appliedAt: "2026-11-30" }),
+      app("applied", { appliedAt: "2026-12-05" }),
+      app("interview", { interviews: [later, past, tomorrow] }),
+      app("offer"),
     ];
-    expect(weekEvents(apps, clock).events.map((e) => e.kind)).toEqual([
+    const kinds = todayItems(apps, clock).map((item) => item.kind);
+    expect(kinds).toEqual([
       "interview",
-      "interview",
-      "deadline",
+      "offer",
+      "logInterview",
       "followUp",
-      "applied",
+      "followUp",
+      "deadline",
     ]);
   });
-});
 
-describe("weekMetrics", () => {
-  it("counts what the board shows, today and over the week", () => {
-    const apps = [
-      app("interview", {
-        interviews: [
-          interview("2026-12-09T08:00:00Z", 4), // earlier today: no prep left to do
-          interview("2026-12-09T17:00:00Z", 2),
-          interview("2026-12-11T09:00:00Z", 3),
-        ],
-      }),
-      app("applied", { appliedAt: "2026-12-02" }),
-      app("applied", { appliedAt: "2026-12-07" }),
-      app("saved", { deadline: "2026-12-13" }),
-    ];
-    expect(weekMetrics(weekEvents(apps, clock))).toEqual({
-      interview: { today: 2, week: 3 },
-      followUp: { today: 1, week: 1 },
-      deadline: { today: 0, week: 1 },
-      applied: { today: 0, week: 1 },
-      prep: { today: 2, week: 5 },
-    });
+  it("puts the oldest follow-up first", () => {
+    const recent = app("applied", { appliedAt: "2026-12-02" });
+    const old = app("applied", { appliedAt: "2026-11-20" });
+    const items = todayItems([recent, old], clock);
+    expect(items.map((item) => item.kind === "followUp" && item.app)).toEqual([
+      old,
+      recent,
+    ]);
+  });
+
+  it("is empty on a quiet day", () => {
+    expect(todayItems([app("saved"), app("rejected")], clock)).toEqual([]);
   });
 });
 
-describe("attentionItems", () => {
-  it("lists what waits on the user, most urgent first", () => {
-    const offer = app("offer");
-    const missed = app("interview", {
-      interviews: [interview("2026-12-08T09:00:00Z")],
-    });
-    const late = app("applied", { appliedAt: "2026-11-20" });
-    const later = app("applied", { appliedAt: "2026-11-25" });
-    const closing = app("saved", { deadline: "2026-12-11" });
+describe("nextInterviews", () => {
+  it("lists the next ones after today, soonest first, up to the limit", () => {
+    const today = interview("2026-12-09T16:00:00Z");
+    const friday = interview("2026-12-11T08:00:00Z");
+    const thursday = interview("2026-12-10T08:00:00Z");
+    const later = interview("2026-12-20T08:00:00Z");
+    const cancelled = interview("2026-12-10T07:00:00Z", 0, "cancelled");
     const apps = [
-      closing,
-      later,
-      late,
-      missed,
-      offer,
-      app("saved", { deadline: "2026-12-20" }), // not soon
-      app("applied", { appliedAt: "2026-12-05" }), // not due yet
-      app("applied", { deadline: "2026-12-10", appliedAt: "2026-12-08" }), // already sent
+      app("interview", { interviews: [today, friday, cancelled] }),
+      app("interview", { interviews: [later, thursday] }),
     ];
     expect(
-      attentionItems(apps, clock).map((item) =>
-        item.kind === "logInterview"
-          ? [item.kind, item.item.app.id]
-          : [item.kind, item.app.id],
-      ),
-    ).toEqual([
-      ["offer", offer.id],
-      ["logInterview", missed.id],
-      ["followUp", late.id],
-      ["followUp", later.id],
-      ["deadline", closing.id],
-    ]);
+      nextInterviews(apps, clock, 2).map((item) => item.interview.id),
+    ).toEqual([thursday.id, friday.id]);
+  });
+
+  it("uses the user's day: 23:30 in Madrid is still today", () => {
+    const late = interview("2026-12-09T22:30:00Z");
+    expect(
+      nextInterviews([app("interview", { interviews: [late] })], clock, 3),
+    ).toEqual([]);
+  });
+});
+
+describe("conversion", () => {
+  const now = clock.now;
+  const tz = clock.timeZone;
+
+  it("has no rates before anything was sent", () => {
+    const result = conversion([app("saved")], now, tz);
+    expect(result.counts.sent).toBe(0);
+    expect(result.response.value).toBe(null);
+    expect(result.passed.value).toBe(null);
+  });
+
+  it("counts answers, interviews and offers over sent applications", () => {
+    const apps = [
+      app("applied", { appliedAt: "2026-11-01" }),
+      app("rejected", {
+        appliedAt: "2026-11-01",
+        history: path(
+          ["applied", "2026-11-01T09:00:00Z"],
+          ["rejected", "2026-11-05T09:00:00Z"],
+        ),
+      }),
+      app("interview", {
+        history: path(
+          ["applied", "2026-11-02T09:00:00Z"],
+          ["interview", "2026-11-10T09:00:00Z"],
+        ),
+      }),
+      app("offer", {
+        appliedAt: "2026-11-03",
+        history: path(
+          ["applied", "2026-11-03T09:00:00Z"],
+          ["interview", "2026-11-10T09:00:00Z"],
+          ["offer", "2026-11-20T09:00:00Z"],
+        ),
+      }),
+      // Discarded before sending: not part of the funnel.
+      app("rejected", {
+        history: path(
+          ["saved", "2026-11-01T09:00:00Z"],
+          ["rejected", "2026-11-02T09:00:00Z"],
+        ),
+      }),
+    ];
+    const result = conversion(apps, now, tz);
+    expect(result.counts).toEqual({
+      sent: 4,
+      answered: 3,
+      interviewed: 2,
+      offers: 1,
+    });
+    expect(result.response.value).toBe(0.75);
+    expect(result.interview.value).toBe(0.5);
+    expect(result.offer.value).toBe(0.25);
+  });
+
+  it("looks only at what had happened by the given moment", () => {
+    const apps = [
+      app("interview", {
+        appliedAt: "2026-11-01",
+        history: path(
+          ["applied", "2026-11-01T09:00:00Z"],
+          ["interview", "2026-12-01T09:00:00Z"],
+        ),
+      }),
+      app("applied", { appliedAt: "2026-12-05" }),
+    ];
+    const before = conversion(apps, new Date("2026-11-20T00:00:00Z"), tz);
+    expect(before.counts).toEqual({
+      sent: 1,
+      answered: 0,
+      interviewed: 0,
+      offers: 0,
+    });
+    const after = conversion(apps, now, tz);
+    expect(after.counts).toEqual({
+      sent: 2,
+      answered: 1,
+      interviewed: 1,
+      offers: 0,
+    });
+  });
+
+  it("passes an interview followed by another round or an offer", () => {
+    const first = interview("2026-11-10T09:00:00Z", 0, "done");
+    const second = interview("2026-11-20T09:00:00Z", 0, "done");
+    const lost = interview("2026-11-12T09:00:00Z", 0, "done");
+    const waiting = interview("2026-12-01T09:00:00Z", 0, "done");
+    const apps = [
+      // Two rounds, then an offer: both passed.
+      app("offer", {
+        appliedAt: "2026-11-01",
+        interviews: [second, first],
+        history: path(
+          ["applied", "2026-11-01T09:00:00Z"],
+          ["interview", "2026-11-05T09:00:00Z"],
+          ["offer", "2026-11-25T09:00:00Z"],
+        ),
+      }),
+      // Rejected after its only round: failed.
+      app("rejected", {
+        appliedAt: "2026-11-01",
+        interviews: [lost],
+        history: path(
+          ["applied", "2026-11-01T09:00:00Z"],
+          ["interview", "2026-11-05T09:00:00Z"],
+          ["rejected", "2026-11-15T09:00:00Z"],
+        ),
+      }),
+      // No answer yet: out of the rate.
+      app("interview", {
+        appliedAt: "2026-11-01",
+        interviews: [waiting],
+        history: path(
+          ["applied", "2026-11-01T09:00:00Z"],
+          ["interview", "2026-11-25T09:00:00Z"],
+        ),
+      }),
+    ];
+    expect(conversion(apps, now, tz).passed).toEqual({
+      part: 2,
+      whole: 3,
+      value: 2 / 3,
+    });
+  });
+});
+
+describe("metricTrends", () => {
+  it("compares each rate with a month ago, in points", () => {
+    const apps = [
+      app("rejected", {
+        appliedAt: "2026-10-01",
+        history: path(
+          ["applied", "2026-10-01T09:00:00Z"],
+          ["rejected", "2026-10-05T09:00:00Z"],
+        ),
+      }),
+      app("applied", { appliedAt: "2026-10-02" }),
+      app("interview", {
+        appliedAt: "2026-11-25",
+        history: path(
+          ["applied", "2026-11-25T09:00:00Z"],
+          ["interview", "2026-12-01T09:00:00Z"],
+        ),
+      }),
+      app("interview", {
+        appliedAt: "2026-11-25",
+        history: path(
+          ["applied", "2026-11-25T09:00:00Z"],
+          ["interview", "2026-12-02T09:00:00Z"],
+        ),
+      }),
+    ];
+    const trends = metricTrends(apps, clock);
+    // A month ago: 1 answer of 2 sent. Now: 3 of 4.
+    expect(trends.response.value).toBe(0.75);
+    expect(trends.response.delta).toBe(25);
+    expect(trends.interview.delta).toBe(50);
+    // No interview result known on either side.
+    expect(trends.passed.delta).toBe(null);
   });
 });
 
@@ -224,30 +306,6 @@ describe("pipelineCounts", () => {
       { status: "on_hold", count: 0 },
       { status: "rejected", count: 0 },
     ]);
-  });
-});
-
-describe("responseRate", () => {
-  it("is the share of sent applications that got an answer", () => {
-    expect(responseRate([app("saved")])).toBe(null);
-    expect(
-      responseRate([
-        app("applied", { appliedAt: "2026-12-01" }),
-        app("interview", { appliedAt: "2026-12-01" }),
-        app("rejected", { appliedAt: "2026-12-01" }),
-        app("on_hold", { appliedAt: "2026-12-01" }),
-        app("saved"),
-      ]),
-    ).toBe(0.5);
-  });
-});
-
-describe("recentApplications", () => {
-  it("shows the ones that moved last", () => {
-    const old = app("saved", { statusChangedAt: "2026-11-01T00:00:00Z" });
-    const fresh = app("applied", { statusChangedAt: "2026-12-08T00:00:00Z" });
-    const mid = app("offer", { statusChangedAt: "2026-12-03T00:00:00Z" });
-    expect(recentApplications([old, fresh, mid], 2)).toEqual([fresh, mid]);
   });
 });
 

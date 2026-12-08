@@ -4,7 +4,7 @@ import {
   PIPELINE_FUNNEL,
   type WorkMode,
 } from "@/lib/constants";
-import { addDays, dayIn, weekOf } from "@/lib/dates";
+import { addDays, dayIn } from "@/lib/dates";
 import type { Database } from "@/types/database";
 
 type Enums = Database["public"]["Enums"];
@@ -32,9 +32,11 @@ export type DashboardApplication = {
   deadline: string | null;
   company: { id: string; name: string; logo: string | null };
   interviews: DashboardInterview[];
+  /** Every status the application went through, with when (status history). */
+  history: { to: ApplicationStatus; at: string }[];
 };
 
-/** Where "today" and "this week" are: the user's time zone and first weekday. */
+/** Where "today" is: the user's time zone (and first weekday). */
 export type Clock = { now: Date; timeZone: string; weekStartsOn: number };
 
 /** An application and one of its interviews, for lists that show both. */
@@ -43,10 +45,9 @@ export type InterviewOf = {
   interview: DashboardInterview & { scheduledAt: string };
 };
 
-// Only open applications have a deadline that still matters.
-const OPEN: readonly ApplicationStatus[] = ["saved", "applied"];
-/** Deadlines this close ask for attention. */
-const SOON_DAYS = 3;
+const DAY = 86_400_000;
+/** How far back the metrics look to say whether a rate went up or down. */
+export const TREND_DAYS = 30;
 
 /** Day a follow-up is due: a week after applying with no news. */
 export function followUpDay(app: DashboardApplication): string | null {
@@ -75,210 +76,70 @@ function scheduledInterviews(apps: DashboardApplication[]): InterviewOf[] {
     );
 }
 
-/** Scheduled interviews still ahead, soonest first. */
-export function upcomingInterviews(
-  apps: DashboardApplication[],
-  now: Date,
-): InterviewOf[] {
-  return scheduledInterviews(apps).filter(
-    ({ interview }) => new Date(interview.scheduledAt) > now,
-  );
-}
-
-export type EventKind = "interview" | "followUp" | "deadline" | "applied";
-
-/** One thing on a day of the week board. Plain data, so a client view can filter it. */
-export type WeekEvent = {
-  id: string;
-  kind: EventKind;
-  /** YYYY-MM-DD in the user's time zone. */
-  day: string;
-  /** Exact moment, for interviews. */
-  at: string | null;
-  /** Already happened (or its day is gone). */
-  past: boolean;
-  applicationId: string;
-  href: string;
-  company: { name: string; logo: string | null };
-  roleTitle: string;
-  interviewType: DashboardInterview["type"];
-  /** Prep checklist items left, for interviews still ahead. */
-  prepPending: number;
-};
-
-export type Week = {
-  today: string;
-  /** The seven days, first weekday first. */
-  days: string[];
-  events: WeekEvent[];
-};
-
-/**
- * The user's calendar week (screen 07): interviews, follow-ups due,
- * deadlines of open applications and applications sent, per day. Same day:
- * interviews by time first, then deadlines, follow-ups and sent ones.
- */
-export function weekEvents(apps: DashboardApplication[], clock: Clock): Week {
-  const today = dayIn(clock.now, clock.timeZone);
-  const { start, end } = weekOf(today, clock.weekStartsOn);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
-  const inWeek = (day: string | null): day is string =>
-    !!day && day >= start && day <= end;
-
-  const base = (app: DashboardApplication) => ({
-    applicationId: app.id,
-    href: `/applications/${app.id}`,
-    company: { name: app.company.name, logo: app.company.logo },
-    roleTitle: app.roleTitle,
-    interviewType: null,
-    prepPending: 0,
-    at: null,
-  });
-
-  const events: WeekEvent[] = [
-    ...scheduledInterviews(apps).flatMap(({ app, interview }) => {
-      const day = dayIn(new Date(interview.scheduledAt), clock.timeZone);
-      if (!inWeek(day)) return [];
-      const past = new Date(interview.scheduledAt) <= clock.now;
-      return [
-        {
-          ...base(app),
-          id: `interview-${interview.id}`,
-          kind: "interview" as const,
-          day,
-          at: interview.scheduledAt,
-          past,
-          href: `/applications/${app.id}/interviews`,
-          interviewType: interview.type,
-          prepPending: past ? 0 : interview.prep.pending,
-        },
-      ];
-    }),
-    ...apps.flatMap((app) => {
-      const out: WeekEvent[] = [];
-      if (OPEN.includes(app.status) && inWeek(app.deadline)) {
-        out.push({
-          ...base(app),
-          id: `deadline-${app.id}`,
-          kind: "deadline",
-          day: app.deadline,
-          past: app.deadline < today,
-        });
-      }
-      const followUp = followUpDay(app);
-      if (inWeek(followUp)) {
-        out.push({
-          ...base(app),
-          id: `follow-up-${app.id}`,
-          kind: "followUp",
-          day: followUp,
-          past: followUp < today,
-        });
-      }
-      if (inWeek(app.appliedAt) && app.appliedAt <= today) {
-        out.push({
-          ...base(app),
-          id: `applied-${app.id}`,
-          kind: "applied",
-          day: app.appliedAt,
-          past: true,
-        });
-      }
-      return out;
-    }),
-  ];
-
-  const rank: Record<EventKind, number> = {
-    interview: 0,
-    deadline: 1,
-    followUp: 2,
-    applied: 3,
-  };
-  events.sort(
-    (a, b) =>
-      a.day.localeCompare(b.day) ||
-      rank[a.kind] - rank[b.kind] ||
-      (a.at ?? "").localeCompare(b.at ?? ""),
-  );
-  return { today, days, events };
-}
-
-export type Count = { today: number; week: number };
-export type MetricKey = EventKind | "prep";
-
-/**
- * The five metrics (screen 07), each for today and the whole week. They count
- * exactly what the week board shows, so a metric always matches its filter.
- * Prep counts checklist items left for the interviews still ahead.
- */
-export function weekMetrics(week: Week): Record<MetricKey, Count> {
-  const count = (pick: (event: WeekEvent) => number): Count => ({
-    today: week.events
-      .filter((event) => event.day === week.today)
-      .reduce((sum, event) => sum + pick(event), 0),
-    week: week.events.reduce((sum, event) => sum + pick(event), 0),
-  });
-  const of = (kind: EventKind) => count((event) => +(event.kind === kind));
-  return {
-    interview: of("interview"),
-    followUp: of("followUp"),
-    deadline: of("deadline"),
-    applied: of("applied"),
-    prep: count((event) => event.prepPending),
-  };
-}
-
-export type AttentionItem =
+export type TodayItem =
+  | { kind: "interview"; item: InterviewOf }
+  | { kind: "offer"; app: DashboardApplication }
   | { kind: "logInterview"; item: InterviewOf }
   | { kind: "followUp"; app: DashboardApplication; since: string }
-  | { kind: "deadline"; app: DashboardApplication; day: string }
-  | { kind: "offer"; app: DashboardApplication };
+  | { kind: "deadline"; app: DashboardApplication };
 
 /**
- * What waits on the user, most urgent first: offers to answer, interviews
- * whose date passed without saying how they went, overdue follow-ups and
- * deadlines in the next few days of applications not sent yet.
+ * Everything that asks for the user today (screen 07), in this order:
+ * interviews later today by time, offers to answer, interviews whose time
+ * passed without saying how they went, follow-ups due or overdue (oldest
+ * first) and saved applications that close today.
  */
-export function attentionItems(
+export function todayItems(
   apps: DashboardApplication[],
   clock: Clock,
-): AttentionItem[] {
+): TodayItem[] {
   const today = dayIn(clock.now, clock.timeZone);
-  const soon = addDays(today, SOON_DAYS);
+  const scheduled = scheduledInterviews(apps);
 
+  const interviews = scheduled
+    .filter(
+      ({ interview }) =>
+        new Date(interview.scheduledAt) > clock.now &&
+        dayIn(new Date(interview.scheduledAt), clock.timeZone) === today,
+    )
+    .map((item) => ({ kind: "interview" as const, item }));
   const offers = apps
     .filter((app) => app.status === "offer")
     .map((app) => ({ kind: "offer" as const, app }));
-  const toLog = scheduledInterviews(apps)
+  const toLog = scheduled
     .filter(({ interview }) => new Date(interview.scheduledAt) <= clock.now)
     .map((item) => ({ kind: "logInterview" as const, item }));
-  const followUps = apps.flatMap((app) => {
-    const day = followUpDay(app);
-    return day && day < today
-      ? [{ kind: "followUp" as const, app, since: day }]
-      : [];
-  });
+  const followUps = apps
+    .flatMap((app) => {
+      const day = followUpDay(app);
+      return day && day <= today
+        ? [{ kind: "followUp" as const, app, since: day }]
+        : [];
+    })
+    .sort((a, b) => a.since.localeCompare(b.since));
   const deadlines = apps
-    .filter(
-      (app) =>
-        app.status === "saved" &&
-        app.deadline &&
-        app.deadline >= today &&
-        app.deadline <= soon,
-    )
-    .map((app) => ({
-      kind: "deadline" as const,
-      app,
-      day: app.deadline as string,
-    }))
-    .sort((a, b) => a.day.localeCompare(b.day));
+    .filter((app) => app.status === "saved" && app.deadline === today)
+    .map((app) => ({ kind: "deadline" as const, app }));
 
-  return [
-    ...offers,
-    ...toLog,
-    ...followUps.sort((a, b) => a.since.localeCompare(b.since)),
-    ...deadlines,
-  ];
+  return [...interviews, ...offers, ...toLog, ...followUps, ...deadlines];
+}
+
+/**
+ * The next interviews after today, soonest first. Today's are already in
+ * the "Today" list, so they don't repeat here.
+ */
+export function nextInterviews(
+  apps: DashboardApplication[],
+  clock: Clock,
+  limit: number,
+): InterviewOf[] {
+  const today = dayIn(clock.now, clock.timeZone);
+  return scheduledInterviews(apps)
+    .filter(
+      ({ interview }) =>
+        dayIn(new Date(interview.scheduledAt), clock.timeZone) > today,
+    )
+    .slice(0, limit);
 }
 
 /** Applications per status, in funnel order. */
@@ -291,29 +152,144 @@ export function pipelineCounts(
   }));
 }
 
+/** A share: `part` of `whole`, and their ratio (null while `whole` is 0). */
+export type Rate = { part: number; whole: number; value: number | null };
+
+export type Conversion = {
+  /** Applications sent, answered (any reply), interviewed and with an offer. */
+  counts: {
+    sent: number;
+    answered: number;
+    interviewed: number;
+    offers: number;
+  };
+  /** Sent applications that got any answer: interview, offer or rejection. */
+  response: Rate;
+  /** Sent applications that reached the interview stage. */
+  interview: Rate;
+  /** Interviews done whose result is known that led to another round or an offer. */
+  passed: Rate;
+  /** Sent applications that ended in an offer. */
+  offer: Rate;
+};
+
+const rate = (part: number, whole: number): Rate => ({
+  part,
+  whole,
+  value: whole > 0 ? part / whole : null,
+});
+
 /**
- * Share of sent applications that got an answer: moved to interviewing or
- * offer, or rejected after applying. Null before anything was sent.
+ * How the search converts, as it stood at `at` (screen 07). Built on the
+ * status history, so the same function gives today's rates and the ones of
+ * a month ago. An application counts as sent once it has an applied date
+ * or went through applied, interview or offer.
+ *
+ * An interview done counts as passed when the application had a later round
+ * or reached an offer, and as failed when it was rejected afterwards; while
+ * neither happened its result is unknown and it stays out of the rate.
  */
-export function responseRate(apps: DashboardApplication[]): number | null {
-  const sent = apps.filter((app) => app.appliedAt);
-  if (sent.length === 0) return null;
-  const answered = sent.filter((app) =>
-    ["interview", "offer", "rejected"].includes(app.status),
-  );
-  return answered.length / sent.length;
+export function conversion(
+  apps: DashboardApplication[],
+  at: Date,
+  timeZone: string,
+): Conversion {
+  const moment = at.toISOString();
+  const day = dayIn(at, timeZone);
+  let sent = 0;
+  let answered = 0;
+  let interviewed = 0;
+  let offers = 0;
+  let passed = 0;
+  let resolved = 0;
+
+  for (const app of apps) {
+    const steps = app.history.length
+      ? app.history
+      : [{ to: app.status, at: app.statusChangedAt ?? moment }];
+    const reached = (...statuses: ApplicationStatus[]) =>
+      steps.some((step) => statuses.includes(step.to) && step.at <= moment);
+    const rejectedAt = steps
+      .filter((step) => step.to === "rejected" && step.at <= moment)
+      .map((step) => step.at)
+      .sort()
+      .at(-1);
+
+    const isSent =
+      (!!app.appliedAt && app.appliedAt <= day) ||
+      reached("applied", "interview", "offer");
+    if (!isSent) continue;
+    sent += 1;
+    const isInterviewed = reached("interview", "offer");
+    const isOffer = reached("offer");
+    if (isInterviewed || reached("rejected")) answered += 1;
+    if (isInterviewed) interviewed += 1;
+    if (isOffer) offers += 1;
+
+    const rounds = app.interviews
+      .filter(
+        (
+          interview,
+        ): interview is DashboardInterview & { scheduledAt: string } =>
+          interview.status !== "cancelled" && !!interview.scheduledAt,
+      )
+      .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
+    rounds.forEach((interview, index) => {
+      if (interview.status !== "done" || interview.scheduledAt > moment) return;
+      if (index < rounds.length - 1 || isOffer) {
+        passed += 1;
+        resolved += 1;
+      } else if (rejectedAt && rejectedAt >= interview.scheduledAt) {
+        resolved += 1;
+      }
+    });
+  }
+
+  return {
+    counts: { sent, answered, interviewed, offers },
+    response: rate(answered, sent),
+    interview: rate(interviewed, sent),
+    passed: rate(passed, resolved),
+    offer: rate(offers, sent),
+  };
 }
 
-/** Applications that moved last, newest first. */
-export function recentApplications(
+export type MetricKey = "response" | "interview" | "passed" | "offer";
+export const METRICS: readonly MetricKey[] = [
+  "response",
+  "interview",
+  "passed",
+  "offer",
+];
+
+/**
+ * Each rate today and how many percentage points it moved since
+ * TREND_DAYS ago (null when either side has no data yet).
+ */
+export function metricTrends(
   apps: DashboardApplication[],
-  limit: number,
-): DashboardApplication[] {
-  return [...apps]
-    .sort((a, b) =>
-      (b.statusChangedAt ?? "").localeCompare(a.statusChangedAt ?? ""),
-    )
-    .slice(0, limit);
+  clock: Clock,
+): Record<MetricKey, Rate & { delta: number | null }> {
+  const now = conversion(apps, clock.now, clock.timeZone);
+  const before = conversion(
+    apps,
+    new Date(clock.now.getTime() - TREND_DAYS * DAY),
+    clock.timeZone,
+  );
+  const trend = (key: MetricKey) => {
+    const a = now[key].value;
+    const b = before[key].value;
+    return {
+      ...now[key],
+      delta: a === null || b === null ? null : Math.round((a - b) * 100),
+    };
+  };
+  return {
+    response: trend("response"),
+    interview: trend("interview"),
+    passed: trend("passed"),
+    offer: trend("offer"),
+  };
 }
 
 /** Part of the day in the user's time zone, for the greeting. */

@@ -660,46 +660,17 @@
       "afternoon": "Buenas tardes",
       "evening": "Buenas noches"
     },
-    "summary": "{interviews, plural, =0 {Ninguna entrevista} one {# entrevista} other {# entrevistas}} y {followUps, plural, =0 {ningún seguimiento} one {# seguimiento} other {# seguimientos}} esta semana.",
-    "summaryNext": "La siguiente: {company}, {when}.",
-    "week": {
-      "title": "Tu semana",
-      "all": "Todo",
-      "today": "{count} hoy",
-      "more": "+{count} más",
-      "nothingToday": "Nada hoy",
-      "empty": "Nada previsto esta semana. Añade un plazo o programa una entrevista para verlo aquí.",
-      "filterLabel": "Mostrar en el tablero"
-    },
-    "kinds": {
-      "interview": "Entrevistas",
-      "followUp": "Seguimientos",
-      "deadline": "Plazos",
-      "applied": "Enviadas",
-      "prep": "Preparación"
-    },
-    "event": {
-      "interview": "{type}",
-      "interviewDefault": "Entrevista",
-      "followUp": "Seguimiento",
-      "deadline": "Cierra",
-      "applied": "Enviada",
-      "prepLeft": "{count} por preparar"
-    },
-    "upNext": {
-      "title": "A continuación",
-      "interviewLabel": "Entrevista: {type}",
-      "interviewDefault": "Entrevista",
-      "with": "con {name}",
-      "prepProgress": "{done} de {total} tareas de preparación hechas",
-      "prepNone": "Aún sin checklist de preparación",
-      "prepare": "Preparar",
-      "none": "No hay entrevistas programadas. Cuando añadas una, aparecerá aquí con su preparación."
-    },
-    "attention": {
-      "title": "Requiere atención",
-      "empty": "Lo tienes todo al día.",
-      "more": "+{count} más en Candidaturas",
+    "summary": "{count, plural, =0 {Hoy no tienes nada pendiente.} one {Hoy tienes # cosa pendiente.} other {Hoy tienes # cosas pendientes.}}",
+    "today": {
+      "title": "Hoy",
+      "all": "Abrir candidaturas",
+      "more": "{count} más en Candidaturas",
+      "emptyTitle": "Nada para hoy",
+      "emptyBody": "Hoy no hay entrevistas, seguimientos ni plazos. Buen momento para enviar una candidatura nueva.",
+      "interview": "Entrevista {type} en {company}",
+      "interviewGeneric": "Entrevista en {company}",
+      "interviewCta": "Preparar",
+      "prep": "{done} de {total} tareas de preparación hechas",
       "offer": "Responde a la oferta de {company}",
       "offerCta": "Responder",
       "logInterview": "¿Qué tal fue la entrevista {type} en {company}?",
@@ -707,28 +678,59 @@
       "logInterviewCta": "Anotar",
       "followUp": "Haz seguimiento con {company}",
       "followUpDetail": "Sin respuesta desde hace {days, plural, one {# día} other {# días}}",
-      "followUpCta": "Seguir",
-      "deadline": "Postúlate a {company} antes de que cierre",
-      "deadlineCta": "Postularme"
+      "followUpCta": "Seguimiento",
+      "deadline": "Postúlate a {company}, cierra hoy",
+      "deadlineCta": "Postularme",
+      "allDone": "Eso es todo por hoy"
+    },
+    "next": {
+      "title": "Próximas entrevistas",
+      "calendar": "Abrir el calendario",
+      "emptyTitle": "Sin entrevistas a la vista",
+      "emptyBody": "Cuando programes una, aparecerá aquí con su preparación.",
+      "prep": "{done} de {total} tareas de preparación hechas",
+      "prepShort": "{done}/{total} prep.",
+      "prepNone": "Sin preparación"
+    },
+    "metrics": {
+      "title": "Cómo va tu búsqueda",
+      "since": "Cambio en puntos respecto a hace {days} días",
+      "noData": "Aún sin datos suficientes",
+      "delta": "{sign, select, up {+{points}} down {−{points}} other {{points}}} pts",
+      "response": {
+        "label": "Tasa de respuesta",
+        "detail": "{part} de {whole} enviadas con respuesta"
+      },
+      "interview": {
+        "label": "Paso a entrevista",
+        "detail": "{part} de {whole} enviadas llegaron a entrevista"
+      },
+      "passed": {
+        "label": "Entrevistas superadas",
+        "detail": "{part} de {whole} con resultado conocido"
+      },
+      "offer": {
+        "label": "Tasa de oferta",
+        "detail": "{part} de {whole} enviadas con oferta"
+      },
+      "noTrend": "Sin comparativa aún"
+    },
+    "funnel": {
+      "title": "Embudo",
+      "aside": "desde el inicio",
+      "sent": "Enviadas",
+      "answered": "Con respuesta",
+      "interviewed": "Entrevistas",
+      "offers": "Ofertas"
     },
     "pipeline": {
-      "title": "Pipeline",
+      "title": "Estado actual",
       "total": "{count} en total",
-      "active": "Activas",
-      "responseRate": "Tasa de respuesta",
-      "closed": "{onHold} en pausa · {rejected} descartadas",
       "label": "Candidaturas por estado",
-      "recent": "Últimos movimientos",
-      "viewAll": "Ver todas"
-    },
-    "summaryCard": {
-      "title": "Resumen semanal",
-      "body": "Cada lunes, un repaso breve de tu semana: qué avanzó, qué está parado y qué hacer después.",
-      "cta": "Desbloquear con Pro",
-      "open": "Abrir el resumen"
+      "open": "Abrir candidaturas"
     },
     "emptyTitle": "Tu dashboard se llena a medida que te postulas",
-    "emptyBody": "Añade tu primera candidatura y aquí verás tu semana, tu próxima entrevista y cómo va tu búsqueda."
+    "emptyBody": "Añade tu primera candidatura y aquí verás lo que tienes hoy, tus próximas entrevistas y cómo va tu búsqueda."
   },
   "calendar": {
     "previousMonth": "Mes anterior",
