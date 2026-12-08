@@ -15,7 +15,7 @@ import {
   loadApplicationOr404,
 } from "@/server/applications/detail";
 import { listCompanies } from "@/server/companies/queries";
-import { loadLinkedNotes } from "@/server/notes/queries";
+import { countLinkedNotes } from "@/server/notes/queries";
 
 /** Screen 10 header and tabs, shared by Overview, Interviews, Study path and Notes. */
 export default function ApplicationDetailLayout({
@@ -37,12 +37,12 @@ async function ApplicationHeader({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const [app, companies, t] = await Promise.all([
+  const [app, companies, t, notesCount] = await Promise.all([
     loadApplicationOr404(params),
     listCompanies(),
     getTranslations("applications.detail"),
+    params.then(({ id }) => countLinkedNotes("application", id)),
   ]);
-  const { notes } = await loadLinkedNotes("application", app.id);
   const base = `/applications/${app.id}`;
 
   return (
@@ -136,7 +136,7 @@ async function ApplicationHeader({
           {
             href: `${base}/notes`,
             label: t("tabs.notes"),
-            count: notes.length,
+            count: notesCount,
           },
         ]}
       />
