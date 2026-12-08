@@ -6,7 +6,7 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { ArrowLeft, MoreHorizontal, Pin, PinOff, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -222,6 +222,8 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
     setBusy(true);
     setError(undefined);
     try {
+      // Saved first, so the page the server sends back has the latest title.
+      if (draft.current) await flush();
       const result = await setNotePinned(note.id, !pinnedAt);
       if (!result.ok) return setError(errorText(result.error));
       setPinnedAt(result.data.pinnedAt);
@@ -251,6 +253,7 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
     setBusy(true);
     setError(undefined);
     try {
+      if (draft.current) await flush();
       const result = await setNoteLinks(note.id, next);
       if (!result.ok) undo(result.error);
     } catch {
@@ -385,7 +388,14 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
           // Out of the sidebar now: on success the action redirects and
           // this code doesn't run again. Put back if it fails.
           emitNoteChange({ id: note.id, deleted: true });
-          const result = await deleteNote(note.id);
+          let result: Awaited<ReturnType<typeof deleteNote>>;
+          try {
+            result = await deleteNote(note.id);
+          } catch (cause) {
+            // The success redirect arrives as a thrown navigation: let it go.
+            unstable_rethrow(cause);
+            result = { ok: false, error: "deleteFailed" };
+          }
           if (!result.ok) {
             emitNoteChange({
               id: note.id,
