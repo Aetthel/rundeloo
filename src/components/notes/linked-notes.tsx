@@ -123,3 +123,84 @@ export function LinkedNotesList({
     </ul>
   );
 }
+
+/** Paper colors, in turn, so neighbours never match. */
+const PAPER = [
+  "bg-postit-yellow",
+  "bg-postit-pink",
+  "bg-postit-blue",
+  "bg-postit-green",
+];
+/** A slight tilt per column, like notes stuck by hand. */
+const TILT = ["-rotate-1", "rotate-1", "rotate-0"];
+
+/**
+ * A company's notes as sticky notes, three per row: title, a summary and
+ * what it's linked to, so the right one is easy to pick. Opens the note.
+ */
+export function NotesBoard({
+  notes,
+  options,
+  now,
+}: {
+  notes: NoteSummary[];
+  options: LinkOptions;
+  now: string;
+}) {
+  const t = useTranslations("notes");
+  const format = useFormatter();
+  const { chipsOf } = useLinkLabels(options);
+
+  return (
+    <ul className="grid gap-x-6 gap-y-8 pt-2 sm:grid-cols-2 lg:grid-cols-3">
+      {notes.map((note, index) => {
+        // The company is the page itself: show the role and interview.
+        const context = chipsOf(completeLinks(note.links, options))
+          .filter((chip) => chip.level !== "company")
+          .map((chip) => chip.label)
+          .join(" · ");
+        return (
+          <li key={note.id}>
+            <Link
+              href={`/notes/${note.id}`}
+              className={cn(
+                "relative flex aspect-4/3 flex-col gap-2 rounded-sm px-5 pt-6 pb-4 text-postit-foreground shadow-md outline-none",
+                "transition-transform duration-200 hover:-translate-y-1 hover:rotate-0 hover:shadow-lg focus-visible:rotate-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+                PAPER[index % PAPER.length],
+                TILT[index % TILT.length],
+              )}
+            >
+              {/* A strip of tape holding it up. */}
+              <span
+                aria-hidden
+                className="absolute -top-2 left-1/2 h-4 w-16 -translate-x-1/2 -rotate-2 rounded-xs bg-postit-tape shadow-xs"
+              />
+              <span
+                className={cn(
+                  "line-clamp-2 font-semibold",
+                  !note.title && "text-postit-muted",
+                )}
+              >
+                {note.title || t("untitled")}
+              </span>
+              <span className="line-clamp-4 flex-1 text-sm text-postit-muted">
+                {note.excerpt}
+              </span>
+              <span className="flex items-baseline justify-between gap-3 text-xs text-postit-muted">
+                <span className="truncate">{context}</span>
+                <span className="shrink-0 font-mono text-2xs">
+                  {format.relativeTime(new Date(note.updatedAt), {
+                    now: new Date(
+                      Math.max(Date.parse(now), Date.parse(note.updatedAt)),
+                    ),
+                    style: "short",
+                  })}
+                </span>
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
