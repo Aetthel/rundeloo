@@ -186,6 +186,9 @@
   --postit-foreground: var(--color-ink);
   --postit-muted: var(--color-slate);
   --postit-tape: oklch(1 0 0 / 70%);
+  --postit-highlight: var(--color-white);
+  --postit-fold: color-mix(in oklch, var(--color-fog) 65%, var(--color-slate));
+  --postit-shadow: oklch(0 0 0 / 16%);
 }
 
 .dark {
@@ -241,6 +244,13 @@
   --postit-foreground: var(--color-paper);
   --postit-muted: var(--color-mist);
   --postit-tape: oklch(1 0 0 / 14%);
+  --postit-highlight: color-mix(
+    in oklch,
+    var(--color-steel) 75%,
+    var(--color-mist)
+  );
+  --postit-fold: color-mix(in oklch, var(--color-steel) 55%, var(--color-mist));
+  --postit-shadow: oklch(0 0 0 / 60%);
 }
 
 @layer base {
@@ -335,5 +345,57 @@
   /* "Type / for commands" on the empty first line. */
   .note-content p.is-editor-empty:first-child::before {
     @apply pointer-events-none float-left h-0 text-muted-foreground content-[attr(data-placeholder)];
+  }
+}
+
+/* Sticky notes (company Notes tab). The shadow sits on the outer element:
+   the paper's clip-path, which cuts the folded corner, would clip it. */
+@layer components {
+  .postit {
+    filter: drop-shadow(0 1px 1px var(--postit-shadow))
+      drop-shadow(0 8px 12px var(--postit-shadow));
+    transition:
+      transform 200ms ease,
+      filter 200ms ease;
+  }
+  .postit:hover,
+  .postit:focus-visible {
+    filter: drop-shadow(0 2px 2px var(--postit-shadow))
+      drop-shadow(0 16px 22px var(--postit-shadow));
+  }
+  .postit-paper {
+    --fold: 1.75rem;
+    position: relative;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklch, var(--postit) 55%, var(--postit-highlight)),
+      var(--postit) 40%
+    );
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - var(--fold)),
+      calc(100% - var(--fold)) 100%,
+      0 100%
+    );
+  }
+  /* The folded corner: the flap's back, in a darker gray. */
+  .postit-paper::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: var(--fold);
+    height: var(--fold);
+    background: linear-gradient(
+      to top left,
+      transparent 50%,
+      var(--postit-fold) 50%
+    );
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .postit {
+      transition: none;
+    }
   }
 }

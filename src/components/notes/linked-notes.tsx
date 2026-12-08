@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
@@ -10,7 +10,7 @@ import { useLinkLabels } from "@/components/notes/link-labels";
 import { FormMessage } from "@/components/shared/form-message";
 import { useErrorText } from "@/components/shared/use-error-text";
 import { Button } from "@/components/ui/button";
-import { completeLinks, type NoteLinks } from "@/lib/notes";
+import { completeLinks, type NoteLinks, type PreviewBlock } from "@/lib/notes";
 import { createNote } from "@/server/notes/actions";
 import { cn } from "@/lib/utils";
 import type { LinkOptions, NoteSummary } from "@/server/notes/queries";
@@ -128,8 +128,9 @@ export function LinkedNotesList({
 const TILT = ["-rotate-1", "rotate-1", "rotate-0"];
 
 /**
- * A company's notes as sticky notes, three per row: title, a summary and
- * what it's linked to, so the right one is easy to pick. Opens the note.
+ * A company's notes as sticky notes, three per row: title, the start of
+ * the note in miniature (lists and checklist kept) and what it's linked
+ * to, so the right one is easy to pick. Opens the note.
  */
 export function NotesBoard({
   notes,
@@ -145,7 +146,7 @@ export function NotesBoard({
   const { chipsOf } = useLinkLabels(options);
 
   return (
-    <ul className="grid gap-x-6 gap-y-8 pt-2 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-x-8 gap-y-10 pt-3 sm:grid-cols-2 lg:grid-cols-3">
       {notes.map((note, index) => {
         // The company is the page itself: show the role and interview.
         const context = chipsOf(completeLinks(note.links, options))
@@ -157,42 +158,131 @@ export function NotesBoard({
             <Link
               href={`/notes/${note.id}`}
               className={cn(
-                "relative flex aspect-4/3 flex-col gap-2 rounded-sm bg-postit px-5 pt-6 pb-4 text-postit-foreground shadow-md outline-none",
-                "transition-transform duration-200 hover:-translate-y-1 hover:rotate-0 hover:shadow-lg focus-visible:rotate-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+                "postit relative block rounded-xs text-postit-foreground outline-none hover:-translate-y-1 hover:rotate-0 focus-visible:rotate-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background motion-reduce:hover:translate-y-0",
                 TILT[index % TILT.length],
               )}
             >
-              {/* A strip of tape holding it up. */}
-              <span
-                aria-hidden
-                className="absolute -top-2 left-1/2 h-4 w-16 -translate-x-1/2 -rotate-2 rounded-xs bg-postit-tape shadow-xs"
-              />
-              <span
-                className={cn(
-                  "line-clamp-2 font-semibold",
-                  !note.title && "text-postit-muted",
-                )}
-              >
-                {note.title || t("untitled")}
-              </span>
-              <span className="line-clamp-4 flex-1 text-sm text-postit-muted">
-                {note.excerpt}
-              </span>
-              <span className="flex items-baseline justify-between gap-3 text-xs text-postit-muted">
-                <span className="truncate">{context}</span>
-                <span className="shrink-0 font-mono text-2xs">
-                  {format.relativeTime(new Date(note.updatedAt), {
-                    now: new Date(
-                      Math.max(Date.parse(now), Date.parse(note.updatedAt)),
-                    ),
-                    style: "short",
-                  })}
+              <span className="postit-paper flex aspect-4/3 flex-col gap-2 px-5 pt-6 pb-4">
+                <span
+                  className={cn(
+                    "line-clamp-2 font-semibold",
+                    !note.title && "text-postit-muted",
+                  )}
+                >
+                  {note.title || t("untitled")}
+                </span>
+                <NotePreview blocks={note.preview} />
+                <span className="flex items-baseline justify-between gap-3 pr-6 text-xs text-postit-muted">
+                  <span className="truncate">{context}</span>
+                  <span className="shrink-0 font-mono text-2xs">
+                    {format.relativeTime(new Date(note.updatedAt), {
+                      now: new Date(
+                        Math.max(Date.parse(now), Date.parse(note.updatedAt)),
+                      ),
+                      style: "short",
+                    })}
+                  </span>
                 </span>
               </span>
+              {/* A strip of tape holding it up, outside the paper's clip. */}
+              <span
+                aria-hidden
+                className="absolute -top-2 left-1/2 h-4 w-16 -translate-x-1/2 -rotate-2 rounded-xs bg-postit-tape"
+              />
             </Link>
           </li>
         );
       })}
     </ul>
+  );
+}
+
+/** Left indent of nested list items in the miniature. */
+const INDENT = ["", "pl-3", "pl-6"];
+
+/**
+ * The start of a note in miniature: headings, text, bullets, numbers,
+ * checklist with its boxes, quotes, code and dividers. Fades out at the
+ * bottom when there's more than fits.
+ */
+function NotePreview({ blocks }: { blocks: PreviewBlock[] }) {
+  return (
+    <span className="grid min-h-0 flex-1 content-start gap-0.5 overflow-hidden mask-b-from-85% text-xs text-postit-muted">
+      {blocks.map((block, index) => {
+        const indent = INDENT[block.depth ?? 0];
+        switch (block.kind) {
+          case "heading":
+            return (
+              <span
+                key={index}
+                className="truncate pt-0.5 font-semibold text-postit-foreground"
+              >
+                {block.text}
+              </span>
+            );
+          case "bullet":
+          case "number":
+            return (
+              <span key={index} className={cn("flex gap-1.5", indent)}>
+                <span aria-hidden className="shrink-0 font-mono">
+                  {block.kind === "bullet" ? "•" : `${block.number}.`}
+                </span>
+                <span className="truncate">{block.text}</span>
+              </span>
+            );
+          case "task":
+            return (
+              <span
+                key={index}
+                className={cn("flex items-center gap-1.5", indent)}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "flex size-3 shrink-0 items-center justify-center rounded-xs border border-postit-muted",
+                    block.checked && "bg-postit-muted text-postit",
+                  )}
+                >
+                  {block.checked && <Check className="size-2.5" />}
+                </span>
+                <span
+                  className={cn("truncate", block.checked && "line-through")}
+                >
+                  {block.text}
+                </span>
+              </span>
+            );
+          case "quote":
+            return (
+              <span
+                key={index}
+                className="truncate border-l-2 border-postit-muted pl-2 italic"
+              >
+                {block.text}
+              </span>
+            );
+          case "code":
+            return (
+              <span key={index} className="truncate font-mono">
+                {block.text}
+              </span>
+            );
+          case "divider":
+            return (
+              <span
+                key={index}
+                aria-hidden
+                className="my-1 border-t border-postit-muted/40"
+              />
+            );
+          default:
+            return (
+              <span key={index} className="line-clamp-2">
+                {block.text}
+              </span>
+            );
+        }
+      })}
+    </span>
   );
 }
