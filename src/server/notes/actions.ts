@@ -3,6 +3,7 @@
 import "server-only";
 
 import { revalidatePath } from "next/cache";
+import { redirect, RedirectType } from "next/navigation";
 
 import {
   canPin,
@@ -254,7 +255,7 @@ export async function setNoteLinks(
   return ok(null);
 }
 
-/** Deletes a note for good. */
+/** Deletes a note for good and goes back to the notes list. */
 export async function deleteNote(id: string): Promise<NoteResult> {
   if (!idSchema.safeParse(id).success) return fail("notFound");
   if (await servePreviewData()) return ok(null);
@@ -277,5 +278,7 @@ export async function deleteNote(id: string): Promise<NoteResult> {
     applicationId: data[0].application_id,
     interviewId: null,
   });
-  return ok(null);
+  // Leave the deleted note from here: re-rendering its page now would show
+  // a 404, and replacing keeps it out of the browser history.
+  redirect("/notes", RedirectType.replace);
 }
