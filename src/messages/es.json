@@ -200,7 +200,10 @@
     "mainNav": "Navegación principal",
     "mobileNav": "Navegación rápida",
     "breadcrumb": "Ruta de navegación",
-    "toggleSidebar": "Mostrar u ocultar la barra lateral"
+    "toggleSidebar": "Mostrar u ocultar la barra lateral",
+    "pinned": "Fijadas",
+    "allPinned": "Ver todas ({count})",
+    "untitledNote": "Sin título"
   },
   "shell": {
     "upgradeTitle": "Desbloquea la IA con Pro",

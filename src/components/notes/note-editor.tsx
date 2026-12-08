@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { isInterviewNote } from "@/lib/interview-notes";
+import { emitNoteChange } from "@/lib/note-events";
 import {
   completeLinks,
   type LinkLevel,
@@ -224,7 +225,11 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
       const result = await setNotePinned(note.id, !pinnedAt);
       if (!result.ok) return setError(errorText(result.error));
       setPinnedAt(result.data.pinnedAt);
-      update(note.id, { pinnedAt: result.data.pinnedAt });
+      // With the title, so the sidebar can list a note it hadn't.
+      update(note.id, {
+        pinnedAt: result.data.pinnedAt,
+        title: title.trim() || null,
+      });
     } catch {
       setError(errorText("saveFailed"));
     } finally {
@@ -377,9 +382,16 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
           clearTimeout(timer.current);
           const pending = draft.current;
           draft.current = null;
-          // Goes back to the list on success.
+          // Out of the sidebar now: on success the action redirects and
+          // this code doesn't run again. Put back if it fails.
+          emitNoteChange({ id: note.id, deleted: true });
           const result = await deleteNote(note.id);
           if (!result.ok) {
+            emitNoteChange({
+              id: note.id,
+              title: title.trim() || null,
+              pinnedAt,
+            });
             if (pending) schedule(pending);
             return errorText(result.error);
           }

@@ -200,7 +200,10 @@
     "mainNav": "Main navigation",
     "mobileNav": "Quick navigation",
     "breadcrumb": "Breadcrumb",
-    "toggleSidebar": "Toggle sidebar"
+    "toggleSidebar": "Toggle sidebar",
+    "pinned": "Pinned",
+    "allPinned": "View all ({count})",
+    "untitledNote": "Untitled"
   },
   "shell": {
     "upgradeTitle": "Unlock AI with Pro",

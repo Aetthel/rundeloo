@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 
+import { emitNoteChange } from "@/lib/note-events";
 import type { LinkOptions, NoteSummary } from "@/server/notes/queries";
 
 type NotesContextValue = {
@@ -48,6 +49,10 @@ export function NotesProvider({
   }
 
   const update = useCallback((id: string, patch: Partial<NoteSummary>) => {
+    // The sidebar shows pinned notes by title.
+    if ("title" in patch || "pinnedAt" in patch) {
+      emitNoteChange({ id, title: patch.title, pinnedAt: patch.pinnedAt });
+    }
     setNotes((current) =>
       current.map((note) => (note.id === id ? { ...note, ...patch } : note)),
     );
@@ -60,6 +65,7 @@ export function NotesProvider({
     );
   }, []);
   const remove = useCallback((id: string) => {
+    emitNoteChange({ id, deleted: true });
     setNotes((current) => current.filter((note) => note.id !== id));
   }, []);
 

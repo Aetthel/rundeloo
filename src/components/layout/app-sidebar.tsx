@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { NavGroups } from "@/components/layout/nav-groups";
+import { PinnedNotes } from "@/components/layout/pinned-notes";
 import { UpgradeCard } from "@/components/layout/upgrade-card";
 import {
   Sidebar,
@@ -13,6 +14,7 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { getShellUser } from "@/server/account/queries";
+import { loadPinnedNotes } from "@/server/notes/queries";
 
 /**
  * shadcn Sidebar, collapsible to icons on desktop and a sheet on mobile.
@@ -70,6 +72,9 @@ export async function AppSidebar() {
         <Suspense fallback={<NavGroups isPro={false} />}>
           <UserNavGroups />
         </Suspense>
+        <Suspense fallback={null}>
+          <UserPinnedNotes />
+        </Suspense>
       </SidebarContent>
       <SidebarFooter>
         <Suspense fallback={null}>
@@ -84,6 +89,10 @@ export async function AppSidebar() {
 async function UserNavGroups() {
   const { isPro } = await getShellUser();
   return <NavGroups isPro={isPro} />;
+}
+
+async function UserPinnedNotes() {
+  return <PinnedNotes notes={await loadPinnedNotes()} />;
 }
 
 async function UserUpgradeCard() {
