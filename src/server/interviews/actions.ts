@@ -10,6 +10,7 @@ import { fieldErrorsOf, type FormState } from "@/lib/form-state";
 import {
   interviewNoteDoc,
   isNoteOf,
+  isPlainNote,
   NOTE_MOMENTS,
   type NoteMoment,
 } from "@/lib/interview-notes";
@@ -296,6 +297,10 @@ export async function saveInterviewNote(
   const existing = interview.notes.find((note) =>
     isNoteOf(note.content, parsedMoment.data),
   );
+  // Formatted in the notes editor: saving plain text here would drop it.
+  if (existing && !isPlainNote(existing.content)) {
+    return { status: "error", error: "noteFormatted" };
+  }
   const content = interviewNoteDoc(parsedMoment.data, parsed.data);
   const t = await getTranslations("interviews.notes");
 

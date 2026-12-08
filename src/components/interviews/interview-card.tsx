@@ -150,6 +150,7 @@ export function InterviewCard({
           moment="before"
           type={type}
           text={interview.notes.before}
+          formattedId={interview.formattedNotes.before}
           onSaved={(text) => onNote("before", text)}
         />
       )}
@@ -159,6 +160,7 @@ export function InterviewCard({
           moment="after"
           type={type}
           text={interview.notes.after}
+          formattedId={interview.formattedNotes.after}
           onSaved={(text) => onNote("after", text)}
         />
       )}

@@ -613,7 +613,8 @@
       "deleteFailed": "No hemos podido borrarla. Inténtalo de nuevo.",
       "notFound": "Esta entrevista ya no existe.",
       "unexpected": "Algo ha fallado. Inténtalo de nuevo.",
-      "noteTooLong": "Usa 300 caracteres como máximo."
+      "noteTooLong": "Usa 300 caracteres como máximo.",
+      "noteFormatted": "Esta nota tiene formato. Edítala en Notas."
     },
     "markCancelled": "Se canceló",
     "noInterviewer": "Sin entrevistador",
@@ -642,7 +643,9 @@
       "tooLong": "{count} caracteres, el límite es {max}.",
       "save": "Guardar",
       "saving": "Guardando…",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "formatted": "Tiene formato, así que se edita en Notas.",
+      "openInNotes": "Abrir en Notas"
     }
   },
   "dashboard": {

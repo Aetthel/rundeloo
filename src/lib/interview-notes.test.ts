@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   interviewNoteDoc,
+  formattedInterviewNotes,
   isInterviewNote,
+  isPlainNote,
   readInterviewNotes,
 } from "@/lib/interview-notes";
 import { interviewNoteSchema } from "@/lib/validations/interview";
@@ -51,4 +53,64 @@ describe("isInterviewNote", () => {
       expect(isInterviewNote(doc)).toBe(expected);
     },
   );
+});
+
+describe("isPlainNote", () => {
+  const doc = (content: unknown[]) => ({
+    type: "doc",
+    attrs: { moment: "before" },
+    content,
+  });
+  const text = (value: string, marks?: unknown[]) => ({
+    type: "text",
+    text: value,
+    ...(marks && { marks }),
+  });
+
+  it.each([
+    [
+      "what the Interviews tab saves",
+      interviewNoteDoc("before", "a\n\nb"),
+      true,
+    ],
+    ["empty paragraphs", doc([{ type: "paragraph" }]), true],
+    [
+      "text without marks",
+      doc([{ type: "paragraph", content: [text("a", [])] }]),
+      true,
+    ],
+    ["a heading", doc([{ type: "heading", content: [text("a")] }]), false],
+    ["a checklist", doc([{ type: "taskList", content: [] }]), false],
+    [
+      "bold text",
+      doc([{ type: "paragraph", content: [text("a", [{ type: "bold" }])] }]),
+      false,
+    ],
+    [
+      "a hard break",
+      doc([{ type: "paragraph", content: [{ type: "hardBreak" }] }]),
+      false,
+    ],
+    ["text over the limit", interviewNoteDoc("before", "a".repeat(301)), false],
+    ["no document", null, false],
+  ])("%s → %s", (_, content, expected) => {
+    expect(isPlainNote(content)).toBe(expected);
+  });
+});
+
+describe("formattedInterviewNotes", () => {
+  it("lists the short notes edited in Notes only, by moment", () => {
+    const rich = {
+      type: "doc",
+      attrs: { moment: "after" },
+      content: [{ type: "heading", content: [{ type: "text", text: "a" }] }],
+    };
+    expect(
+      formattedInterviewNotes([
+        { id: "plain", content: interviewNoteDoc("before", "a") },
+        { id: "rich", content: rich },
+        { id: "other", content: { type: "doc", content: [] } },
+      ]),
+    ).toEqual({ after: "rich" });
+  });
 });
