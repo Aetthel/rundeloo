@@ -819,5 +819,83 @@
       "empty": "Nothing matches “{query}”. Try a company, a role or an interviewer.",
       "goToDay": "Go to day"
     }
+  },
+  "notes": {
+    "newNote": "New note",
+    "creating": "Creating…",
+    "search": {
+      "label": "Search notes",
+      "placeholder": "Search notes",
+      "clear": "Clear search",
+      "noResults": "No notes match “{query}”."
+    },
+    "pinned": "Pinned",
+    "all": "Notes",
+    "untitled": "Untitled",
+    "listLabel": "Your notes",
+    "empty": {
+      "title": "No notes yet",
+      "body": "Write down interview prep, questions to ask or anything about your search."
+    },
+    "pick": {
+      "title": "Pick a note",
+      "body": "Open one from the list or start a new one."
+    },
+    "back": "All notes",
+    "editor": {
+      "title": "Title",
+      "titlePlaceholder": "Untitled",
+      "body": "Note",
+      "bodyPlaceholder": "Write, or type / for headings, lists and more",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "notSaved": "Not saved",
+      "retry": "Try again",
+      "pin": "Pin to the sidebar",
+      "unpin": "Unpin",
+      "more": "More actions",
+      "delete": "Delete note",
+      "deleteTitle": "Delete this note?",
+      "deleteBody": "“{title}” will be deleted for good.",
+      "deleting": "Deleting…",
+      "cancel": "Cancel",
+      "updated": "Edited {time}"
+    },
+    "links": {
+      "label": "Linked to",
+      "add": "Link",
+      "search": "Search companies, applications or interviews",
+      "remove": "Remove link to {name}",
+      "groups": {
+        "company": "Companies",
+        "application": "Applications",
+        "interview": "Interviews"
+      },
+      "noMatches": "Nothing matches.",
+      "none": "Not linked yet"
+    },
+    "slash": {
+      "label": "Blocks",
+      "paragraph": "Text",
+      "heading2": "Heading",
+      "heading3": "Subheading",
+      "bulletList": "Bulleted list",
+      "orderedList": "Numbered list",
+      "taskList": "Checklist",
+      "blockquote": "Quote",
+      "codeBlock": "Code",
+      "divider": "Divider",
+      "noMatches": "No blocks match."
+    },
+    "errors": {
+      "notFound": "This note no longer exists.",
+      "saveFailed": "We couldn't save it. Try again.",
+      "deleteFailed": "We couldn't delete it. Try again.",
+      "pinLimit": "You can pin up to 3 notes. Unpin one first.",
+      "invalidLinks": "That link isn't available anymore.",
+      "tooLong": "This note is too long to save. Split it in two.",
+      "titleTooLong": "Use 200 characters at most for the title.",
+      "unexpected": "Something went wrong. Try again."
+    }
   }
 }
