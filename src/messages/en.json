@@ -894,7 +894,6 @@
       "notFound": "This note no longer exists.",
       "saveFailed": "We couldn't save it. Try again.",
       "deleteFailed": "We couldn't delete it. Try again.",
-      "pinLimit": "You can pin up to 3 notes. Unpin one first.",
       "invalidLinks": "That link isn't available anymore.",
       "tooLong": "This note is too long to save. Split it in two.",
       "titleTooLong": "Use 200 characters at most for the title.",

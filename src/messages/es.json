@@ -894,7 +894,6 @@
       "notFound": "Esta nota ya no existe.",
       "saveFailed": "No hemos podido guardarla. Inténtalo de nuevo.",
       "deleteFailed": "No hemos podido borrarla. Inténtalo de nuevo.",
-      "pinLimit": "Puedes fijar hasta 3 notas. Quita una primero.",
       "invalidLinks": "Ese vínculo ya no está disponible.",
       "tooLong": "Esta nota es demasiado larga para guardarla. Divídela en dos.",
       "titleTooLong": "Usa 200 caracteres como máximo en el título.",

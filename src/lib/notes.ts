@@ -1,8 +1,5 @@
 import type { Json } from "@/types/database";
 
-/** Notes pinned to the sidebar at most (docs/decisions.md). */
-export const PINNED_MAX = 3;
-
 /** Characters of a note shown under its title in the list. */
 export const EXCERPT_LENGTH = 140;
 
@@ -77,11 +74,6 @@ export function withDocAttrs(previous: unknown, next: Json): Json {
     return next;
   }
   return { ...next, attrs: { ...previous.attrs } } as Json;
-}
-
-/** Whether one more note can be pinned. */
-export function canPin(pinnedCount: number): boolean {
-  return pinnedCount < PINNED_MAX;
 }
 
 /**
