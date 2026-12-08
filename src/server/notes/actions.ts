@@ -180,7 +180,7 @@ export async function saveNote(
   return ok({ updatedAt: data.updated_at });
 }
 
-/** Pins (up to three, for the sidebar) or unpins a note. */
+/** Pins (for the sidebar, no limit) or unpins a note. */
 export async function setNotePinned(
   id: string,
   pinned: boolean,
@@ -221,6 +221,12 @@ export async function setNoteLinks(
   if (!(await linksAreValid(supabase, parsed.data))) {
     return fail("invalidLinks");
   }
+  // The pages it leaves need their counts refreshed too.
+  const { data: before } = await supabase
+    .from("notes")
+    .select("company_id, application_id")
+    .eq("id", id)
+    .maybeSingle();
   const { data, error } = await supabase
     .from("notes")
     .update({
@@ -237,6 +243,13 @@ export async function setNoteLinks(
   if (!data.length) return fail("notFound");
 
   refresh(parsed.data);
+  if (before) {
+    refresh({
+      companyId: before.company_id,
+      applicationId: before.application_id,
+      interviewId: null,
+    });
+  }
   return ok(null);
 }
 
