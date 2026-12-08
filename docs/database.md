@@ -97,6 +97,7 @@ question_bank (global, no owner)
 - Derived values, not columns: "Next step", "Best stage", app/contact counts, "Last activity", calendar events.
 - Calendar has no events table. It shows `interviews.scheduled_at`, `applications.deadline`, `alerts.due_at` and (Pro) `contact_reminders.remind_at`.
 - Alert snooze = update `due_at`; dismiss = `status = dismissed`.
+- `notes.updated_at` means last edited: its trigger only moves it when the title or content change (pinning, linking and embeddings keep it).
 
 ## Migrations
 
@@ -105,6 +106,7 @@ question_bank (global, no owner)
 | `20261116170000_baseline.sql` | Schema as it was on 2026-11-16 (`db dump --schema public`), plus the `vector` extension and the `on_auth_user_created` trigger added by hand |
 | `20261116180000_phase6_schema_changes.sql` | `notes.pinned_at`, `applications.deadline`, `profiles.timezone`, no `profiles.theme` default, `application_status_history` with its trigger and backfill |
 | `20261118120000_auth_hardening.sql` | `handle_new_user()` reads the sign-up metadata; leftover table privileges revoked from `anon` and `authenticated` |
+| `20261208120000_notes_edited_at.sql` | `notes.updated_at` only moves when `title` or `content` change (`set_note_updated_at()`), so pinning or linking doesn't count as an edit |
 
 Workflow: Claude writes the file and tests it on the local stack (`npx supabase start`, Docker). Alex applies it with `npx supabase db push --dry-run --remote`, then `npx supabase db push --remote`. CLI v3 targets the **local** database unless `--remote` is passed. Types: `npx supabase gen types typescript --remote --schema public > src/types/database.ts` (the local generator drops `PostgrestVersion`).
 
