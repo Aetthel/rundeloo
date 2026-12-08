@@ -60,7 +60,7 @@ Specs come from the low-fi wireframes ([Figma "Rundeloo Design"](https://www.fig
 
 **13 · Companies.** Table: Company, Industry, Best stage, Location, Apps, Contacts, Last activity (all but name/industry/location are derived). Default sort Best stage. "+ Add company".
 
-**14 · Company detail.** Header: logo, name, website link, industry, location, Edit, more actions (no status selector or progress bar). Tabs: Applications · n, Contacts · n, Notes · n. *Notes tab built (2026-12-08):* the company's notes, including those of its applications and interviews (row shows the linked role and interview); "New note" creates one linked to the company. Main: Applications (role, status, next step), Next interview, Company notes. Side: About (Website, Industry, Location, Added), Contacts, Activity.
+**14 · Company detail.** Header: logo, name, website link, industry, location, Edit, more actions (no status selector or progress bar). Tabs: Applications · n, Contacts · n, Notes · n. *Notes tab built (2026-12-08):* the company's notes, including those of its applications and interviews, as a board of sticky notes (three per row, paper colors from the `postit-*` tokens, slight tilt): title, summary, linked role and interview, and date; clicking one opens it in the editor; "New note" creates one linked to the company. Main: Applications (role, status, next step), Next interview, Company notes. Side: About (Website, Industry, Location, Added), Contacts, Activity.
 *Contacts tab:* list with avatar, role, email, LinkedIn, menu, "Remind · Pro" teaser.
 *Reminders (Pro):* per contact, a panel from `contact_reminders` (message, remind_at, Pending/Sent) with "+ Add reminder" and an AI suggestion with "Add".
 
