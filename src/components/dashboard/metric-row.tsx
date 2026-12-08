@@ -64,7 +64,7 @@ export async function MetricRow({
                   <Delta points={metric.delta} />
                 ) : (
                   metric.value !== null && (
-                    <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {t("noTrend")}
                     </span>
                   )
@@ -91,10 +91,10 @@ export async function MetricRow({
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 font-mono text-xs font-medium tabular-nums",
-          points > 0 && "bg-status-offer-subtle text-status-offer",
-          points < 0 && "bg-destructive/10 text-destructive",
-          points === 0 && "bg-muted text-muted-foreground",
+          "inline-flex items-center gap-0.5 font-mono text-xs font-medium tabular-nums",
+          points > 0 && "text-status-offer",
+          points < 0 && "text-destructive",
+          points === 0 && "text-muted-foreground",
         )}
       >
         <Icon className="size-3" aria-hidden />
