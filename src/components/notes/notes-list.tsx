@@ -108,6 +108,7 @@ export function NotesList({ openId }: { openId: string | null }) {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => event.key === "Escape" && setQuery("")}
+              placeholder={t("search.placeholder")}
               aria-label={t("search.label")}
               className="pr-8 pl-8 [&::-webkit-search-cancel-button]:hidden"
             />
