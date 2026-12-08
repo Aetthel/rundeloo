@@ -116,6 +116,15 @@
     var(--deadline) 12%,
     transparent
   );
+  /* Sticky notes of a company's Notes tab. Text uses postit-foreground. */
+  --color-postit-yellow: var(--postit-yellow);
+  --color-postit-pink: var(--postit-pink);
+  --color-postit-blue: var(--postit-blue);
+  --color-postit-green: var(--postit-green);
+  --color-postit-foreground: var(--postit-foreground);
+  --color-postit-muted: var(--postit-muted);
+  --color-postit-tape: var(--postit-tape);
+
   /* Compact radii: 6px base (rounded-lg). */
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -175,6 +184,14 @@
   --status-on-hold: oklch(0.52 0.01 260);
   --status-rejected: oklch(0.53 0.11 25);
   --deadline: oklch(0.55 0.13 65);
+
+  --postit-yellow: oklch(0.95 0.1 100);
+  --postit-pink: oklch(0.92 0.06 355);
+  --postit-blue: oklch(0.92 0.05 235);
+  --postit-green: oklch(0.93 0.07 150);
+  --postit-foreground: oklch(0.24 0.02 260);
+  --postit-muted: oklch(0.42 0.02 260);
+  --postit-tape: oklch(1 0 0 / 55%);
 }
 
 .dark {
@@ -225,6 +242,15 @@
   --status-on-hold: oklch(0.68 0.01 260);
   --status-rejected: oklch(0.7 0.1 25);
   --deadline: oklch(0.8 0.12 75);
+
+  /* Still paper in the dark, a little dimmer so they don't glare. */
+  --postit-yellow: oklch(0.86 0.1 98);
+  --postit-pink: oklch(0.83 0.06 355);
+  --postit-blue: oklch(0.83 0.05 235);
+  --postit-green: oklch(0.84 0.07 150);
+  --postit-foreground: oklch(0.22 0.02 260);
+  --postit-muted: oklch(0.36 0.02 260);
+  --postit-tape: oklch(1 0 0 / 35%);
 }
 
 @layer base {
