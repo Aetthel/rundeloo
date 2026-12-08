@@ -198,3 +198,18 @@ export function linksAreConsistent(
   }
   return true;
 }
+
+/**
+ * True when a note belongs to that company or application, directly or
+ * through what it's linked to (an interview of the application, an
+ * application of the company).
+ */
+export function isLinkedTo(
+  links: NoteLinks,
+  level: "company" | "application",
+  id: string,
+  catalog: LinkCatalog,
+): boolean {
+  const chain = completeLinks(links, catalog);
+  return (level === "company" ? chain.companyId : chain.applicationId) === id;
+}

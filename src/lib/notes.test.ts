@@ -4,6 +4,7 @@ import { interviewNoteDoc } from "@/lib/interview-notes";
 import {
   type LinkCatalog,
   completeLinks,
+  isLinkedTo,
   linksAreConsistent,
   linkTo,
   NO_LINKS,
@@ -138,6 +139,54 @@ describe("links", () => {
   it("leaves complete or empty links as they are", () => {
     expect(completeLinks(full, catalog)).toEqual(full);
     expect(completeLinks(NO_LINKS, catalog)).toEqual(NO_LINKS);
+  });
+
+  it.each([
+    [
+      "a company note",
+      { ...NO_LINKS, companyId: "acme" },
+      "company",
+      "acme",
+      true,
+    ],
+    [
+      "an application note, by its company",
+      { companyId: "acme", applicationId: "app-a1", interviewId: null },
+      "company",
+      "acme",
+      true,
+    ],
+    [
+      "an interview short note, by its company",
+      { ...NO_LINKS, interviewId: "int-a1" },
+      "company",
+      "acme",
+      true,
+    ],
+    [
+      "an interview short note, by its application",
+      { ...NO_LINKS, interviewId: "int-a1" },
+      "application",
+      "app-a1",
+      true,
+    ],
+    [
+      "a company note, by an application",
+      { ...NO_LINKS, companyId: "acme" },
+      "application",
+      "app-a1",
+      false,
+    ],
+    [
+      "another company's note",
+      { ...NO_LINKS, companyId: "beta" },
+      "company",
+      "acme",
+      false,
+    ],
+    ["an unlinked note", NO_LINKS, "company", "acme", false],
+  ] as const)("isLinkedTo: %s → %s", (_, links, level, id, expected) => {
+    expect(isLinkedTo(links, level, id, catalog)).toBe(expected);
   });
 
   it("brings the application and company of an interview", () => {
