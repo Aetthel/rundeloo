@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import {
   LinkedNotesList,
   NewLinkedNote,
+  NotesBoard,
 } from "@/components/notes/linked-notes";
 import { EmptyState } from "@/components/shared/empty-state";
 import type { NoteLinks } from "@/lib/notes";
@@ -28,6 +29,7 @@ export async function LinkedNotesTab({
     getTranslations("notes"),
   ]);
   const newNote = <NewLinkedNote links={links} />;
+  const now = new Date().toISOString();
 
   if (notes.length === 0) {
     return (
@@ -49,12 +51,17 @@ export async function LinkedNotesTab({
         </p>
         {newNote}
       </div>
-      <LinkedNotesList
-        level={level}
-        notes={notes}
-        options={options}
-        now={new Date().toISOString()}
-      />
+      {/* A company's notes are a board of sticky notes. */}
+      {level === "company" ? (
+        <NotesBoard notes={notes} options={options} now={now} />
+      ) : (
+        <LinkedNotesList
+          level={level}
+          notes={notes}
+          options={options}
+          now={now}
+        />
+      )}
     </div>
   );
 }
