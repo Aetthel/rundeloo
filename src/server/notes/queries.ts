@@ -165,6 +165,49 @@ export async function loadLinkedNotes(
   };
 }
 
+/**
+ * How many notes a company or application has, for its tab count. Reads
+ * only links and ids, not the documents or the whole calendar.
+ */
+export const countLinkedNotes = cache(
+  async (level: "company" | "application", id: string): Promise<number> => {
+    if (await servePreviewData()) {
+      return (await loadLinkedNotes(level, id)).notes.length;
+    }
+    await requireUser();
+    const supabase = await createClient();
+    const [notes, applications, interviews] = await Promise.all([
+      supabase.from("notes").select("company_id, application_id, interview_id"),
+      supabase.from("applications").select("id, company_id"),
+      supabase.from("interviews").select("id, application_id"),
+    ]);
+    const error = notes.error ?? applications.error ?? interviews.error;
+    if (error) throw new Error(`Could not count notes: ${error.code}`);
+    const catalog = {
+      applications: applications.data!.map((row) => ({
+        id: row.id,
+        companyId: row.company_id,
+      })),
+      interviews: interviews.data!.map((row) => ({
+        id: row.id,
+        applicationId: row.application_id,
+      })),
+    };
+    return notes.data!.filter((row) =>
+      isLinkedTo(
+        {
+          companyId: row.company_id,
+          applicationId: row.application_id,
+          interviewId: row.interview_id,
+        },
+        level,
+        id,
+        catalog,
+      ),
+    ).length;
+  },
+);
+
 /** Companies, applications and interviews of the user, to link notes to. */
 export const loadLinkOptions = cache(async (): Promise<LinkOptions> => {
   const [companies, applications] = await Promise.all([
