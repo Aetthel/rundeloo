@@ -9,6 +9,7 @@ import {
   linkTo,
   NO_LINKS,
   noteExcerpt,
+  notePreview,
   noteText,
   unlink,
   withDocAttrs,
@@ -247,5 +248,99 @@ describe("links", () => {
     [{ companyId: "acme", applicationId: "nope", interviewId: null }, false],
   ])("%j consistent → %s", (links, expected) => {
     expect(linksAreConsistent(links, catalog)).toBe(expected);
+  });
+});
+
+describe("notePreview", () => {
+  const text = (value: string) => ({ type: "text", text: value });
+  const para = (value: string) => ({
+    type: "paragraph",
+    content: [text(value)],
+  });
+  const item = (
+    type: string,
+    value: string,
+    attrs?: object,
+    nested?: object,
+  ) => ({
+    type,
+    ...(attrs && { attrs }),
+    content: [para(value), ...(nested ? [nested] : [])],
+  });
+
+  it("keeps headings, text, lists and the checklist in order", () => {
+    const doc = {
+      type: "doc",
+      content: [
+        { type: "heading", attrs: { level: 2 }, content: [text("Plan")] },
+        para("Intro"),
+        { type: "paragraph" },
+        {
+          type: "bulletList",
+          content: [
+            item("listItem", "React", undefined, {
+              type: "bulletList",
+              content: [item("listItem", "Hooks")],
+            }),
+          ],
+        },
+        {
+          type: "orderedList",
+          content: [item("listItem", "One"), item("listItem", "Two")],
+        },
+        {
+          type: "taskList",
+          content: [
+            item("taskItem", "Read the offer", { checked: true }),
+            item("taskItem", "Ask about the team", { checked: false }),
+          ],
+        },
+      ],
+    };
+    expect(notePreview(doc)).toEqual([
+      { kind: "heading", text: "Plan" },
+      { kind: "text", text: "Intro" },
+      { kind: "bullet", text: "React", depth: 0 },
+      { kind: "bullet", text: "Hooks", depth: 1 },
+      { kind: "number", text: "One", depth: 0, number: 1 },
+      { kind: "number", text: "Two", depth: 0, number: 2 },
+      { kind: "task", text: "Read the offer", depth: 0, checked: true },
+      { kind: "task", text: "Ask about the team", depth: 0, checked: false },
+    ]);
+  });
+
+  it("stops at the lines a sticky note has room for", () => {
+    const doc = {
+      type: "doc",
+      content: Array.from({ length: 20 }, (_, i) => para(`Line ${i}`)),
+    };
+    expect(notePreview(doc, 3).map((block) => block.text)).toEqual([
+      "Line 0",
+      "Line 1",
+      "Line 2",
+    ]);
+  });
+
+  it("shows quotes, the first line of code and dividers", () => {
+    const doc = {
+      type: "doc",
+      content: [
+        { type: "blockquote", content: [para("Be specific")] },
+        { type: "codeBlock", content: [text("const a = 1;\nconst b = 2;")] },
+        { type: "horizontalRule" },
+      ],
+    };
+    expect(notePreview(doc)).toEqual([
+      { kind: "quote", text: "Be specific" },
+      { kind: "code", text: "const a = 1;" },
+      { kind: "divider", text: "" },
+    ]);
+  });
+
+  it("is empty for an empty or broken document", () => {
+    expect(
+      notePreview({ type: "doc", content: [{ type: "paragraph" }] }),
+    ).toEqual([]);
+    expect(notePreview(null)).toEqual([]);
   });
 });

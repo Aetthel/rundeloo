@@ -64,6 +64,113 @@ export function noteExcerpt(
   return `${(space > length * 0.6 ? cut.slice(0, space) : cut).trimEnd()}…`;
 }
 
+/** One line of a note's miniature, as drawn on a sticky note. */
+export type PreviewBlock = {
+  kind:
+    | "heading"
+    | "text"
+    | "bullet"
+    | "number"
+    | "task"
+    | "quote"
+    | "code"
+    | "divider";
+  text: string;
+  /** Nesting of list items: 0 at the top. */
+  depth?: number;
+  /** Position in a numbered list, from 1. */
+  number?: number;
+  checked?: boolean;
+};
+
+/** Lines a sticky note has room for. */
+export const PREVIEW_BLOCKS = 8;
+/** Characters kept per line. */
+const PREVIEW_TEXT = 120;
+
+/** Text of a block's inline content, on one line. */
+function inlineText(node: unknown): string {
+  if (!isObject(node)) return "";
+  if (typeof node.text === "string") return node.text;
+  if (node.type === "hardBreak") return " ";
+  return Array.isArray(node.content)
+    ? node.content.map(inlineText).join("")
+    : "";
+}
+
+/**
+ * The start of a note keeping its shape (headings, lists, checklist,
+ * quote, code, divider), so a sticky note can show it in miniature.
+ */
+export function notePreview(
+  content: unknown,
+  max: number = PREVIEW_BLOCKS,
+): PreviewBlock[] {
+  const blocks: PreviewBlock[] = [];
+  const push = (block: PreviewBlock) => {
+    if (blocks.length < max) {
+      blocks.push({ ...block, text: block.text.slice(0, PREVIEW_TEXT) });
+    }
+  };
+
+  const list = (node: { [key: string]: unknown }, depth: number) => {
+    if (!Array.isArray(node.content)) return;
+    let number = 0;
+    for (const item of node.content) {
+      if (!isObject(item) || !Array.isArray(item.content)) continue;
+      number += 1;
+      const [first, ...rest] = item.content;
+      const text = inlineText(first).trim();
+      if (node.type === "taskList") {
+        push({
+          kind: "task",
+          text,
+          depth,
+          checked: isObject(item.attrs) && item.attrs.checked === true,
+        });
+      } else if (node.type === "orderedList") {
+        push({ kind: "number", text, depth, number });
+      } else {
+        push({ kind: "bullet", text, depth });
+      }
+      // Nested lists inside the item, one level deeper (two at most).
+      for (const child of rest) {
+        if (isObject(child)) list(child, Math.min(depth + 1, 2));
+      }
+    }
+  };
+
+  if (!isObject(content) || !Array.isArray(content.content)) return blocks;
+  for (const node of content.content) {
+    if (blocks.length >= max) break;
+    if (!isObject(node)) continue;
+    const text = inlineText(node).trim();
+    switch (node.type) {
+      case "heading":
+        if (text) push({ kind: "heading", text });
+        break;
+      case "paragraph":
+        if (text) push({ kind: "text", text });
+        break;
+      case "blockquote":
+        if (text) push({ kind: "quote", text });
+        break;
+      case "codeBlock":
+        if (text) push({ kind: "code", text: text.split("\n")[0] });
+        break;
+      case "horizontalRule":
+        push({ kind: "divider", text: "" });
+        break;
+      case "bulletList":
+      case "orderedList":
+      case "taskList":
+        list(node, 0);
+        break;
+    }
+  }
+  return blocks;
+}
+
 /**
  * Document to save from the editor. The editor drops attributes of the
  * root node, but the short notes of an interview keep their moment there
