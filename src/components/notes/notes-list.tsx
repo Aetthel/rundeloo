@@ -81,6 +81,7 @@ export function NotesList({ openId }: { openId: string | null }) {
         title: null,
         excerpt: "",
         text: "",
+        preview: [],
         pinnedAt: null,
         updatedAt: new Date().toISOString(),
         links: NO_LINKS,

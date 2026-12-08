@@ -30,6 +30,7 @@ import {
   type LinkLevel,
   linkTo,
   noteExcerpt,
+  notePreview,
   noteText,
   TITLE_MAX,
   unlink,
@@ -185,6 +186,7 @@ export function NoteEditor({ note }: { note: NoteDetail }) {
       update(note.id, {
         excerpt: noteExcerpt(content),
         text: noteText(content),
+        preview: notePreview(content),
       });
       schedule({ title: titleRef.current, content });
     },

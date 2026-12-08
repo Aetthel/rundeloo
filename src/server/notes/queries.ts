@@ -4,7 +4,14 @@ import { getLocale } from "next-intl/server";
 import { cache } from "react";
 
 import type { ApplicationStatus } from "@/lib/constants";
-import { isLinkedTo, type NoteLinks, noteExcerpt, noteText } from "@/lib/notes";
+import {
+  isLinkedTo,
+  type NoteLinks,
+  noteExcerpt,
+  notePreview,
+  type PreviewBlock,
+  noteText,
+} from "@/lib/notes";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/server/auth/session";
 import { loadCalendar } from "@/server/calendar/queries";
@@ -24,6 +31,8 @@ export type NoteSummary = {
   excerpt: string;
   /** Plain text, for the search box. */
   text: string;
+  /** The start of the note with its shape, for sticky notes. */
+  preview: PreviewBlock[];
   pinnedAt: string | null;
   updatedAt: string;
   links: NoteLinks;
@@ -70,6 +79,7 @@ function toDetail(row: NoteRow): NoteDetail {
     title: row.title,
     excerpt: noteExcerpt(row.content),
     text: noteText(row.content).slice(0, SEARCH_TEXT_MAX),
+    preview: notePreview(row.content),
     pinnedAt: row.pinned_at,
     updatedAt: row.updated_at,
     links: {
@@ -82,8 +92,9 @@ function toDetail(row: NoteRow): NoteDetail {
 }
 
 function toSummary(note: NoteDetail): NoteSummary {
-  const { id, title, excerpt, text, pinnedAt, updatedAt, links } = note;
-  return { id, title, excerpt, text, pinnedAt, updatedAt, links };
+  const { id, title, excerpt, text, preview, pinnedAt, updatedAt, links } =
+    note;
+  return { id, title, excerpt, text, preview, pinnedAt, updatedAt, links };
 }
 
 /** Notes list (screen 18), latest edited first. RLS keeps it to the user. */
@@ -274,6 +285,7 @@ function blankPreviewNote(id: string): NoteDetail {
     title: null,
     excerpt: "",
     text: "",
+    preview: [],
     pinnedAt: null,
     updatedAt: new Date().toISOString(),
     links: { companyId: null, applicationId: null, interviewId: null },
@@ -430,6 +442,7 @@ async function previewNotes(): Promise<NoteDetail[]> {
       title: note.title,
       excerpt: noteExcerpt(content),
       text: noteText(content),
+      preview: notePreview(content),
       pinnedAt:
         note.pinnedHoursAgo === undefined ? null : ago(note.pinnedHoursAgo),
       updatedAt: ago(note.hoursAgo),
