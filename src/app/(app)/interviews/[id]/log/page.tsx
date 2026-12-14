@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { PrepBar } from "@/components/dashboard/dashboard-card";
+import { CompanyInterviews } from "@/components/interviews/company-interviews";
 import { InterviewDetails } from "@/components/interviews/interview-details";
 import { InterviewHeader } from "@/components/interviews/interview-header";
 import { InterviewLogForm } from "@/components/interviews/interview-log-form";
@@ -42,7 +43,7 @@ async function Log({ params }: { params: Promise<{ id: string }> }) {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section
           aria-label={t("title")}
-          className="overflow-hidden rounded-xl border surface"
+          className="divide-y overflow-hidden rounded-xl border surface"
         >
           <InterviewLogForm
             interviewId={interview.id}
@@ -55,6 +56,7 @@ async function Log({ params }: { params: Promise<{ id: string }> }) {
               improvements: interview.improvements,
             }}
           />
+          <CompanyInterviews interview={interview} />
         </section>
 
         <aside

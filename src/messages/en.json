@@ -720,7 +720,18 @@
       "tipBody": "Details fade fast. A few lines today will help you in the next round and in other processes.",
       "prepRecap": "Your prep",
       "prepRecapEmpty": "You didn't use the checklist for this interview.",
-      "viewPrep": "View prep"
+      "viewPrep": "View prep",
+      "history": {
+        "title": "Interviews with {company}",
+        "empty": "No other interviews with {company} yet.",
+        "viewAll": "View all ({count})",
+        "untyped": "Interview",
+        "done": "Done",
+        "cancelled": "Cancelled",
+        "scheduled": "Scheduled",
+        "notLogged": "Not logged",
+        "logged": "Logged"
+      }
     },
     "prepare": "Prepare",
     "logInterview": "Log interview",

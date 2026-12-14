@@ -720,7 +720,18 @@
       "tipBody": "Los detalles se olvidan rápido. Unas líneas hoy te ayudarán en la siguiente ronda y en otros procesos.",
       "prepRecap": "Tu preparación",
       "prepRecapEmpty": "No usaste la checklist para esta entrevista.",
-      "viewPrep": "Ver preparación"
+      "viewPrep": "Ver preparación",
+      "history": {
+        "title": "Entrevistas con {company}",
+        "empty": "Aún no hay otras entrevistas con {company}.",
+        "viewAll": "Ver todas ({count})",
+        "untyped": "Entrevista",
+        "done": "Hecha",
+        "cancelled": "Cancelada",
+        "scheduled": "Programada",
+        "notLogged": "Sin registrar",
+        "logged": "Registrada"
+      }
     },
     "prepare": "Preparar",
     "logInterview": "Registrar entrevista",
