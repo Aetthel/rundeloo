@@ -410,7 +410,11 @@ function AlertRowView({
                   <MoreHorizontal aria-hidden />
                 </IconButton>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              {/* Options on one line each, however narrow the panel is. */}
+              <DropdownMenuContent
+                align="end"
+                className="w-max whitespace-nowrap"
+              >
                 <DropdownMenuLabel className="font-mono text-2xs tracking-wide text-muted-foreground uppercase">
                   {t("snooze")}
                 </DropdownMenuLabel>
