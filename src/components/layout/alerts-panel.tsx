@@ -12,13 +12,21 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 
 import { CompanyLogo } from "@/components/companies/company-logo";
 import { FormMessage } from "@/components/shared/form-message";
 import { IconButton } from "@/components/shared/icon-button";
 import { useErrorText } from "@/components/shared/use-error-text";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Popover,
   PopoverContent,
@@ -84,8 +92,6 @@ export function AlertsPanel({
   const errorText = useErrorText("alerts.errors");
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"pending" | "done">("pending");
-  // The alert whose snooze options are open: one at a time.
-  const [expanded, setExpanded] = useState<string | null>(null);
   const [error, setError] = useState<string>();
   const [, startTransition] = useTransition();
 
@@ -243,38 +249,17 @@ export function AlertsPanel({
                 <Group
                   label={t("groups.overdue")}
                   items={groups.overdue}
-                  {...{
-                    now,
-                    timeZone,
-                    act,
-                    close: () => setOpen(false),
-                    expanded,
-                    setExpanded,
-                  }}
+                  {...{ now, timeZone, act, close: () => setOpen(false) }}
                 />
                 <Group
                   label={t("groups.today")}
                   items={groups.today}
-                  {...{
-                    now,
-                    timeZone,
-                    act,
-                    close: () => setOpen(false),
-                    expanded,
-                    setExpanded,
-                  }}
+                  {...{ now, timeZone, act, close: () => setOpen(false) }}
                 />
                 <Group
                   label={t("groups.upcoming")}
                   items={groups.upcoming}
-                  {...{
-                    now,
-                    timeZone,
-                    act,
-                    close: () => setOpen(false),
-                    expanded,
-                    setExpanded,
-                  }}
+                  {...{ now, timeZone, act, close: () => setOpen(false) }}
                 />
               </>
             )
@@ -283,14 +268,7 @@ export function AlertsPanel({
           ) : (
             <Group
               items={groups.done}
-              {...{
-                now,
-                timeZone,
-                act,
-                close: () => setOpen(false),
-                expanded,
-                setExpanded,
-              }}
+              {...{ now, timeZone, act, close: () => setOpen(false) }}
             />
           )}
         </div>
@@ -325,8 +303,6 @@ type RowProps = {
   timeZone: string;
   act: (item: AlertItem, change: AlertChange) => void;
   close: () => void;
-  expanded: string | null;
-  setExpanded: (id: string | null) => void;
 };
 
 function Group({
@@ -357,17 +333,8 @@ function AlertRowView({
   timeZone,
   act,
   close,
-  expanded,
-  setExpanded,
 }: { item: AlertItem } & RowProps) {
   const t = useTranslations("alerts");
-  const open = expanded === item.id;
-  const optionsId = `alert-options-${item.id}`;
-  const optionsRef = useRef<HTMLDivElement>(null);
-  // Bring the options into view when they open on the last alert.
-  useEffect(() => {
-    if (open) optionsRef.current?.scrollIntoView({ block: "nearest" });
-  }, [open]);
   const { app } = item;
   const text =
     item.message ||
@@ -402,111 +369,90 @@ function AlertRowView({
               };
 
   return (
-    <li className="grid gap-2 px-4 py-3">
-      <div className="flex items-start gap-3">
-        <CompanyLogo
-          name={app.company.name}
-          logo={app.company.logo}
-          size="xs"
-        />
-        <Link
-          href={`/applications/${app.id}`}
-          onClick={close}
-          className="grid min-w-0 flex-1 gap-0.5 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring"
-        >
-          <span
-            className={cn(
-              "text-sm leading-snug",
-              !pending && "text-muted-foreground line-through",
-            )}
-          >
-            {text}
-          </span>
-          <span className="truncate text-xs text-muted-foreground">
-            {app.company.name} · {app.roleTitle}
-          </span>
-          <span className="text-xs">
-            <span className={cn("font-medium", when.className)}>
-              {when.text}
-            </span>
-            {item.automatic && (
-              <span className="text-muted-foreground"> · {t("automatic")}</span>
-            )}
-          </span>
-        </Link>
-
-        <div className="flex shrink-0 items-center">
-          {pending ? (
-            <>
-              <IconButton
-                label={t("done", { text })}
-                onClick={() => act(item, { kind: "done" })}
-              >
-                <Check aria-hidden />
-              </IconButton>
-              <IconButton
-                label={t("more", { text })}
-                aria-expanded={open}
-                aria-controls={optionsId}
-                className={cn(open && "bg-foreground/10 text-foreground")}
-                onClick={() => setExpanded(open ? null : item.id)}
-              >
-                <MoreHorizontal aria-hidden />
-              </IconButton>
-            </>
-          ) : (
-            <IconButton
-              label={t("reopen", { text })}
-              onClick={() => act(item, { kind: "reopen" })}
-            >
-              <RotateCcw aria-hidden />
-            </IconButton>
+    <li className="flex items-start gap-3 px-4 py-3">
+      <CompanyLogo name={app.company.name} logo={app.company.logo} size="xs" />
+      <Link
+        href={`/applications/${app.id}`}
+        onClick={close}
+        className="grid min-w-0 flex-1 gap-0.5 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring"
+      >
+        <span
+          className={cn(
+            "text-sm leading-snug",
+            !pending && "text-muted-foreground line-through",
           )}
-        </div>
-      </div>
-
-      {/* Inside the alert, not a floating menu: always in the same place,
-          and never cut off by the edge of the screen. */}
-      {pending && open && (
-        <div
-          ref={optionsRef}
-          id={optionsId}
-          role="group"
-          aria-label={t("more", { text })}
-          className="ml-8 flex flex-wrap items-center gap-1.5"
         >
-          <span className="mr-1 font-mono text-2xs tracking-wide text-muted-foreground uppercase">
-            {t("snooze")}
-          </span>
-          {SNOOZE_DAYS.map((d: SnoozeDays) => (
-            <Button
-              key={d}
-              variant="outline"
-              size="xs"
-              className="surface whitespace-nowrap"
-              onClick={() => {
-                setExpanded(null);
-                act(item, { kind: "snooze", days: d });
-              }}
+          {text}
+        </span>
+        <span className="truncate text-xs text-muted-foreground">
+          {app.company.name} · {app.roleTitle}
+        </span>
+        <span className="text-xs">
+          <span className={cn("font-medium", when.className)}>{when.text}</span>
+          {item.automatic && (
+            <span className="text-muted-foreground"> · {t("automatic")}</span>
+          )}
+        </span>
+      </Link>
+
+      <div className="flex shrink-0 items-center">
+        {pending ? (
+          <>
+            <IconButton
+              label={t("done", { text })}
+              onClick={() => act(item, { kind: "done" })}
             >
-              <Clock aria-hidden />
-              {t(`snoozeFor.${d}`)}
-            </Button>
-          ))}
-          <Button
-            variant="ghost"
-            size="xs"
-            className="whitespace-nowrap text-destructive hover:bg-destructive/10 hover:text-destructive"
-            onClick={() => {
-              setExpanded(null);
-              act(item, { kind: "dismiss" });
-            }}
+              <Check aria-hidden />
+            </IconButton>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <IconButton label={t("more", { text })}>
+                  <MoreHorizontal aria-hidden />
+                </IconButton>
+              </DropdownMenuTrigger>
+              {/* To the left of the button, over the list: there is always
+                  room on that side, so it never flips. Near the bottom of the
+                  screen it only slides up enough not to be cut off. Each
+                  option stays on one line. */}
+              <DropdownMenuContent
+                side="left"
+                align="start"
+                sideOffset={6}
+                collisionPadding={8}
+                className="w-max whitespace-nowrap"
+              >
+                <DropdownMenuLabel className="font-mono text-2xs tracking-wide text-muted-foreground uppercase">
+                  {t("snooze")}
+                </DropdownMenuLabel>
+                {SNOOZE_DAYS.map((d: SnoozeDays) => (
+                  <DropdownMenuItem
+                    key={d}
+                    onSelect={() => act(item, { kind: "snooze", days: d })}
+                  >
+                    <Clock aria-hidden />
+                    {t(`snoozeFor.${d}`)}
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  onSelect={() => act(item, { kind: "dismiss" })}
+                >
+                  <X aria-hidden />
+                  {t("dismiss")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        ) : (
+          <IconButton
+            label={t("reopen", { text })}
+            onClick={() => act(item, { kind: "reopen" })}
           >
-            <X aria-hidden />
-            {t("dismiss")}
-          </Button>
-        </div>
-      )}
+            <RotateCcw aria-hidden />
+          </IconButton>
+        )}
+      </div>
     </li>
   );
 }
