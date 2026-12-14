@@ -54,18 +54,19 @@ export function PrepChecklist({
 
   const { done, total } = prepProgress(items);
 
-  const toggle = (item: ChecklistItem) => {
-    const previous = items;
-    setError(undefined);
-    setItems(
-      items.map((other) =>
-        other.id === item.id ? { ...other, done: !item.done } : other,
-      ),
+  const setDone = (id: string, done: boolean) =>
+    setItems((list) =>
+      list.map((other) => (other.id === id ? { ...other, done } : other)),
     );
+
+  const toggle = (item: ChecklistItem) => {
+    setError(undefined);
+    setDone(item.id, !item.done);
     startTransition(async () => {
       const result = await setChecklistItemDone(item.id, !item.done);
+      // Undo only this item: others ticked meanwhile keep their change.
       if (!result.ok) {
-        setItems(previous);
+        setDone(item.id, item.done);
         setError(errorText(result.error));
       }
     });
