@@ -123,7 +123,7 @@ export function PrepChecklist({
                 role="checkbox"
                 aria-checked={item.done}
                 onClick={() => toggle(item)}
-                className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring"
               >
                 <span
                   className={cn(
@@ -153,7 +153,8 @@ export function PrepChecklist({
               </button>
               <IconButton
                 label={t("removeItem", { label: item.label })}
-                className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                // Always shown on touch screens, where there is no hover.
+                className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
                 onClick={(event) => {
                   removeRef.current = event.currentTarget;
                   setError(undefined);

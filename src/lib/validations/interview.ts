@@ -80,7 +80,7 @@ const logText = z
  */
 export const interviewLogSchema = z
   .strictObject({
-    status: z.enum(["done", "cancelled"], "unexpected"),
+    status: z.enum(["done", "cancelled"], "resultRequired"),
     questions: logText,
     answers: logText,
     improvements: logText,

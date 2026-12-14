@@ -167,7 +167,7 @@ async function PracticeQuestions({ interview }: { interview: InterviewPrep }) {
           {interview.questions.map((question) => (
             <li key={question.id}>
               <details className="group">
-                <summary className="flex cursor-pointer list-none items-start gap-3 px-3 py-2.5 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-start gap-3 px-3 py-2.5 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                   <ChevronRight
                     className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
                     aria-hidden
@@ -221,7 +221,7 @@ async function InterviewNotes({ interview }: { interview: InterviewPrep }) {
         <li key={note.id}>
           <Link
             href={`/notes/${note.id}`}
-            className="grid gap-0.5 px-3 py-2.5 outline-none hover:bg-foreground/[0.03] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+            className="grid gap-0.5 px-3 py-2.5 outline-none hover:bg-foreground/[0.03] focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
           >
             <span className="flex items-baseline justify-between gap-3 text-sm">
               <span className="truncate font-medium">
@@ -295,7 +295,7 @@ async function Resources({ interview }: { interview: InterviewPrep }) {
                     href={resource.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="-m-1 flex items-center gap-3 rounded-lg p-1 outline-none hover:bg-foreground/[0.03] focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="-m-1 flex items-center gap-3 rounded-lg p-1 outline-none hover:bg-foreground/[0.03] focus-visible:ring-3 focus-visible:ring-ring"
                   >
                     {body}
                     <span className="sr-only">{t("opensInNewTab")}</span>

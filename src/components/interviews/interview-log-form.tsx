@@ -1,6 +1,5 @@
 "use client";
 
-import { Ban, Check } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -56,8 +55,10 @@ export function InterviewLogForm({
   const router = useRouter();
   const prepHref = `/interviews/${interviewId}/prep`;
 
-  const [result, setResult] = useState<"done" | "cancelled">(
-    status === "cancelled" || !canMarkDone ? "cancelled" : "done",
+  // Nothing chosen for an interview still ahead: saving must never cancel
+  // it by default.
+  const [result, setResult] = useState<"done" | "cancelled" | null>(
+    status === "cancelled" ? "cancelled" : canMarkDone ? "done" : null,
   );
   const [state, formAction, pending] = useActionState(
     async (prev: FormState<LogField>, formData: FormData) => {
@@ -74,9 +75,10 @@ export function InterviewLogForm({
     error?.values?.[name] ?? saved ?? "";
 
   const options = [
-    { value: "done" as const, label: t("resultDone"), icon: Check },
-    { value: "cancelled" as const, label: t("resultCancelled"), icon: Ban },
+    { value: "done" as const, label: t("resultDone") },
+    { value: "cancelled" as const, label: t("resultCancelled") },
   ];
+  const statusError = fieldError("status");
 
   return (
     <form
@@ -97,7 +99,14 @@ export function InterviewLogForm({
       <p className="text-sm text-muted-foreground">{t("intro")}</p>
       <FormMessage message={errorText(error?.error)} />
 
-      <fieldset className="grid gap-2">
+      <fieldset
+        className="grid gap-2"
+        aria-describedby={
+          [statusError && "log-status-error", !canMarkDone && "log-status-hint"]
+            .filter(Boolean)
+            .join(" ") || undefined
+        }
+      >
         <legend className="mb-2 text-sm font-medium">{t("result")}</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {options.map((option) => {
@@ -106,7 +115,7 @@ export function InterviewLogForm({
               <label
                 key={option.value}
                 className={cn(
-                  "flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-sm has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+                  "flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-sm has-focus-visible:ring-3 has-focus-visible:ring-ring",
                   result === option.value
                     ? "border-primary bg-primary/5 font-medium"
                     : "hover:bg-foreground/[0.03]",
@@ -122,17 +131,38 @@ export function InterviewLogForm({
                   onChange={() => setResult(option.value)}
                   className="sr-only"
                 />
-                <option.icon className="size-4" aria-hidden />
+                {/* A visible radio: filled only on the chosen option. */}
+                <span
+                  className={cn(
+                    "flex size-4 shrink-0 items-center justify-center rounded-full border",
+                    result === option.value
+                      ? "border-primary"
+                      : "border-muted-foreground",
+                  )}
+                  aria-hidden
+                >
+                  {result === option.value && (
+                    <span className="size-2 rounded-full bg-primary" />
+                  )}
+                </span>
                 {option.label}
               </label>
             );
           })}
         </div>
-        {fieldError("status") && (
-          <p className="text-sm text-destructive">{fieldError("status")}</p>
+        {statusError && (
+          <p
+            id="log-status-error"
+            role="alert"
+            className="text-sm text-destructive"
+          >
+            {statusError}
+          </p>
         )}
         {!canMarkDone && (
-          <p className="text-xs text-muted-foreground">{errorText("notYet")}</p>
+          <p id="log-status-hint" className="text-xs text-muted-foreground">
+            {errorText("notYet")}
+          </p>
         )}
       </fieldset>
 
