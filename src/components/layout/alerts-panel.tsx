@@ -12,9 +12,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 
 import { CompanyLogo } from "@/components/companies/company-logo";
+import { ConfirmDelete } from "@/components/shared/confirm-delete";
 import { FormMessage } from "@/components/shared/form-message";
 import { IconButton } from "@/components/shared/icon-button";
 import { useErrorText } from "@/components/shared/use-error-text";
@@ -92,6 +93,8 @@ export function AlertsPanel({
   const errorText = useErrorText("alerts.errors");
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<"pending" | "done">("pending");
+  const [confirmAll, setConfirmAll] = useState(false);
+  const bellRef = useRef<HTMLButtonElement>(null);
   const [error, setError] = useState<string>();
   const [, startTransition] = useTransition();
 
@@ -128,34 +131,32 @@ export function AlertsPanel({
     });
   };
 
-  const markAllDone = () => {
+  /** Confirmed in the dialog: nothing moves until the server agrees. */
+  const markAllDone = async () => {
     const targets = due;
+    const result = await markAlertsDone(targets.map(refOf));
+    if (!result.ok) return errorText(result.error);
     const ids = new Set(targets.map((item) => item.id));
-    setError(undefined);
     setItems((list) =>
       list.map((item) =>
         ids.has(item.id) ? { ...item, status: "done" } : item,
       ),
     );
-    startTransition(async () => {
-      const result = await markAlertsDone(targets.map(refOf));
-      if (!result.ok) {
-        setItems((list) =>
-          list.map(
-            (item) => targets.find((target) => target.id === item.id) ?? item,
-          ),
-        );
-        setError(errorText(result.error));
-      }
-    });
+    // Its button is gone: focus goes back to the bell.
+    return undefined;
   };
 
   const badge = due.length;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      // Stays open behind the confirmation, so the alerts are seen moving.
+      onOpenChange={(next) => (next || !confirmAll) && setOpen(next)}
+    >
       <PopoverTrigger asChild>
         <Button
+          ref={bellRef}
           variant="ghost"
           size="icon"
           className="relative"
@@ -186,7 +187,10 @@ export function AlertsPanel({
               variant="ghost"
               size="sm"
               className="-mr-2 text-muted-foreground"
-              onClick={markAllDone}
+              onClick={() => {
+                setError(undefined);
+                setConfirmAll(true);
+              }}
             >
               <CheckCheck aria-hidden />
               {t("markAllDone")}
@@ -283,6 +287,18 @@ export function AlertsPanel({
           </Link>
         </div>
       </PopoverContent>
+      <ConfirmDelete
+        open={confirmAll}
+        onOpenChange={setConfirmAll}
+        returnFocusTo={bellRef}
+        tone="default"
+        title={t("markAllTitle")}
+        description={t("markAllBody", { count: due.length })}
+        confirmLabel={t("markAllConfirm")}
+        pendingLabel={t("markAllPending")}
+        cancelLabel={t("markAllCancel")}
+        onConfirm={markAllDone}
+      />
     </Popover>
   );
 }

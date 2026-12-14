@@ -29,6 +29,7 @@ export function ConfirmDelete({
   pendingLabel,
   cancelLabel,
   onConfirm,
+  tone = "destructive",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -39,6 +40,8 @@ export function ConfirmDelete({
   pendingLabel: string;
   cancelLabel: string;
   onConfirm: () => Promise<string | undefined>;
+  /** "default" for confirmations that lose nothing, like marking as done. */
+  tone?: "destructive" | "default";
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string>();
@@ -81,7 +84,7 @@ export function ConfirmDelete({
           {/* aria-disabled instead of disabled keeps focus on the button while it works.
               A plain button: AlertDialogAction would close before the action finishes. */}
           <Button
-            variant="destructive"
+            variant={tone}
             onClick={confirm}
             aria-disabled={pending || undefined}
             aria-busy={pending || undefined}

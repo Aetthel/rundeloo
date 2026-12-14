@@ -1059,6 +1059,11 @@
       "saveFailed": "We couldn't save it. Try again.",
       "notFound": "This alert no longer exists.",
       "unexpected": "Something went wrong. Try again."
-    }
+    },
+    "markAllTitle": "Mark all as done?",
+    "markAllBody": "{count, plural, one {The alert overdue or due today moves to Done.} other {The # alerts overdue or due today move to Done.}} You can move them back to pending from there.",
+    "markAllConfirm": "Mark as done",
+    "markAllPending": "Marking…",
+    "markAllCancel": "Cancel"
   }
 }
