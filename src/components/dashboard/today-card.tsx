@@ -65,7 +65,7 @@ export async function TodayCard({
         const { pending, total } = interview.prep;
         return {
           key: `interview-${interview.id}`,
-          href: `/applications/${app.id}/interviews`,
+          href: `/interviews/${interview.id}/prep`,
           lead: {
             time: format.dateTime(new Date(interview.scheduledAt), {
               hour: "2-digit",
@@ -105,7 +105,7 @@ export async function TodayCard({
         const kind = type(interview.type);
         return {
           key: `log-${interview.id}`,
-          href: `/applications/${app.id}/interviews`,
+          href: `/interviews/${interview.id}/log`,
           lead: {
             icon: NotebookPen,
             tone: "bg-status-interview-subtle text-status-interview",

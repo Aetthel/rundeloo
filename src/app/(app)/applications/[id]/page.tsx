@@ -220,9 +220,7 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
               </p>
             </div>
             <Button asChild size="sm">
-              <Link href={`/applications/${app.id}/interviews`}>
-                {t("prepare")}
-              </Link>
+              <Link href={`/interviews/${next.id}/prep`}>{t("prepare")}</Link>
             </Button>
           </div>
         )}

@@ -55,7 +55,7 @@ export async function NextInterviews({
             return (
               <li key={interview.id}>
                 <Link
-                  href={`/applications/${app.id}/interviews`}
+                  href={`/interviews/${interview.id}/prep`}
                   className="flex items-center gap-3 px-5 py-3 outline-none hover:bg-foreground/[0.03] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
                 >
                   <span className="grid w-10 shrink-0 justify-items-center rounded-lg border py-1 leading-none">

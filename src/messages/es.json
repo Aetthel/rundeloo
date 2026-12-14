@@ -721,7 +721,10 @@
       "prepRecap": "Tu preparación",
       "prepRecapEmpty": "No usaste la checklist para esta entrevista.",
       "viewPrep": "Ver preparación"
-    }
+    },
+    "prepare": "Preparar",
+    "logInterview": "Registrar entrevista",
+    "editLog": "Editar registro"
   },
   "dashboard": {
     "greeting": {
