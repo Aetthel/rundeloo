@@ -1,6 +1,8 @@
 import { z } from "zod";
 
+import { type ApplicationStatus, PIPELINE_FUNNEL } from "@/lib/constants";
 import { INTERVIEW_NOTE_MAX, NOTE_MOMENTS } from "@/lib/interview-notes";
+import { CHECKLIST_LABEL_MAX, LOG_FIELD_MAX } from "@/lib/interview-prep";
 
 // Error messages are i18n keys under "interviews.errors".
 
@@ -58,3 +60,39 @@ export const resultSchema = z.enum(["done", "cancelled"]);
 export const todaySchema = z.iso.date();
 
 export type InterviewInput = z.output<typeof interviewSchema>;
+
+/** New item of a prep checklist. */
+export const checklistLabelSchema = z
+  .string()
+  .trim()
+  .min(1, "labelRequired")
+  .max(CHECKLIST_LABEL_MAX, "tooLong");
+
+const logText = z
+  .string()
+  .trim()
+  .max(LOG_FIELD_MAX, "tooLong")
+  .transform((value) => value || null);
+
+/**
+ * Post-interview log (screen 16). The application status is optional: empty
+ * keeps it as it is. The thank-you checkbox sends "on" when ticked.
+ */
+export const interviewLogSchema = z
+  .strictObject({
+    status: z.enum(["done", "cancelled"], "unexpected"),
+    questions: logText,
+    answers: logText,
+    improvements: logText,
+    applicationStatus: z
+      .enum(PIPELINE_FUNNEL as [ApplicationStatus, ...ApplicationStatus[]])
+      .or(z.literal("")),
+    thankYou: z.enum(["on", ""]),
+  })
+  .transform(({ applicationStatus, thankYou, ...rest }) => ({
+    ...rest,
+    applicationStatus: applicationStatus || null,
+    thankYou: thankYou === "on",
+  }));
+
+export type InterviewLogInput = z.output<typeof interviewLogSchema>;
