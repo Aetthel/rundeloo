@@ -74,7 +74,9 @@ describe("followUpDay", () => {
       followUpDay(
         app("applied", {
           appliedAt: "2026-12-02",
-          followUps: [{ dueAt: "2026-12-05T11:00:00Z", status: "done" }],
+          followUps: [
+            { dueAt: "2026-12-05T11:00:00Z", status: "done", message: "" },
+          ],
         }),
       ),
     ).toBe(null);
@@ -85,18 +87,52 @@ describe("todayItems · follow-ups", () => {
   it("shows a pending stored follow-up once due, and hides done ones", () => {
     const due = app("applied", {
       appliedAt: "2026-11-20",
-      followUps: [{ dueAt: "2026-12-01T11:00:00Z", status: "pending" }],
+      followUps: [
+        { dueAt: "2026-12-01T11:00:00Z", status: "pending", message: "" },
+      ],
     });
     const done = app("applied", {
       appliedAt: "2026-11-20",
-      followUps: [{ dueAt: "2026-12-01T11:00:00Z", status: "done" }],
+      followUps: [
+        { dueAt: "2026-12-01T11:00:00Z", status: "done", message: "" },
+      ],
     });
     const later = app("interview", {
-      followUps: [{ dueAt: "2027-01-10T11:00:00Z", status: "pending" }],
+      followUps: [
+        { dueAt: "2027-01-10T11:00:00Z", status: "pending", message: "" },
+      ],
     });
     const items = todayItems([due, done, later], clock);
     expect(items.map((item) => item.kind === "followUp" && item.app)).toEqual([
       due,
+    ]);
+  });
+
+  it("keeps the stored text and treats an undated one as due today", () => {
+    const thanks = app("interview", {
+      followUps: [
+        {
+          dueAt: "2026-12-07T11:00:00Z",
+          status: "pending",
+          message: "Send a thank-you note",
+        },
+      ],
+    });
+    const undated = app("applied", {
+      appliedAt: "2026-12-08",
+      followUps: [{ dueAt: null, status: "pending", message: "" }],
+    });
+    const automatic = app("applied", { appliedAt: "2026-12-01" });
+    const items = todayItems([undated, thanks, automatic], clock).flatMap(
+      (item) =>
+        item.kind === "followUp"
+          ? [{ app: item.app, since: item.since, message: item.message }]
+          : [],
+    );
+    expect(items).toEqual([
+      { app: thanks, since: "2026-12-07", message: "Send a thank-you note" },
+      { app: automatic, since: "2026-12-08", message: null },
+      { app: undated, since: "2026-12-09", message: "" },
     ]);
   });
 });

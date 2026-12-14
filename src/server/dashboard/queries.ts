@@ -55,7 +55,7 @@ async function fetchRows(): Promise<Row[]> {
   const applications = await supabase
     .from("applications")
     .select(
-      "id, role_title, status, status_changed_at, work_mode, applied_at, deadline, company:companies!inner(id, name, website), interviews(id, interview_type, format, scheduled_at, interviewer_name, status, checklist_items(is_completed)), application_status_history(to_status, changed_at), alerts(alert_type, due_at, status)",
+      "id, role_title, status, status_changed_at, work_mode, applied_at, deadline, company:companies!inner(id, name, website), interviews(id, interview_type, format, scheduled_at, interviewer_name, status, checklist_items(is_completed)), application_status_history(to_status, changed_at), alerts(alert_type, message, due_at, status)",
     );
   if (applications.error) {
     throw new Error("Could not load the dashboard", {
@@ -77,8 +77,14 @@ async function fetchRows(): Promise<Row[]> {
       at: step.changed_at,
     })),
     followUps: row.alerts.flatMap((alert) =>
-      alert.alert_type === "follow_up" && alert.due_at
-        ? [{ dueAt: alert.due_at, status: alert.status }]
+      alert.alert_type === "follow_up"
+        ? [
+            {
+              dueAt: alert.due_at,
+              status: alert.status,
+              message: alert.message,
+            },
+          ]
         : [],
     ),
     interviews: row.interviews.map((interview) => ({

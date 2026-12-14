@@ -15,6 +15,7 @@ import {
   PrepBar,
 } from "@/components/dashboard/dashboard-card";
 import type { Clock, DashboardInterview, TodayItem } from "@/lib/dashboard";
+import { dayIn } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 /** Rows before the rest go behind the footer link. */
@@ -56,6 +57,7 @@ export async function TodayCard({
   const type = (value: DashboardInterview["type"]) =>
     value ? inSentence(tType(value)) : null;
   const hidden = items.length - ROWS;
+  const today = dayIn(clock.now, clock.timeZone);
 
   const rows: Row[] = items.slice(0, ROWS).map((item) => {
     switch (item.kind) {
@@ -130,14 +132,26 @@ export async function TodayCard({
             icon: BellRing,
             tone: "bg-status-applied-subtle text-status-applied",
           },
-          text: t("followUp", { company: item.app.company.name }),
-          detail: t("followUpDetail", {
-            days: Math.round(
-              (clock.now.getTime() -
-                new Date(`${item.app.appliedAt}T12:00:00Z`).getTime()) /
-                DAY,
-            ),
-          }),
+          // A stored follow-up keeps its own text and says how late it is;
+          // the automatic one counts the days since applying.
+          text:
+            item.message || t("followUp", { company: item.app.company.name }),
+          detail:
+            item.message === null
+              ? t("followUpDetail", {
+                  days: Math.round(
+                    (clock.now.getTime() -
+                      new Date(`${item.app.appliedAt}T12:00:00Z`).getTime()) /
+                      DAY,
+                  ),
+                })
+              : item.since < today
+                ? t("followUpOverdue", {
+                    days: Math.round(
+                      (Date.parse(today) - Date.parse(item.since)) / DAY,
+                    ),
+                  })
+                : t("followUpDueToday"),
           cta: t("followUpCta"),
         };
       case "deadline":
