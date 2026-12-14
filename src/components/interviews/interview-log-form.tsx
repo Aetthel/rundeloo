@@ -185,7 +185,13 @@ export function InterviewLogForm({
               </SelectTrigger>
               {/* Always below the field, never flipped up: when there's little
                   room, the list gets shorter and scrolls. */}
-              <SelectContent {...MENU} side="bottom" avoidCollisions={false}>
+              <SelectContent
+                {...MENU}
+                side="bottom"
+                avoidCollisions={false}
+                // The room left below the field, not MENU's fixed cap.
+                className="max-h-(--radix-select-content-available-height)"
+              >
                 <SelectItem value={KEEP}>
                   {t("keepStatus", { status: tStatus(applicationStatus) })}
                 </SelectItem>
