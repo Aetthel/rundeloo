@@ -129,3 +129,9 @@ Binding decisions. This file is the single source of truth (the Notion Decision 
 
 - **The dashboard shows today, not the week.** Today's to-dos, at most 3 next interviews and conversion metrics. Weekly views belong to Calendar and Applications; the week board, the "today + this week" counters, recent moves and the weekly summary card left the dashboard.
 - **Conversion rates come from `application_status_history`**, so each rate can be computed as of any moment and compared with 30 days earlier (`conversion` and `metricTrends` in `src/lib/dashboard.ts`). "Sent" means an applied date or having gone through applied, interview or offer. An interview counts as passed when the application had a later round or an offer, failed when it was rejected afterwards, and stays out of the rate while neither happened. If interviews get an explicit result column later, the rate should use it instead.
+
+## Alerts (2026-12-14)
+
+- **The bell shows the automatic follow-up too.** Besides the `alerts` rows, each application applied a week ago with no news has its automatic follow-up in the bell, derived like in the calendar. Acting on it (done, snooze, dismiss) stores a `follow_up` row with that result, which from then on replaces the automatic follow-up everywhere (bell, calendar, dashboard). An empty `message` means "Follow up with <company>".
+- **Snooze moves an alert to noon of the chosen day** (tomorrow, 3 days, a week) in the user's time zone. "Mark all as done" only touches what is due (overdue and today), never upcoming alerts. Done alerts can be moved back to pending; dismissed ones leave the bell for good.
+
