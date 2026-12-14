@@ -771,6 +771,8 @@
       "logInterviewCta": "Log it",
       "followUp": "Follow up with {company}",
       "followUpDetail": "No answer for {days, plural, one {# day} other {# days}}",
+      "followUpDueToday": "Due today",
+      "followUpOverdue": "{days, plural, one {# day overdue} other {# days overdue}}",
       "followUpCta": "Follow up",
       "deadline": "Apply to {company}, it closes today",
       "deadlineCta": "Apply",

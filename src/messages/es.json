@@ -771,6 +771,8 @@
       "logInterviewCta": "Anotar",
       "followUp": "Haz seguimiento con {company}",
       "followUpDetail": "Sin respuesta desde hace {days, plural, one {# día} other {# días}}",
+      "followUpDueToday": "Para hoy",
+      "followUpOverdue": "{days, plural, one {Vencido hace # día} other {Vencido hace # días}}",
       "followUpCta": "Seguimiento",
       "deadline": "Postúlate a {company}, cierra hoy",
       "deadlineCta": "Postularme",

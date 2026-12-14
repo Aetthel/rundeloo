@@ -37,8 +37,13 @@ export type DashboardApplication = {
   /**
    * Follow-up alerts stored for it (added by hand, or left by acting on the
    * automatic one in the bell). Any of them replaces the automatic follow-up.
+   * Without a date a pending one is due today, as in the bell.
    */
-  followUps: { dueAt: string; status: Enums["alert_status"] }[];
+  followUps: {
+    dueAt: string | null;
+    status: Enums["alert_status"];
+    message: string;
+  }[];
 };
 
 /** Where "today" is: the user's time zone (and first weekday). */
@@ -64,18 +69,33 @@ export function followUpDay(app: DashboardApplication): string | null {
     : null;
 }
 
-/** Days of the follow-ups still pending: the stored ones, or the automatic. */
+/** A follow-up still pending: its day and, when stored, its own text. */
+export type PendingFollowUp = {
+  /** YYYY-MM-DD in the user's time zone. */
+  day: string;
+  /** Null for the automatic one; "" when stored without text. */
+  message: string | null;
+};
+
+/**
+ * Follow-ups still pending: the stored ones, or the automatic. A stored one
+ * without a date is due `today`, as the bell counts it.
+ */
 export function followUpDays(
   app: DashboardApplication,
   timeZone: string,
-): string[] {
+  today: string,
+): PendingFollowUp[] {
   if (app.followUps.length === 0) {
     const day = followUpDay(app);
-    return day ? [day] : [];
+    return day ? [{ day, message: null }] : [];
   }
   return app.followUps
     .filter((followUp) => followUp.status === "pending")
-    .map((followUp) => dayIn(new Date(followUp.dueAt), timeZone));
+    .map((followUp) => ({
+      day: followUp.dueAt ? dayIn(new Date(followUp.dueAt), timeZone) : today,
+      message: followUp.message,
+    }));
 }
 
 /** Scheduled interviews, with their date, soonest first. */
@@ -102,7 +122,14 @@ export type TodayItem =
   | { kind: "interview"; item: InterviewOf }
   | { kind: "offer"; app: DashboardApplication }
   | { kind: "logInterview"; item: InterviewOf }
-  | { kind: "followUp"; app: DashboardApplication; since: string }
+  | {
+      kind: "followUp";
+      app: DashboardApplication;
+      /** Day it was due (YYYY-MM-DD). */
+      since: string;
+      /** Null for the automatic follow-up; "" when stored without text. */
+      message: string | null;
+    }
   | { kind: "deadline"; app: DashboardApplication };
 
 /**
@@ -134,10 +161,19 @@ export function todayItems(
   const followUps = apps
     .flatMap((app) => {
       // One row per application: its oldest follow-up due.
-      const day = followUpDays(app, clock.timeZone)
-        .filter((d) => d <= today)
-        .sort()[0];
-      return day ? [{ kind: "followUp" as const, app, since: day }] : [];
+      const due = followUpDays(app, clock.timeZone, today)
+        .filter((followUp) => followUp.day <= today)
+        .sort((a, b) => a.day.localeCompare(b.day))[0];
+      return due
+        ? [
+            {
+              kind: "followUp" as const,
+              app,
+              since: due.day,
+              message: due.message,
+            },
+          ]
+        : [];
     })
     .sort((a, b) => a.since.localeCompare(b.since));
   const deadlines = apps
