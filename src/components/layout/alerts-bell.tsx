@@ -1,35 +1,28 @@
-"use client";
+import { Suspense } from "react";
 
-import { Bell } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { AlertsPanel } from "@/components/layout/alerts-panel";
+import { type AlertsData, loadAlerts } from "@/server/alerts/queries";
 
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-
-/** Alerts dropdown (screen 12). Empty until alerts are wired up; the badge comes with them. */
+/**
+ * Alerts bell of the top bar (screen 12). The bell shows at once; its badge
+ * and panel fill in when the alerts arrive.
+ */
 export function AlertsBell() {
-  const t = useTranslations("shell");
-
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t("alerts")}>
-          <Bell aria-hidden />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-72">
-        <DropdownMenuLabel>{t("alerts")}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <p className="px-2 py-6 text-center text-sm text-muted-foreground">
-          {t("noAlerts")}
-        </p>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Suspense fallback={<AlertsPanel data={null} />}>
+      <LoadedAlerts />
+    </Suspense>
   );
+}
+
+async function LoadedAlerts() {
+  let data: AlertsData;
+  try {
+    data = await loadAlerts();
+  } catch (error) {
+    // A broken bell must not take the whole page down.
+    console.error("Could not load alerts", error);
+    return <AlertsPanel data={null} failed />;
+  }
+  return <AlertsPanel data={data} />;
 }
