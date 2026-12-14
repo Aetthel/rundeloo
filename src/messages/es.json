@@ -1059,6 +1059,11 @@
       "saveFailed": "No hemos podido guardarlo. Inténtalo de nuevo.",
       "notFound": "Esta alerta ya no existe.",
       "unexpected": "Algo ha fallado. Inténtalo de nuevo."
-    }
+    },
+    "markAllTitle": "¿Marcar todas como hechas?",
+    "markAllBody": "{count, plural, one {La alerta vencida o de hoy pasará a Hechas.} other {Las # alertas vencidas o de hoy pasarán a Hechas.}} Desde ahí puedes devolverlas a pendientes.",
+    "markAllConfirm": "Marcar como hechas",
+    "markAllPending": "Marcando…",
+    "markAllCancel": "Cancelar"
   }
 }
