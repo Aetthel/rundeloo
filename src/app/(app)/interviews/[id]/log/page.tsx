@@ -41,23 +41,28 @@ async function Log({ params }: { params: Promise<{ id: string }> }) {
       <InterviewHeader interview={interview} title={t("title")} />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <section
-          aria-label={t("title")}
-          className="divide-y overflow-hidden rounded-xl border surface"
-        >
-          <InterviewLogForm
-            interviewId={interview.id}
-            status={interview.status}
-            canMarkDone={canMarkDone(interview.scheduledAt, new Date())}
-            applicationStatus={interview.application.status}
-            log={{
-              questions: interview.questionsAsked,
-              answers: interview.myAnswers,
-              improvements: interview.improvements,
-            }}
-          />
-          <CompanyInterviews interview={interview} />
-        </section>
+        {/* The form and the company's interviews are separate containers. */}
+        <div className="grid gap-6">
+          <section
+            aria-label={t("title")}
+            className="overflow-hidden rounded-xl border surface"
+          >
+            <InterviewLogForm
+              interviewId={interview.id}
+              status={interview.status}
+              canMarkDone={canMarkDone(interview.scheduledAt, new Date())}
+              applicationStatus={interview.application.status}
+              log={{
+                questions: interview.questionsAsked,
+                answers: interview.myAnswers,
+                improvements: interview.improvements,
+              }}
+            />
+          </section>
+          <div className="overflow-hidden rounded-xl border surface">
+            <CompanyInterviews interview={interview} />
+          </div>
+        </div>
 
         <aside
           aria-label={tPrep("details")}
