@@ -171,6 +171,16 @@ describe("calendarEvents", () => {
     expect(kinds(apps, "2026-12-07", "2026-12-13")).toEqual([]);
   });
 
+  it("leaves an undated follow-up off the grid, without the automatic one", () => {
+    const apps = [
+      app("applied", {
+        appliedAt: "2026-12-03",
+        followUps: [{ id: "f1", dueAt: null, status: "pending" }],
+      }),
+    ];
+    expect(kinds(apps, "2026-12-07", "2026-12-13")).toEqual([]);
+  });
+
   it("puts each interview on the user's own day", () => {
     // 23:30 UTC on the 9th is the 10th in Madrid.
     const apps = [

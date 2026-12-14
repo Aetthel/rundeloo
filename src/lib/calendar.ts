@@ -37,11 +37,11 @@ export type CalendarApplication = {
   /**
    * Follow-ups the user added by hand (`alerts` of type follow_up). Any of
    * them, even done or dismissed, replaces the automatic one; only pending
-   * ones show.
+   * ones with a date show.
    */
   followUps: {
     id: string;
-    dueAt: string;
+    dueAt: string | null;
     status: Database["public"]["Enums"]["alert_status"];
   }[];
 };
@@ -194,8 +194,9 @@ export function calendarEvents(
 
     if (app.followUps.length > 0) {
       for (const followUp of app.followUps) {
+        if (followUp.status !== "pending" || !followUp.dueAt) continue;
         const day = dayOf(followUp.dueAt);
-        if (followUp.status !== "pending" || !within(day)) continue;
+        if (!within(day)) continue;
         out.push({
           ...base,
           id: `follow-up-${followUp.id}`,
