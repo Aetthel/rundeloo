@@ -55,7 +55,7 @@ async function fetchRows(): Promise<Row[]> {
   const applications = await supabase
     .from("applications")
     .select(
-      "id, role_title, status, status_changed_at, work_mode, applied_at, deadline, company:companies!inner(id, name, website), interviews(id, interview_type, format, scheduled_at, interviewer_name, status, checklist_items(is_completed)), application_status_history(to_status, changed_at)",
+      "id, role_title, status, status_changed_at, work_mode, applied_at, deadline, company:companies!inner(id, name, website), interviews(id, interview_type, format, scheduled_at, interviewer_name, status, checklist_items(is_completed)), application_status_history(to_status, changed_at), alerts(alert_type, due_at, status)",
     );
   if (applications.error) {
     throw new Error("Could not load the dashboard", {
@@ -76,6 +76,11 @@ async function fetchRows(): Promise<Row[]> {
       to: step.to_status,
       at: step.changed_at,
     })),
+    followUps: row.alerts.flatMap((alert) =>
+      alert.alert_type === "follow_up" && alert.due_at
+        ? [{ dueAt: alert.due_at, status: alert.status }]
+        : [],
+    ),
     interviews: row.interviews.map((interview) => ({
       id: interview.id,
       type: interview.interview_type,
@@ -124,6 +129,8 @@ async function previewRows(): Promise<Row[]> {
           website: company.website,
         },
         history: history.map((step) => ({ to: step.to, at: step.at })),
+        // The sample has no stored follow-ups: automatic ones only.
+        followUps: [],
         // Sample checklists: upcoming interviews have some prep left.
         interviews: interviews.map((interview) => ({
           id: interview.id,
