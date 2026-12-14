@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { interviewSchema } from "@/lib/validations/interview";
+import {
+  checklistLabelSchema,
+  interviewLogSchema,
+  interviewSchema,
+} from "@/lib/validations/interview";
 
 const valid = {
   type: "technical",
@@ -50,6 +54,58 @@ describe("interviewSchema", () => {
   it("rejects a day and time that make no real moment", () => {
     expect(
       interviewSchema.safeParse({ ...valid, scheduledAt: "" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("checklistLabelSchema", () => {
+  it.each([
+    ["  Review hooks ", true],
+    ["   ", false],
+    ["x".repeat(121), false],
+  ])("%s → valid %s", (label, ok) => {
+    expect(checklistLabelSchema.safeParse(label).success).toBe(ok);
+  });
+});
+
+describe("interviewLogSchema", () => {
+  const log = {
+    status: "done",
+    questions: " Tell me about a conflict ",
+    answers: "",
+    improvements: "",
+    applicationStatus: "",
+    thankYou: "on",
+  };
+
+  it("tidies the text, keeps the status and reads the checkbox", () => {
+    expect(interviewLogSchema.parse(log)).toEqual({
+      status: "done",
+      questions: "Tell me about a conflict",
+      answers: null,
+      improvements: null,
+      applicationStatus: null,
+      thankYou: true,
+    });
+  });
+
+  it("accepts a pipeline status and an unticked checkbox", () => {
+    const parsed = interviewLogSchema.parse({
+      ...log,
+      applicationStatus: "offer",
+      thankYou: "",
+    });
+    expect(parsed.applicationStatus).toBe("offer");
+    expect(parsed.thankYou).toBe(false);
+  });
+
+  it.each([
+    ["status", "scheduled"],
+    ["applicationStatus", "hired"],
+    ["questions", "x".repeat(4001)],
+  ])("rejects %s = %s", (field, value) => {
+    expect(
+      interviewLogSchema.safeParse({ ...log, [field]: value }).success,
     ).toBe(false);
   });
 });
