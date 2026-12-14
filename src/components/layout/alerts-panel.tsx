@@ -410,9 +410,12 @@ function AlertRowView({
                   <MoreHorizontal aria-hidden />
                 </IconButton>
               </DropdownMenuTrigger>
-              {/* Options on one line each, however narrow the panel is. */}
+              {/* Always right below the button, never flipped or shifted, and
+                  each option on one line however narrow the panel is. */}
               <DropdownMenuContent
+                side="bottom"
                 align="end"
+                avoidCollisions={false}
                 className="w-max whitespace-nowrap"
               >
                 <DropdownMenuLabel className="font-mono text-2xs tracking-wide text-muted-foreground uppercase">
