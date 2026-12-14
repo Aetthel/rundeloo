@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 
 import { appliedDateAfterMove } from "@/lib/applications";
+import { addDays, dayIn, noonIn } from "@/lib/dates";
 import { fieldErrorsOf, type FormState } from "@/lib/form-state";
 import {
   interviewNoteDoc,
@@ -14,6 +15,7 @@ import {
   NOTE_MOMENTS,
   type NoteMoment,
 } from "@/lib/interview-notes";
+import { canMarkDone, CHECKLIST_MAX, nextPosition } from "@/lib/interview-prep";
 import {
   clashingInterview,
   INTERVIEW_GAP_MINUTES,
@@ -22,14 +24,18 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { idSchema } from "@/lib/validations/company";
 import {
+  checklistLabelSchema,
   type InterviewInput,
+  interviewLogSchema,
   interviewSchema,
   interviewNoteSchema,
   noteMomentSchema,
   resultSchema,
   todaySchema,
 } from "@/lib/validations/interview";
+import { getUserClock } from "@/server/account/clock";
 import { requireUser } from "@/server/auth/session";
+import type { ChecklistItem } from "@/server/interviews/queries";
 import { servePreviewData } from "@/server/preview";
 
 const FIELDS = [
@@ -369,4 +375,264 @@ export async function deleteInterview(id: string): Promise<FormState> {
 
   refresh(data[0].application_id);
   return { status: "success" };
+}
+
+export type ChecklistResult<T = undefined> =
+  { ok: true; data: T } | { ok: false; error: string };
+
+/** Prep screen, log screen, application, calendar and dashboard. */
+function refreshPrep(interviewId: string, applicationId: string) {
+  revalidatePath(`/interviews/${interviewId}`, "layout");
+  revalidatePath("/calendar");
+  revalidatePath("/dashboard");
+  refresh(applicationId);
+}
+
+/** Adds an item at the end of an interview's prep checklist (screen 15). */
+export async function addChecklistItem(
+  interviewId: string,
+  label: string,
+): Promise<ChecklistResult<ChecklistItem>> {
+  if (!idSchema.safeParse(interviewId).success) {
+    return { ok: false, error: "notFound" };
+  }
+  const parsed = checklistLabelSchema.safeParse(label);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0].message };
+  }
+  if (await servePreviewData()) {
+    return {
+      ok: true,
+      data: {
+        id: crypto.randomUUID(),
+        label: parsed.data,
+        done: false,
+        position: Date.now(),
+        generatedByAi: false,
+      },
+    };
+  }
+
+  const user = await requireUser();
+  const supabase = await createClient();
+  // RLS hides other users' interviews: no row means not found.
+  const { data: interview, error: readError } = await supabase
+    .from("interviews")
+    .select("application_id, checklist_items(position)")
+    .eq("id", interviewId)
+    .maybeSingle();
+  if (readError) {
+    console.error("Could not read interview", user.id, readError.code);
+    return { ok: false, error: "saveFailed" };
+  }
+  if (!interview) return { ok: false, error: "notFound" };
+  if (interview.checklist_items.length >= CHECKLIST_MAX) {
+    return { ok: false, error: "checklistFull" };
+  }
+
+  const { data, error } = await supabase
+    .from("checklist_items")
+    .insert({
+      interview_id: interviewId,
+      label: parsed.data,
+      position: nextPosition(interview.checklist_items),
+    })
+    .select("id, label, is_completed, position, generated_by_ai")
+    .single();
+  if (error) {
+    console.error("Could not add checklist item", user.id, error.code);
+    return { ok: false, error: "saveFailed" };
+  }
+
+  refreshPrep(interviewId, interview.application_id);
+  return {
+    ok: true,
+    data: {
+      id: data.id,
+      label: data.label,
+      done: data.is_completed,
+      position: data.position,
+      generatedByAi: data.generated_by_ai,
+    },
+  };
+}
+
+/** Ticks or unticks one checklist item. */
+export async function setChecklistItemDone(
+  id: string,
+  done: boolean,
+): Promise<ChecklistResult> {
+  if (!idSchema.safeParse(id).success || typeof done !== "boolean") {
+    return { ok: false, error: "notFound" };
+  }
+  if (await servePreviewData()) return { ok: true, data: undefined };
+
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("checklist_items")
+    .update({ is_completed: done })
+    .eq("id", id)
+    .select("interview_id, interview:interviews!inner(application_id)");
+  if (error) {
+    console.error("Could not update checklist item", user.id, error.code);
+    return { ok: false, error: "saveFailed" };
+  }
+  if (!data.length) return { ok: false, error: "notFound" };
+
+  refreshPrep(data[0].interview_id, data[0].interview.application_id);
+  return { ok: true, data: undefined };
+}
+
+/** Removes one checklist item. */
+export async function deleteChecklistItem(
+  id: string,
+): Promise<ChecklistResult> {
+  if (!idSchema.safeParse(id).success) {
+    return { ok: false, error: "notFound" };
+  }
+  if (await servePreviewData()) return { ok: true, data: undefined };
+
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("checklist_items")
+    .delete()
+    .eq("id", id)
+    .select("interview_id, interview:interviews!inner(application_id)");
+  if (error) {
+    console.error("Could not delete checklist item", user.id, error.code);
+    return { ok: false, error: "deleteFailed" };
+  }
+  if (!data.length) return { ok: false, error: "notFound" };
+
+  refreshPrep(data[0].interview_id, data[0].interview.application_id);
+  return { ok: true, data: undefined };
+}
+
+const LOG_FIELDS = [
+  "status",
+  "questions",
+  "answers",
+  "improvements",
+  "applicationStatus",
+  "thankYou",
+] as const;
+type LogField = (typeof LOG_FIELDS)[number];
+
+/**
+ * Post-interview log (screen 16): result, what they asked, how it went and
+ * what to improve. Can also move the application and add a thank-you
+ * reminder for tomorrow (a follow-up alert).
+ */
+export async function saveInterviewLog(
+  interviewId: string,
+  _prev: FormState<LogField>,
+  formData: FormData,
+): Promise<FormState<LogField>> {
+  const values = Object.fromEntries(
+    LOG_FIELDS.map((name) => {
+      const value = formData.get(name);
+      return [name, typeof value === "string" ? value : ""];
+    }),
+  );
+  if (!idSchema.safeParse(interviewId).success) {
+    return { status: "error", error: "notFound", values };
+  }
+  const parsed = interviewLogSchema.safeParse(values);
+  if (!parsed.success) {
+    return {
+      status: "error",
+      fieldErrors: fieldErrorsOf(parsed.error),
+      values,
+    };
+  }
+  const log = parsed.data;
+  if (await servePreviewData()) return { status: "success" };
+
+  const user = await requireUser();
+  const supabase = await createClient();
+  // RLS hides other users' interviews: no row means not found.
+  const { data: interview, error: readError } = await supabase
+    .from("interviews")
+    .select(
+      "scheduled_at, application:applications!inner(id, status, applied_at, company_id, company:companies!inner(name))",
+    )
+    .eq("id", interviewId)
+    .maybeSingle();
+  if (readError) {
+    console.error("Could not read interview", user.id, readError.code);
+    return { status: "error", error: "saveFailed", values };
+  }
+  if (!interview) return { status: "error", error: "notFound", values };
+  if (
+    log.status === "done" &&
+    !canMarkDone(interview.scheduled_at, new Date())
+  ) {
+    return { status: "error", fieldErrors: { status: "notYet" }, values };
+  }
+
+  const { error } = await supabase
+    .from("interviews")
+    .update({
+      status: log.status,
+      questions_asked: log.questions,
+      my_answers: log.answers,
+      improvements: log.improvements,
+    })
+    .eq("id", interviewId);
+  if (error) {
+    console.error("Could not save interview log", user.id, error.code);
+    return { status: "error", error: "saveFailed", values };
+  }
+
+  const { application } = interview;
+  const { timeZone } = await getUserClock();
+  const today = dayIn(new Date(), timeZone);
+  // The log is saved either way: a failed extra step is reported, not undone.
+  let partial = false;
+
+  if (log.applicationStatus && log.applicationStatus !== application.status) {
+    const { error: moveError } = await supabase
+      .from("applications")
+      .update({
+        status: log.applicationStatus,
+        status_changed_at: new Date().toISOString(),
+        applied_at: appliedDateAfterMove(
+          log.applicationStatus,
+          application.applied_at,
+          today,
+        ),
+      })
+      .eq("id", application.id);
+    if (moveError) {
+      console.error("Could not move application", user.id, moveError.code);
+      partial = true;
+    } else {
+      revalidatePath(`/companies/${application.company_id}`);
+    }
+  }
+
+  if (log.thankYou) {
+    const t = await getTranslations("interviews.log");
+    const { error: alertError } = await supabase.from("alerts").insert({
+      application_id: application.id,
+      alert_type: "follow_up",
+      message: t("thankYouMessage", { company: application.company.name }),
+      due_at: noonIn(addDays(today, 1), timeZone),
+    });
+    if (alertError) {
+      console.error(
+        "Could not add thank-you reminder",
+        user.id,
+        alertError.code,
+      );
+      partial = true;
+    }
+  }
+
+  refreshPrep(interviewId, application.id);
+  return partial
+    ? { status: "error", error: "logPartlySaved" }
+    : { status: "success" };
 }
