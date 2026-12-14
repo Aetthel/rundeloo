@@ -689,7 +689,6 @@
       "interviewer": "Entrevistador",
       "status": "Estado",
       "application": "Candidatura",
-      "notSet": "—",
       "mockInterview": "Simulacro de entrevista",
       "mockInterviewBody": "Practica esta entrevista con un entrevistador de IA y recibe feedback de cada respuesta.",
       "mockInterviewCta": "Desbloquear con Pro",
@@ -700,7 +699,8 @@
       "removeBody": "«{label}» se quitará de la checklist de preparación.",
       "removeConfirm": "Quitar",
       "removing": "Quitando…",
-      "removeCancel": "Cancelar"
+      "removeCancel": "Cancelar",
+      "notSetLabel": "Sin indicar"
     },
     "log": {
       "title": "Registrar entrevista",
@@ -735,7 +735,8 @@
         "cancelled": "Cancelada",
         "scheduled": "Programada",
         "notLogged": "Sin registrar",
-        "logged": "Registrada"
+        "logged": "Registrada",
+        "noDate": "Sin fecha"
       }
     },
     "prepare": "Preparar",

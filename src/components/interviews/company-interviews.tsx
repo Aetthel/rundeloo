@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { cn } from "@/lib/utils";
+import { getUserClock } from "@/server/account/clock";
 import type { InterviewPrep } from "@/server/interviews/queries";
 
 /**
@@ -15,10 +16,11 @@ export async function CompanyInterviews({
 }: {
   interview: InterviewPrep;
 }) {
-  const [t, tType, format] = await Promise.all([
+  const [t, tType, format, { timeZone }] = await Promise.all([
     getTranslations("interviews.log.history"),
     getTranslations("enums.interviewType"),
     getFormatter(),
+    getUserClock(),
   ]);
   const { company } = interview.application;
   const items = interview.companyInterviews;
@@ -62,8 +64,9 @@ export async function CompanyInterviews({
           {items.map((item) => {
             const at = item.scheduledAt ? new Date(item.scheduledAt) : null;
             const state = stateOf(item);
+            // Same rule as its state: no date counts as still ahead.
             const ahead =
-              item.status === "scheduled" && at !== null && at > now;
+              item.status === "scheduled" && (at === null || at > now);
             return (
               <li key={item.id}>
                 <Link
@@ -74,15 +77,16 @@ export async function CompanyInterviews({
                     {at ? (
                       <>
                         <span className="font-mono text-2xs text-muted-foreground uppercase">
-                          {format.dateTime(at, { month: "short" })}
+                          {format.dateTime(at, { month: "short", timeZone })}
                         </span>
                         <span className="font-mono text-base font-medium tabular-nums">
-                          {format.dateTime(at, { day: "numeric" })}
+                          {format.dateTime(at, { day: "numeric", timeZone })}
                         </span>
                       </>
                     ) : (
                       <span className="font-mono text-base text-muted-foreground">
-                        —
+                        <span aria-hidden>—</span>
+                        <span className="sr-only">{t("noDate")}</span>
                       </span>
                     )}
                   </span>
@@ -99,7 +103,7 @@ export async function CompanyInterviews({
                     <span className="truncate text-xs text-muted-foreground">
                       {item.application.roleTitle}
                       {at &&
-                        ` · ${format.dateTime(at, { year: "numeric", hour: "2-digit", minute: "2-digit" })}`}
+                        ` · ${format.dateTime(at, { year: "numeric", hour: "2-digit", minute: "2-digit", timeZone })}`}
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2 text-xs">

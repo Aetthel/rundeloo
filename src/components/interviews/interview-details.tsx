@@ -25,10 +25,18 @@ export async function InterviewDetails({
     <SideSection title={t("details")}>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
         <Row label={t("type")}>
-          {interview.type ? tType(interview.type) : t("notSet")}
+          {interview.type ? (
+            tType(interview.type)
+          ) : (
+            <NotSet label={t("notSetLabel")} />
+          )}
         </Row>
         <Row label={t("format")}>
-          {interview.format ? tFormat(interview.format) : t("notSet")}
+          {interview.format ? (
+            tFormat(interview.format)
+          ) : (
+            <NotSet label={t("notSetLabel")} />
+          )}
         </Row>
         <Row label={t("date")}>
           {interview.scheduledAt ? (
@@ -37,11 +45,11 @@ export async function InterviewDetails({
               options={{ dateStyle: "medium", timeStyle: "short" }}
             />
           ) : (
-            t("notSet")
+            <NotSet label={t("notSetLabel")} />
           )}
         </Row>
         <Row label={t("interviewer")}>
-          {interview.interviewer ?? t("notSet")}
+          {interview.interviewer ?? <NotSet label={t("notSetLabel")} />}
         </Row>
         <Row label={t("status")}>{tStatus(interview.status)}</Row>
         <Row label={t("application")}>
@@ -62,6 +70,16 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
     <>
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="min-w-0 truncate">{children}</dd>
+    </>
+  );
+}
+
+/** "—" on screen, a word for screen readers. */
+function NotSet({ label }: { label: string }) {
+  return (
+    <>
+      <span aria-hidden>—</span>
+      <span className="sr-only">{label}</span>
     </>
   );
 }
