@@ -212,7 +212,6 @@
     "proTitle": "Pro plan",
     "proCta": "Manage plan",
     "alerts": "Alerts",
-    "noAlerts": "You're all caught up.",
     "account": "Account menu",
     "theme": "Theme",
     "themes": {
@@ -1012,6 +1011,54 @@
         }
       },
       "count": "{count, plural, one {# note} other {# notes}}"
+    }
+  },
+  "alerts": {
+    "title": "Alerts",
+    "bell": "Alerts",
+    "bellWithCount": "{count, plural, one {Alerts, # due} other {Alerts, # due}}",
+    "markAllDone": "Mark all as done",
+    "tabsLabel": "Show alerts",
+    "tabs": {
+      "pending": "Pending · {count}",
+      "done": "Done · {count}"
+    },
+    "groups": {
+      "overdue": "Overdue",
+      "today": "Today",
+      "upcoming": "Upcoming"
+    },
+    "emptyPending": "You're all caught up.",
+    "emptyDone": "Nothing marked as done yet.",
+    "loadFailed": "We couldn't load your alerts. Reload the page to try again.",
+    "openCalendar": "Open the calendar",
+    "defaults": {
+      "followUp": "Follow up with {company}",
+      "interviewReminder": "Interview reminder for {company}",
+      "custom": "Reminder for {company}"
+    },
+    "when": {
+      "noDate": "No date",
+      "today": "Today",
+      "inDays": "{days, plural, one {Tomorrow} other {In # days}}",
+      "overdue": "{days, plural, one {# day overdue} other {# days overdue}}",
+      "on": "{date, date, medium}"
+    },
+    "automatic": "a week after applying",
+    "done": "Mark as done: {text}",
+    "more": "More actions: {text}",
+    "reopen": "Move back to pending: {text}",
+    "snooze": "Snooze",
+    "snoozeFor": {
+      "1": "Until tomorrow",
+      "3": "For 3 days",
+      "7": "For a week"
+    },
+    "dismiss": "Dismiss",
+    "errors": {
+      "saveFailed": "We couldn't save it. Try again.",
+      "notFound": "This alert no longer exists.",
+      "unexpected": "Something went wrong. Try again."
     }
   }
 }

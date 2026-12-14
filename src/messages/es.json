@@ -212,7 +212,6 @@
     "proTitle": "Plan Pro",
     "proCta": "Gestionar plan",
     "alerts": "Alertas",
-    "noAlerts": "Lo tienes todo al día.",
     "account": "Menú de cuenta",
     "theme": "Tema",
     "themes": {
@@ -1012,6 +1011,54 @@
         }
       },
       "count": "{count, plural, one {# nota} other {# notas}}"
+    }
+  },
+  "alerts": {
+    "title": "Alertas",
+    "bell": "Alertas",
+    "bellWithCount": "{count, plural, one {Alertas, # pendiente} other {Alertas, # pendientes}}",
+    "markAllDone": "Marcar todas como hechas",
+    "tabsLabel": "Mostrar alertas",
+    "tabs": {
+      "pending": "Pendientes · {count}",
+      "done": "Hechas · {count}"
+    },
+    "groups": {
+      "overdue": "Vencidas",
+      "today": "Hoy",
+      "upcoming": "Próximas"
+    },
+    "emptyPending": "Lo tienes todo al día.",
+    "emptyDone": "Aún no has marcado ninguna como hecha.",
+    "loadFailed": "No hemos podido cargar tus alertas. Recarga la página para intentarlo de nuevo.",
+    "openCalendar": "Abrir el calendario",
+    "defaults": {
+      "followUp": "Hacer seguimiento con {company}",
+      "interviewReminder": "Recordatorio de entrevista con {company}",
+      "custom": "Recordatorio de {company}"
+    },
+    "when": {
+      "noDate": "Sin fecha",
+      "today": "Hoy",
+      "inDays": "{days, plural, one {Mañana} other {En # días}}",
+      "overdue": "{days, plural, one {Vencida hace # día} other {Vencida hace # días}}",
+      "on": "{date, date, medium}"
+    },
+    "automatic": "una semana después de enviarla",
+    "done": "Marcar como hecha: {text}",
+    "more": "Más acciones: {text}",
+    "reopen": "Volver a pendientes: {text}",
+    "snooze": "Posponer",
+    "snoozeFor": {
+      "1": "Hasta mañana",
+      "3": "3 días",
+      "7": "Una semana"
+    },
+    "dismiss": "Descartar",
+    "errors": {
+      "saveFailed": "No hemos podido guardarlo. Inténtalo de nuevo.",
+      "notFound": "Esta alerta ya no existe.",
+      "unexpected": "Algo ha fallado. Inténtalo de nuevo."
     }
   }
 }
