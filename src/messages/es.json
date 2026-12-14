@@ -694,7 +694,12 @@
       "mockInterviewCta": "Desbloquear con Pro",
       "resources": "Recursos",
       "resourcesEmpty": "Aún no hay recursos de estudio de {company}.",
-      "opensInNewTab": "(se abre en una pestaña nueva)"
+      "opensInNewTab": "(se abre en una pestaña nueva)",
+      "removeTitle": "¿Quitar este punto?",
+      "removeBody": "«{label}» se quitará de la checklist de preparación.",
+      "removeConfirm": "Quitar",
+      "removing": "Quitando…",
+      "removeCancel": "Cancelar"
     },
     "log": {
       "title": "Registrar entrevista",
