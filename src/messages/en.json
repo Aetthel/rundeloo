@@ -1023,7 +1023,16 @@
     "tabsLabel": "Show alerts",
     "tabs": {
       "pending": "Pending · {count}",
-      "done": "Done · {count}"
+      "done": "Done · {count}",
+      "pendingLabel": "Pending",
+      "doneLabel": "Done"
+    },
+    "announce": {
+      "done": "Marked as done",
+      "dismiss": "Dismissed",
+      "reopen": "Moved back to pending",
+      "snoozed": "{days, plural, one {Snoozed until tomorrow} other {Snoozed for # days}}",
+      "allDone": "{count, plural, one {# alert marked as done} other {# alerts marked as done}}"
     },
     "groups": {
       "overdue": "Overdue",

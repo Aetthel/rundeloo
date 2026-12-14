@@ -1023,7 +1023,16 @@
     "tabsLabel": "Mostrar alertas",
     "tabs": {
       "pending": "Pendientes · {count}",
-      "done": "Hechas · {count}"
+      "done": "Hechas · {count}",
+      "pendingLabel": "Pendientes",
+      "doneLabel": "Hechas"
+    },
+    "announce": {
+      "done": "Marcada como hecha",
+      "dismiss": "Descartada",
+      "reopen": "Devuelta a pendientes",
+      "snoozed": "{days, plural, one {Pospuesta hasta mañana} other {Pospuesta # días}}",
+      "allDone": "{count, plural, one {# alerta marcada como hecha} other {# alertas marcadas como hechas}}"
     },
     "groups": {
       "overdue": "Vencidas",
@@ -1053,8 +1062,8 @@
     "snooze": "Posponer",
     "snoozeFor": {
       "1": "Hasta mañana",
-      "3": "3 días",
-      "7": "Una semana"
+      "3": "Durante 3 días",
+      "7": "Durante una semana"
     },
     "dismiss": "Descartar",
     "errors": {
