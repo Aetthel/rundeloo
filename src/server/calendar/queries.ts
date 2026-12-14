@@ -83,6 +83,22 @@ const SAMPLE_CHECKLIST: [string, string][] = [
   ["Questions for them", "Preguntas para ellos"],
 ];
 
+/**
+ * Sample checklist of an interview: done interviews finished it, upcoming
+ * ones have some prep left. `n` varies it per application.
+ */
+export function previewChecklist(
+  interview: { id: string; status: string },
+  n: number,
+  es: boolean,
+) {
+  return SAMPLE_CHECKLIST.map(([en, label], i) => ({
+    id: `${interview.id}-c${i}`,
+    label: es ? label : en,
+    done: interview.status === "done" || i < 3 - (n % 3),
+  }));
+}
+
 async function previewRows(): Promise<Row[]> {
   const [companies, locale] = await Promise.all([
     previewForLocale(),
@@ -124,13 +140,7 @@ async function previewRows(): Promise<Row[]> {
           scheduledAt: interview.scheduledAt,
           status: interview.status,
           interviewer: interview.interviewer,
-          // Sample checklist: done interviews finished it, upcoming ones
-          // have some prep left.
-          checklist: SAMPLE_CHECKLIST.map(([en, label], i) => ({
-            id: `${interview.id}-c${i}`,
-            label: es ? label : en,
-            done: interview.status === "done" || i < 3 - (n % 3),
-          })),
+          checklist: previewChecklist(interview, n, es),
         })),
         followUps: [],
       };
