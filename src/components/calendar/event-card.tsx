@@ -143,9 +143,9 @@ export function EventCard({
           )}
 
           <div className="flex flex-wrap gap-2">
-            {event.kind === "interview" && !event.past && (
+            {interview && !event.past && (
               <Button asChild size="sm">
-                <Link href={`/applications/${app.id}/interviews`}>
+                <Link href={`/interviews/${interview.id}/prep`}>
                   {t("panel.prepare")}
                 </Link>
               </Button>
@@ -201,7 +201,7 @@ export function EventCard({
               </ul>
               {total > CHECKLIST && (
                 <Link
-                  href={`/applications/${app.id}/interviews`}
+                  href={`/interviews/${interview.id}/prep`}
                   className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 >
                   {t("panel.viewAll", { count: total })}

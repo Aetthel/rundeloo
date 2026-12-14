@@ -4,12 +4,15 @@ import {
   Ban,
   Building2,
   Check,
+  ListChecks,
+  NotebookPen,
   Pencil,
   Phone,
   Trash2,
   UserRound,
   Video,
 } from "lucide-react";
+import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
@@ -167,11 +170,39 @@ export function InterviewCard({
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-2">
+          {variant === "upcoming" && (
+            <Button asChild size="sm">
+              <Link href={`/interviews/${interview.id}/prep`}>
+                <ListChecks aria-hidden />
+                {t("prepare")}
+                <span className="sr-only">: {type}</span>
+              </Link>
+            </Button>
+          )}
+          {variant !== "upcoming" && !cancelled && (
+            <Button
+              asChild
+              size="sm"
+              variant={variant === "confirm" ? "default" : "outline"}
+              className={cn(variant !== "confirm" && "surface")}
+            >
+              <Link href={`/interviews/${interview.id}/log`}>
+                <NotebookPen aria-hidden />
+                {variant === "confirm" ? t("logInterview") : t("editLog")}
+                <span className="sr-only">: {type}</span>
+              </Link>
+            </Button>
+          )}
           {variant !== "past" && (
             <>
               {/* An interview still ahead can't be done yet. */}
               {variant === "confirm" && (
-                <Button size="sm" onClick={() => onResult("done")}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="surface"
+                  onClick={() => onResult("done")}
+                >
                   <Check aria-hidden />
                   {t("markDone")}
                   <span className="sr-only">: {type}</span>
