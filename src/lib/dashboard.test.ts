@@ -50,6 +50,7 @@ const app = (
   company: { id: "c1", name: "Acme", logo: null },
   interviews: [],
   history: [],
+  followUps: [],
   ...fields,
 });
 
@@ -66,6 +67,37 @@ describe("followUpDay", () => {
       null,
     );
     expect(followUpDay(app("applied"))).toBe(null);
+  });
+
+  it("is replaced by a stored follow-up, even a done one", () => {
+    expect(
+      followUpDay(
+        app("applied", {
+          appliedAt: "2026-12-02",
+          followUps: [{ dueAt: "2026-12-05T11:00:00Z", status: "done" }],
+        }),
+      ),
+    ).toBe(null);
+  });
+});
+
+describe("todayItems · follow-ups", () => {
+  it("shows a pending stored follow-up once due, and hides done ones", () => {
+    const due = app("applied", {
+      appliedAt: "2026-11-20",
+      followUps: [{ dueAt: "2026-12-01T11:00:00Z", status: "pending" }],
+    });
+    const done = app("applied", {
+      appliedAt: "2026-11-20",
+      followUps: [{ dueAt: "2026-12-01T11:00:00Z", status: "done" }],
+    });
+    const later = app("interview", {
+      followUps: [{ dueAt: "2027-01-10T11:00:00Z", status: "pending" }],
+    });
+    const items = todayItems([due, done, later], clock);
+    expect(items.map((item) => item.kind === "followUp" && item.app)).toEqual([
+      due,
+    ]);
   });
 });
 

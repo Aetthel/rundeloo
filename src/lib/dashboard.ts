@@ -34,6 +34,11 @@ export type DashboardApplication = {
   interviews: DashboardInterview[];
   /** Every status the application went through, with when (status history). */
   history: { to: ApplicationStatus; at: string }[];
+  /**
+   * Follow-up alerts stored for it (added by hand, or left by acting on the
+   * automatic one in the bell). Any of them replaces the automatic follow-up.
+   */
+  followUps: { dueAt: string; status: Enums["alert_status"] }[];
 };
 
 /** Where "today" is: the user's time zone (and first weekday). */
@@ -49,11 +54,28 @@ const DAY = 86_400_000;
 /** How far back the metrics look to say whether a rate went up or down. */
 export const TREND_DAYS = 30;
 
-/** Day a follow-up is due: a week after applying with no news. */
+/**
+ * Day the automatic follow-up is due: a week after applying with no news.
+ * Null once the application has a stored follow-up, which replaces it.
+ */
 export function followUpDay(app: DashboardApplication): string | null {
-  return app.status === "applied" && app.appliedAt
+  return app.status === "applied" && app.appliedAt && app.followUps.length === 0
     ? addDays(app.appliedAt, FOLLOW_UP_DAYS)
     : null;
+}
+
+/** Days of the follow-ups still pending: the stored ones, or the automatic. */
+export function followUpDays(
+  app: DashboardApplication,
+  timeZone: string,
+): string[] {
+  if (app.followUps.length === 0) {
+    const day = followUpDay(app);
+    return day ? [day] : [];
+  }
+  return app.followUps
+    .filter((followUp) => followUp.status === "pending")
+    .map((followUp) => dayIn(new Date(followUp.dueAt), timeZone));
 }
 
 /** Scheduled interviews, with their date, soonest first. */
@@ -111,10 +133,11 @@ export function todayItems(
     .map((item) => ({ kind: "logInterview" as const, item }));
   const followUps = apps
     .flatMap((app) => {
-      const day = followUpDay(app);
-      return day && day <= today
-        ? [{ kind: "followUp" as const, app, since: day }]
-        : [];
+      // One row per application: its oldest follow-up due.
+      const day = followUpDays(app, clock.timeZone)
+        .filter((d) => d <= today)
+        .sort()[0];
+      return day ? [{ kind: "followUp" as const, app, since: day }] : [];
     })
     .sort((a, b) => a.since.localeCompare(b.since));
   const deadlines = apps
