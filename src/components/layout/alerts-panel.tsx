@@ -226,7 +226,7 @@ export function AlertsPanel({
           role="tabpanel"
           id="alerts-tabpanel"
           aria-labelledby={`alerts-tab-${tab}`}
-          className="max-h-112 overflow-y-auto"
+          className="max-h-112 scrollbar-none overflow-y-auto"
         >
           {error && (
             <div className="px-4 pt-3">
