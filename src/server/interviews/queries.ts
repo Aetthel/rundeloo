@@ -56,6 +56,20 @@ export type InterviewNoteItem = {
   updatedAt: string;
 };
 
+/** Another interview with the same company, for the log screen's history. */
+export type CompanyInterview = {
+  id: string;
+  type: Enums["interview_type"] | null;
+  scheduledAt: string | null;
+  status: Enums["interview_status"];
+  /** Questions, answers or improvements were written down. */
+  logged: boolean;
+  application: { id: string; roleTitle: string };
+};
+
+/** Other interviews with the company shown on the log screen. */
+export const COMPANY_INTERVIEWS = 5;
+
 /** Everything screens 15 (prep) and 16 (log) show about one interview. */
 export type InterviewPrep = {
   id: string;
@@ -85,6 +99,10 @@ export type InterviewPrep = {
   questions: PracticeQuestion[];
   /** The company's study resources. */
   resources: StudyResource[];
+  /** The company's other interviews, latest first, at most COMPANY_INTERVIEWS. */
+  companyInterviews: CompanyInterview[];
+  /** How many other interviews the company has in all. */
+  companyInterviewsTotal: number;
 };
 
 type Prep = Omit<InterviewPrep, "application"> & {
@@ -152,6 +170,22 @@ async function fetchPrep(id: string): Promise<Prep | null> {
     });
   }
 
+  const others = await supabase
+    .from("interviews")
+    .select(
+      "id, interview_type, scheduled_at, status, questions_asked, my_answers, improvements, application:applications!inner(id, role_title, company_id)",
+      { count: "exact" },
+    )
+    .eq("application.company_id", data.application.company.id)
+    .neq("id", id)
+    .order("scheduled_at", { ascending: false, nullsFirst: false })
+    .limit(COMPANY_INTERVIEWS);
+  if (others.error) {
+    throw new Error("Could not load the company's interviews", {
+      cause: others.error,
+    });
+  }
+
   const { study_resources: resources, ...company } = data.application.company;
   return {
     id: data.id,
@@ -200,6 +234,20 @@ async function fetchPrep(id: string): Promise<Prep | null> {
       type: row.resource_type,
       topic: row.topic,
     })),
+    companyInterviews: others.data.map((row) => ({
+      id: row.id,
+      type: row.interview_type,
+      scheduledAt: row.scheduled_at,
+      status: row.status,
+      logged: Boolean(
+        row.questions_asked || row.my_answers || row.improvements,
+      ),
+      application: {
+        id: row.application.id,
+        roleTitle: row.application.role_title,
+      },
+    })),
+    companyInterviewsTotal: others.count ?? others.data.length,
   };
 }
 
@@ -221,6 +269,30 @@ async function previewPrep(id: string, locale: Locale): Promise<Prep | null> {
       if (!interview) continue;
 
       const n = Number.parseInt(app.id.slice(-2), 10);
+      const others = company.applications
+        .flatMap((other) =>
+          previewDetailExtras(
+            {
+              id: other.id,
+              status: other.status,
+              statusChangedAt: other.status_changed_at,
+              appliedAt: other.applied_at,
+            },
+            company.contacts,
+            locale,
+          ).interviews.map((item) => ({
+            id: item.id,
+            type: item.type,
+            scheduledAt: item.scheduledAt,
+            status: item.status,
+            logged: item.status === "done",
+            application: { id: other.id, roleTitle: other.role_title },
+          })),
+        )
+        .filter((item) => item.id !== id)
+        .sort((a, b) =>
+          (b.scheduledAt ?? "").localeCompare(a.scheduledAt ?? ""),
+        );
       const questionType = questionTypeFor(interview.type);
       const notes = (await loadNotes()).filter(
         (note) => note.links.interviewId === id,
@@ -264,6 +336,8 @@ async function previewPrep(id: string, locale: Locale): Promise<Prep | null> {
           ? previewQuestions(questionType, locale).slice(0, PRACTICE_QUESTIONS)
           : [],
         resources: previewResources(locale),
+        companyInterviews: others.slice(0, COMPANY_INTERVIEWS),
+        companyInterviewsTotal: others.length,
       };
     }
   }
