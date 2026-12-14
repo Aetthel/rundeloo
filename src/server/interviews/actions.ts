@@ -518,7 +518,7 @@ const LOG_FIELDS = [
   "applicationStatus",
   "thankYou",
 ] as const;
-type LogField = (typeof LOG_FIELDS)[number];
+export type LogField = (typeof LOG_FIELDS)[number];
 
 /**
  * Post-interview log (screen 16): result, what they asked, how it went and
@@ -613,7 +613,8 @@ export async function saveInterviewLog(
     }
   }
 
-  if (log.thankYou) {
+  // Only for an interview that happened.
+  if (log.thankYou && log.status === "done") {
     const t = await getTranslations("interviews.log");
     const { error: alertError } = await supabase.from("alerts").insert({
       application_id: application.id,
