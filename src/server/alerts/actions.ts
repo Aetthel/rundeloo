@@ -89,8 +89,19 @@ async function apply(
   if (!app || app.status !== "applied" || !app.applied_at) {
     return { ok: false, error: "notFound" };
   }
-  // Already stored (another tab, a double click): nothing left to do.
-  if (app.alerts.some((alert) => alert.alert_type === "follow_up")) {
+  // Already stored (another tab, a double click): the change goes to that
+  // row instead. Two requests at the same instant can still both insert;
+  // the bell then shows two follow-ups, which the user can clear by hand.
+  const stored = app.alerts.find((alert) => alert.alert_type === "follow_up");
+  if (stored) {
+    const { error } = await supabase
+      .from("alerts")
+      .update(columns)
+      .eq("id", stored.id);
+    if (error) {
+      console.error("Could not update follow-up", userId, error.code);
+      return { ok: false, error: "saveFailed" };
+    }
     return { ok: true };
   }
   const { error } = await supabase.from("alerts").insert({
@@ -117,7 +128,7 @@ export async function updateAlert(
   const parsedRef = alertRefSchema.safeParse(ref);
   const parsedChange = alertChangeSchema.safeParse(change);
   if (!parsedRef.success || !parsedChange.success) {
-    return { ok: false, error: "notFound" };
+    return { ok: false, error: "unexpected" };
   }
   // Dev preview without a session: the bell keeps the change locally.
   if (await servePreviewData()) return { ok: true };
@@ -139,7 +150,7 @@ export async function updateAlert(
 /** "Mark all as done": every alert the bell shows as due. */
 export async function markAlertsDone(refs: AlertRef[]): Promise<AlertResult> {
   const parsed = alertRefsSchema.safeParse(refs);
-  if (!parsed.success) return { ok: false, error: "notFound" };
+  if (!parsed.success) return { ok: false, error: "unexpected" };
   if (await servePreviewData()) return { ok: true };
 
   const user = await requireUser();
@@ -152,7 +163,9 @@ export async function markAlertsDone(refs: AlertRef[]): Promise<AlertResult> {
     const { error } = await supabase
       .from("alerts")
       .update({ status: "done" })
-      .in("id", ids);
+      .in("id", ids)
+      // One already dismissed in another tab stays dismissed.
+      .eq("status", "pending");
     if (error) {
       console.error("Could not update alerts", user.id, error.code);
       return { ok: false, error: "saveFailed" };
