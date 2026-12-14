@@ -694,7 +694,12 @@
       "mockInterviewCta": "Unlock with Pro",
       "resources": "Resources",
       "resourcesEmpty": "No study resources for {company} yet.",
-      "opensInNewTab": "(opens in a new tab)"
+      "opensInNewTab": "(opens in a new tab)",
+      "removeTitle": "Remove this item?",
+      "removeBody": "“{label}” will be removed from the prep checklist.",
+      "removeConfirm": "Remove",
+      "removing": "Removing…",
+      "removeCancel": "Cancel"
     },
     "log": {
       "title": "Log interview",

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useRef, useState, useTransition } from "react";
 
 import { PrepBar } from "@/components/dashboard/dashboard-card";
+import { ConfirmDelete } from "@/components/shared/confirm-delete";
 import { FormMessage } from "@/components/shared/form-message";
 import { IconButton } from "@/components/shared/icon-button";
 import { useErrorText } from "@/components/shared/use-error-text";
@@ -20,8 +21,8 @@ import {
 import type { ChecklistItem } from "@/server/interviews/queries";
 
 /**
- * Prep checklist of an interview (screen 15). Ticks, adds and removes show
- * at once and roll back if the server refuses them.
+ * Prep checklist of an interview (screen 15). Ticks and adds show at once
+ * and roll back if the server refuses them; removing asks first.
  */
 export function PrepChecklist({
   interviewId,
@@ -33,6 +34,8 @@ export function PrepChecklist({
   const t = useTranslations("interviews.prep");
   const errorText = useErrorText("interviews.errors");
   const inputRef = useRef<HTMLInputElement>(null);
+  // The remove button that opened the confirmation, to get focus back.
+  const removeRef = useRef<HTMLElement>(null);
 
   // Local copy so a change shows at once; a fresh server list replaces it.
   const [items, setItems] = useState(initial);
@@ -43,6 +46,9 @@ export function PrepChecklist({
   }
   const [label, setLabel] = useState("");
   const [error, setError] = useState<string>();
+  // Kept after closing, so the text doesn't blank while the dialog fades.
+  const [toRemove, setToRemove] = useState<ChecklistItem | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [adding, startAdding] = useTransition();
   const [, startTransition] = useTransition();
 
@@ -65,18 +71,14 @@ export function PrepChecklist({
     });
   };
 
-  const remove = (item: ChecklistItem) => {
-    const previous = items;
-    setError(undefined);
-    setItems(items.filter((other) => other.id !== item.id));
-    inputRef.current?.focus();
-    startTransition(async () => {
-      const result = await deleteChecklistItem(item.id);
-      if (!result.ok) {
-        setItems(previous);
-        setError(errorText(result.error));
-      }
-    });
+  /** Confirmed in the dialog: the error stays there if it fails. */
+  const remove = async (item: ChecklistItem) => {
+    const result = await deleteChecklistItem(item.id);
+    if (!result.ok) return errorText(result.error);
+    setItems((list) => list.filter((other) => other.id !== item.id));
+    // Its button is gone: focus goes to the add field.
+    removeRef.current = inputRef.current;
+    return undefined;
   };
 
   const add = (event: FormEvent<HTMLFormElement>) => {
@@ -152,7 +154,12 @@ export function PrepChecklist({
               <IconButton
                 label={t("removeItem", { label: item.label })}
                 className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                onClick={() => remove(item)}
+                onClick={(event) => {
+                  removeRef.current = event.currentTarget;
+                  setError(undefined);
+                  setToRemove(item);
+                  setConfirmOpen(true);
+                }}
               >
                 <X aria-hidden />
               </IconButton>
@@ -182,6 +189,20 @@ export function PrepChecklist({
         </Button>
       </form>
       <FormMessage message={error} />
+
+      <ConfirmDelete
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        returnFocusTo={removeRef}
+        title={t("removeTitle")}
+        description={t("removeBody", { label: toRemove?.label ?? "" })}
+        confirmLabel={t("removeConfirm")}
+        pendingLabel={t("removing")}
+        cancelLabel={t("removeCancel")}
+        onConfirm={() =>
+          toRemove ? remove(toRemove) : Promise.resolve(undefined)
+        }
+      />
     </section>
   );
 }
