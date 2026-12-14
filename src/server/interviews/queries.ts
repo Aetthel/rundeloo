@@ -12,10 +12,10 @@ import { createClient } from "@/lib/supabase/server";
 import { idSchema } from "@/lib/validations/company";
 import { previewDetailExtras } from "@/server/applications/preview-detail";
 import { requireUser } from "@/server/auth/session";
-import { previewChecklist } from "@/server/calendar/queries";
 import { companyLogo } from "@/server/companies/favicon";
 import { previewForLocale } from "@/server/companies/queries";
 import {
+  previewChecklist,
   previewQuestions,
   previewResources,
 } from "@/server/interviews/preview-prep";
@@ -162,6 +162,9 @@ async function fetchPrep(id: string): Promise<Prep | null> {
         .from("question_bank")
         .select("id, question, topic, difficulty, answer_hint")
         .eq("question_type", questionType)
+        // Stable: the same questions on every visit.
+        .order("created_at")
+        .order("id")
         .limit(PRACTICE_QUESTIONS)
     : { data: [], error: null };
   if (questions.error) {
@@ -321,7 +324,8 @@ async function previewPrep(id: string, locale: Locale): Promise<Prep | null> {
         checklist: previewChecklist(interview, n, locale === "es").map(
           (item, i) => ({
             ...item,
-            id: `${interview.id.slice(0, -2)}${String(i).padStart(2, "0")}`,
+            // "c" never appears in sample ids, so no clash with the interview.
+            id: `${interview.id.slice(0, -3)}c${String(i).padStart(2, "0")}`,
             position: i,
             generatedByAi: false,
           }),

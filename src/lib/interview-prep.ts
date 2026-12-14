@@ -34,7 +34,7 @@ export function prepProgress(items: { done: boolean }[]) {
 
 /**
  * Whether an interview can be logged as done: its time has come. One without
- * a date can always be. A cancelled one can be logged at any time.
+ * a date can always be. (Logging it as cancelled has no such limit.)
  */
 export function canMarkDone(scheduledAt: string | null, now: Date): boolean {
   return !scheduledAt || new Date(scheduledAt).getTime() <= now.getTime();
