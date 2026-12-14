@@ -616,12 +616,28 @@ export async function saveInterviewLog(
   // Only for an interview that happened.
   if (log.thankYou && log.status === "done") {
     const t = await getTranslations("interviews.log");
-    const { error: alertError } = await supabase.from("alerts").insert({
-      application_id: application.id,
-      alert_type: "follow_up",
-      message: t("thankYouMessage", { company: application.company.name }),
-      due_at: noonIn(addDays(today, 1), timeZone),
-    });
+    const dueAt = noonIn(addDays(today, 1), timeZone);
+    // Saving the log again (or retrying) must not add a second reminder.
+    const { data: existing, error: findError } = await supabase
+      .from("alerts")
+      .select("id")
+      .eq("application_id", application.id)
+      .eq("alert_type", "follow_up")
+      .eq("status", "pending")
+      .eq("due_at", dueAt)
+      .limit(1);
+    const { error: alertError } = findError
+      ? { error: findError }
+      : existing.length
+        ? { error: null }
+        : await supabase.from("alerts").insert({
+            application_id: application.id,
+            alert_type: "follow_up",
+            message: t("thankYouMessage", {
+              company: application.company.name,
+            }),
+            due_at: dueAt,
+          });
     if (alertError) {
       console.error(
         "Could not add thank-you reminder",
