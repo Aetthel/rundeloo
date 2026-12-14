@@ -12,7 +12,15 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useMemo, useRef, useState, useTransition } from "react";
+import {
+  type KeyboardEvent,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 
 import { CompanyLogo } from "@/components/companies/company-logo";
 import { ConfirmDelete } from "@/components/shared/confirm-delete";
@@ -23,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -36,7 +45,6 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   type AlertItem,
-  AUTO_PREFIX,
   daysFromToday,
   groupAlerts,
   SNOOZE_DAYS,
@@ -49,9 +57,10 @@ import { markAlertsDone, updateAlert } from "@/server/alerts/actions";
 import type { AlertsData } from "@/server/alerts/queries";
 
 const refOf = (item: AlertItem): AlertRef =>
-  item.automatic
-    ? { applicationId: item.app.id }
-    : { id: item.id.replace(AUTO_PREFIX, "") };
+  item.automatic ? { applicationId: item.app.id } : { id: item.id };
+
+const TABS = ["pending", "done"] as const;
+type Tab = (typeof TABS)[number];
 
 /** What a change does to the alert on screen, before the server answers. */
 function changed(
@@ -92,9 +101,28 @@ export function AlertsPanel({
   const t = useTranslations("alerts");
   const errorText = useErrorText("alerts.errors");
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<"pending" | "done">("pending");
+  const [tab, setTab] = useState<Tab>("pending");
   const [confirmAll, setConfirmAll] = useState(false);
   const bellRef = useRef<HTMLButtonElement>(null);
+  const markAllRef = useRef<HTMLButtonElement>(null);
+  // Where focus goes when the confirmation closes: the bell once the
+  // button that opened it is gone, the button itself when cancelled.
+  const confirmReturnRef = useRef<HTMLElement | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({
+    pending: null,
+    done: null,
+  });
+  const id = useId();
+  // Row whose first button gets focus after a change moves the alert away;
+  // "tab" when the list is left empty.
+  const [focusNext, setFocusNext] = useState<string | null>(null);
+  // Said by screen readers after each change (the row just leaves).
+  // The count makes a repeated message ("Marked as done" twice) new text,
+  // so it is read again.
+  const [announcement, setAnnouncementState] = useState({ text: "", n: 0 });
+  const setAnnouncement = (text: string) =>
+    setAnnouncementState((last) => ({ text, n: last.n + 1 }));
   const [error, setError] = useState<string>();
   const [, startTransition] = useTransition();
 
@@ -111,9 +139,35 @@ export function AlertsPanel({
   const groups = groupAlerts(items, now, timeZone);
   const due = [...groups.overdue, ...groups.today];
   const pendingCount = due.length + groups.upcoming.length;
+  const shown = tab === "pending" ? [...due, ...groups.upcoming] : groups.done;
+
+  useEffect(() => {
+    if (!focusNext) return;
+    const frame = requestAnimationFrame(() => {
+      const target =
+        focusNext === "tab"
+          ? tabRefs.current[tab]
+          : panelRef.current?.querySelector<HTMLElement>(
+              `[data-alert-id="${CSS.escape(focusNext)}"] button`,
+            );
+      target?.focus();
+      setFocusNext(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusNext, tab]);
 
   const act = (item: AlertItem, change: AlertChange) => {
     setError(undefined);
+    // The row leaves this list (or moves within it): focus goes to the next
+    // row, or the previous one if it was the last.
+    const index = shown.findIndex((other) => other.id === item.id);
+    const rest = shown.filter((other) => other.id !== item.id);
+    setFocusNext(rest[Math.min(index, rest.length - 1)]?.id ?? "tab");
+    setAnnouncement(
+      change.kind === "snooze"
+        ? t("announce.snoozed", { days: change.days })
+        : t(`announce.${change.kind}`),
+    );
     setItems((list) =>
       list.map((other) =>
         other.id === item.id ? changed(other, change, now, timeZone) : other,
@@ -127,6 +181,7 @@ export function AlertsPanel({
           list.map((other) => (other.id === item.id ? item : other)),
         );
         setError(errorText(result.error));
+        setAnnouncement("");
       }
     });
   };
@@ -142,11 +197,32 @@ export function AlertsPanel({
         ids.has(item.id) ? { ...item, status: "done" } : item,
       ),
     );
+    setAnnouncement(t("announce.allDone", { count: targets.length }));
     // Its button is gone: focus goes back to the bell.
+    confirmReturnRef.current = bellRef.current;
     return undefined;
   };
 
   const badge = due.length;
+
+  /** Tabs pattern: arrows, Home and End move between the two tabs. */
+  const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const index = TABS.indexOf(tab);
+    const next =
+      event.key === "ArrowRight"
+        ? TABS[(index + 1) % TABS.length]
+        : event.key === "ArrowLeft"
+          ? TABS[(index - 1 + TABS.length) % TABS.length]
+          : event.key === "Home"
+            ? TABS[0]
+            : event.key === "End"
+              ? TABS[TABS.length - 1]
+              : null;
+    if (!next) return;
+    event.preventDefault();
+    setTab(next);
+    tabRefs.current[next]?.focus();
+  };
 
   return (
     <Popover
@@ -176,19 +252,29 @@ export function AlertsPanel({
         </Button>
       </PopoverTrigger>
       <PopoverContent
+        ref={panelRef}
         align="end"
-        aria-label={t("title")}
-        className="w-96 max-w-(--radix-popover-content-available-width) gap-0 p-0"
+        aria-labelledby={`${id}-title`}
+        // Never taller than the screen (zoom, landscape): the list scrolls.
+        className="max-h-(--radix-popover-content-available-height) w-96 max-w-(--radix-popover-content-available-width) gap-0 p-0"
       >
+        <p role="status" className="sr-only">
+          {announcement.text}
+          {announcement.n % 2 ? "\u00a0" : ""}
+        </p>
         <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
-          <h2 className="text-sm font-medium">{t("title")}</h2>
+          <h2 id={`${id}-title`} className="text-sm font-medium">
+            {t("title")}
+          </h2>
           {tab === "pending" && due.length > 0 && (
             <Button
+              ref={markAllRef}
               variant="ghost"
               size="sm"
               className="-mr-2 text-muted-foreground"
               onClick={() => {
                 setError(undefined);
+                confirmReturnRef.current = markAllRef.current;
                 setConfirmAll(true);
               }}
             >
@@ -203,14 +289,19 @@ export function AlertsPanel({
           aria-label={t("tabsLabel")}
           className="flex gap-1 border-b px-3 py-2"
         >
-          {(["pending", "done"] as const).map((value) => (
+          {TABS.map((value) => (
             <button
               key={value}
+              ref={(node) => {
+                tabRefs.current[value] = node;
+              }}
               type="button"
               role="tab"
-              id={`alerts-tab-${value}`}
+              id={`${id}-tab-${value}`}
               aria-selected={tab === value}
-              aria-controls="alerts-tabpanel"
+              aria-controls={`${id}-panel`}
+              tabIndex={tab === value ? 0 : -1}
+              onKeyDown={onTabKey}
               onClick={() => setTab(value)}
               className={cn(
                 "rounded-md px-2.5 py-1 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring",
@@ -219,18 +310,22 @@ export function AlertsPanel({
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              {value === "pending"
-                ? t("tabs.pending", { count: pendingCount })
-                : t("tabs.done", { count: groups.done.length })}
+              {/* No count until the alerts are read: 0 would be false. */}
+              {!data || failed
+                ? t(`tabs.${value}Label`)
+                : value === "pending"
+                  ? t("tabs.pending", { count: pendingCount })
+                  : t("tabs.done", { count: groups.done.length })}
             </button>
           ))}
         </div>
 
         <div
           role="tabpanel"
-          id="alerts-tabpanel"
-          aria-labelledby={`alerts-tab-${tab}`}
-          className="max-h-112 scrollbar-none overflow-y-auto"
+          id={`${id}-panel`}
+          aria-labelledby={`${id}-tab-${tab}`}
+          aria-busy={(!data && !failed) || undefined}
+          className="max-h-112 min-h-0 flex-1 scrollbar-none overflow-y-auto"
         >
           {error && (
             <div className="px-4 pt-3">
@@ -238,7 +333,7 @@ export function AlertsPanel({
             </div>
           )}
           {failed ? (
-            <Empty icon={BellOff} text={t("loadFailed")} />
+            <Empty icon={BellOff} text={t("loadFailed")} tone="error" />
           ) : !data ? (
             <div className="grid gap-3 p-4">
               {[0, 1, 2].map((i) => (
@@ -290,7 +385,7 @@ export function AlertsPanel({
       <ConfirmDelete
         open={confirmAll}
         onOpenChange={setConfirmAll}
-        returnFocusTo={bellRef}
+        returnFocusTo={confirmReturnRef}
         tone="default"
         title={t("markAllTitle")}
         description={t("markAllBody", { count: due.length })}
@@ -303,11 +398,26 @@ export function AlertsPanel({
   );
 }
 
-function Empty({ icon: Icon, text }: { icon: typeof Bell; text: string }) {
+/** Compact empty state for the popover; the error one in destructive. */
+function Empty({
+  icon: Icon,
+  text,
+  tone = "muted",
+}: {
+  icon: typeof Bell;
+  text: string;
+  tone?: "muted" | "error";
+}) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
       <span className="flex size-9 items-center justify-center rounded-full bg-muted">
-        <Icon className="size-4 text-muted-foreground" aria-hidden />
+        <Icon
+          className={cn(
+            "size-4",
+            tone === "error" ? "text-destructive" : "text-muted-foreground",
+          )}
+          aria-hidden
+        />
       </span>
       <p className="text-sm text-muted-foreground">{text}</p>
     </div>
@@ -351,6 +461,7 @@ function AlertRowView({
   close,
 }: { item: AlertItem } & RowProps) {
   const t = useTranslations("alerts");
+  const picked = useRef(false);
   const { app } = item;
   const text =
     item.message ||
@@ -378,14 +489,14 @@ function AlertRowView({
               className: "text-destructive",
             }
           : days === 0
-            ? { text: t("when.today"), className: "text-status-interview" }
+            ? { text: t("when.today"), className: "text-foreground" }
             : {
                 text: t("when.inDays", { days }),
                 className: "text-muted-foreground",
               };
 
   return (
-    <li className="flex items-start gap-3 px-4 py-3">
+    <li data-alert-id={item.id} className="flex items-start gap-3 px-4 py-3">
       <CompanyLogo name={app.company.name} logo={app.company.logo} size="xs" />
       <Link
         href={`/applications/${app.id}`}
@@ -420,7 +531,11 @@ function AlertRowView({
             >
               <Check aria-hidden />
             </IconButton>
-            <DropdownMenu>
+            <DropdownMenu
+              onOpenChange={(open) => {
+                if (open) picked.current = false;
+              }}
+            >
               <DropdownMenuTrigger asChild>
                 <IconButton label={t("more", { text })}>
                   <MoreHorizontal aria-hidden />
@@ -436,23 +551,39 @@ function AlertRowView({
                 sideOffset={6}
                 collisionPadding={8}
                 className="w-max whitespace-nowrap"
+                // After a choice the panel moves focus to the next alert;
+                // Escape still returns it to this button.
+                onCloseAutoFocus={(event) => {
+                  if (picked.current) event.preventDefault();
+                }}
               >
-                <DropdownMenuLabel className="font-mono text-2xs tracking-wide text-muted-foreground uppercase">
-                  {t("snooze")}
-                </DropdownMenuLabel>
-                {SNOOZE_DAYS.map((d: SnoozeDays) => (
-                  <DropdownMenuItem
-                    key={d}
-                    onSelect={() => act(item, { kind: "snooze", days: d })}
+                <DropdownMenuGroup aria-labelledby={`${item.id}-snooze`}>
+                  <DropdownMenuLabel
+                    id={`${item.id}-snooze`}
+                    className="font-mono text-2xs tracking-wide text-muted-foreground uppercase"
                   >
-                    <Clock aria-hidden />
-                    {t(`snoozeFor.${d}`)}
-                  </DropdownMenuItem>
-                ))}
+                    {t("snooze")}
+                  </DropdownMenuLabel>
+                  {SNOOZE_DAYS.map((d: SnoozeDays) => (
+                    <DropdownMenuItem
+                      key={d}
+                      onSelect={() => {
+                        picked.current = true;
+                        act(item, { kind: "snooze", days: d });
+                      }}
+                    >
+                      <Clock aria-hidden />
+                      {t(`snoozeFor.${d}`)}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   variant="destructive"
-                  onSelect={() => act(item, { kind: "dismiss" })}
+                  onSelect={() => {
+                    picked.current = true;
+                    act(item, { kind: "dismiss" });
+                  }}
                 >
                   <X aria-hidden />
                   {t("dismiss")}
