@@ -128,7 +128,7 @@ export function PrepChecklist({
                     "flex size-4 shrink-0 items-center justify-center rounded border",
                     item.done
                       ? "border-primary bg-primary text-primary-foreground"
-                      : "border-input",
+                      : "border-muted-foreground",
                   )}
                   aria-hidden
                 >
