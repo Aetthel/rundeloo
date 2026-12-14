@@ -619,7 +619,8 @@
       "labelRequired": "Escribe algo para añadir.",
       "checklistFull": "La checklist está llena. Quita algún punto primero.",
       "notYet": "Esta entrevista aún no ha pasado. Solo puedes marcarla como cancelada.",
-      "logPartlySaved": "El registro se guardó, pero falló el cambio de estado o el recordatorio. Inténtalo de nuevo."
+      "logPartlySaved": "El registro se guardó, pero falló el cambio de estado o el recordatorio. Inténtalo de nuevo.",
+      "resultRequired": "Elige cómo acabó."
     },
     "markCancelled": "Se canceló",
     "noInterviewer": "Sin entrevistador",
@@ -720,7 +721,6 @@
       "save": "Guardar registro",
       "saving": "Guardando…",
       "cancel": "Cancelar",
-      "saved": "Registro guardado.",
       "tipTitle": "Escríbelo en menos de 24 horas",
       "tipBody": "Los detalles se olvidan rápido. Unas líneas hoy te ayudarán en la siguiente ronda y en otros procesos.",
       "prepRecap": "Tu preparación",

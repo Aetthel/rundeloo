@@ -619,7 +619,8 @@
       "labelRequired": "Write something to add.",
       "checklistFull": "The checklist is full. Remove an item first.",
       "notYet": "This interview hasn't happened yet. You can only mark it as cancelled.",
-      "logPartlySaved": "The log was saved, but the status change or the reminder failed. Try again."
+      "logPartlySaved": "The log was saved, but the status change or the reminder failed. Try again.",
+      "resultRequired": "Choose how it ended."
     },
     "markCancelled": "It was cancelled",
     "noInterviewer": "Interviewer unknown",
@@ -720,7 +721,6 @@
       "save": "Save log",
       "saving": "Saving…",
       "cancel": "Cancel",
-      "saved": "Log saved.",
       "tipTitle": "Write it within 24 hours",
       "tipBody": "Details fade fast. A few lines today will help you in the next round and in other processes.",
       "prepRecap": "Your prep",

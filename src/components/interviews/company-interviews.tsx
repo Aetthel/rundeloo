@@ -68,7 +68,7 @@ export async function CompanyInterviews({
               <li key={item.id}>
                 <Link
                   href={`/interviews/${item.id}/${ahead ? "prep" : "log"}`}
-                  className="flex items-center gap-3 px-3 py-2.5 outline-none hover:bg-foreground/[0.03] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+                  className="flex items-center gap-3 px-3 py-2.5 outline-none hover:bg-foreground/[0.03] focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset"
                 >
                   <span className="grid w-10 shrink-0 justify-items-center rounded-lg border py-1 leading-none">
                     {at ? (
