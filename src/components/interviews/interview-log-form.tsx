@@ -183,8 +183,9 @@ export function InterviewLogForm({
               >
                 <SelectValue />
               </SelectTrigger>
-              {/* Opens below the field like every other select, not over the chosen option. */}
-              <SelectContent {...MENU} side="bottom">
+              {/* Always below the field, never flipped up: when there's little
+                  room, the list gets shorter and scrolls. */}
+              <SelectContent {...MENU} side="bottom" avoidCollisions={false}>
                 <SelectItem value={KEEP}>
                   {t("keepStatus", { status: tStatus(applicationStatus) })}
                 </SelectItem>
