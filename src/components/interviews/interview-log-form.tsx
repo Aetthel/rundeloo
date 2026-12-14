@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useState } from "react";
 
+import { MENU } from "@/components/applications/shared";
 import { FieldShell, FormTextarea } from "@/components/shared/form-field";
 import { FormMessage } from "@/components/shared/form-message";
 import { SubmitButton } from "@/components/shared/submit-button";
@@ -182,7 +183,8 @@ export function InterviewLogForm({
               >
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              {/* Opens below the field like every other select, not over the chosen option. */}
+              <SelectContent {...MENU} side="bottom">
                 <SelectItem value={KEEP}>
                   {t("keepStatus", { status: tStatus(applicationStatus) })}
                 </SelectItem>
