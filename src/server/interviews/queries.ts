@@ -8,6 +8,11 @@ import { isLocale, type Locale } from "@/i18n/config";
 import type { ApplicationStatus } from "@/lib/constants";
 import { PRACTICE_QUESTIONS, questionTypeFor } from "@/lib/interview-prep";
 import { noteExcerpt } from "@/lib/notes";
+import {
+  type BankQuestion,
+  localizedQuestion,
+  QUESTION_COLUMNS,
+} from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 import { idSchema } from "@/lib/validations/company";
 import { previewDetailExtras } from "@/server/applications/preview-detail";
@@ -16,11 +21,11 @@ import { companyLogo } from "@/server/companies/favicon";
 import { previewForLocale } from "@/server/companies/queries";
 import {
   previewChecklist,
-  previewQuestions,
   previewResources,
 } from "@/server/interviews/preview-prep";
 import { loadNotes } from "@/server/notes/queries";
 import { servePreviewData } from "@/server/preview";
+import { previewQuestions } from "@/server/questions/preview";
 import type { Database } from "@/types/database";
 
 type Enums = Database["public"]["Enums"];
@@ -31,14 +36,6 @@ export type ChecklistItem = {
   done: boolean;
   position: number;
   generatedByAi: boolean;
-};
-
-export type PracticeQuestion = {
-  id: string;
-  question: string;
-  topic: string | null;
-  difficulty: Enums["difficulty_level"] | null;
-  answerHint: string | null;
 };
 
 export type StudyResource = {
@@ -96,7 +93,7 @@ export type InterviewPrep = {
   /** Latest edited first. */
   notes: InterviewNoteItem[];
   /** From the question bank, of the type that trains for this interview. */
-  questions: PracticeQuestion[];
+  questions: BankQuestion[];
   /** The company's study resources. */
   resources: StudyResource[];
   /** The company's other interviews, latest first, at most COMPANY_INTERVIEWS. */
@@ -119,9 +116,10 @@ type Prep = Omit<InterviewPrep, "application"> & {
 export const getInterviewPrep = cache(
   async (id: string): Promise<InterviewPrep | null> => {
     const locale = await getLocale();
+    const language = isLocale(locale) ? locale : "en";
     const prep = (await servePreviewData())
-      ? await previewPrep(id, isLocale(locale) ? locale : "en")
-      : await fetchPrep(id);
+      ? await previewPrep(id, language)
+      : await fetchPrep(id, language);
     if (!prep) return null;
     const { website, ...company } = prep.application.company;
     return {
@@ -143,7 +141,7 @@ export async function loadInterviewOr404(params: Promise<{ id: string }>) {
   return prep;
 }
 
-async function fetchPrep(id: string): Promise<Prep | null> {
+async function fetchPrep(id: string, locale: Locale): Promise<Prep | null> {
   await requireUser();
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -160,7 +158,7 @@ async function fetchPrep(id: string): Promise<Prep | null> {
   const questions = questionType
     ? await supabase
         .from("question_bank")
-        .select("id, question, topic, difficulty, answer_hint")
+        .select(QUESTION_COLUMNS)
         .eq("question_type", questionType)
         // Stable: the same questions on every visit.
         .order("created_at")
@@ -223,13 +221,7 @@ async function fetchPrep(id: string): Promise<Prep | null> {
         excerpt: noteExcerpt(note.content),
         updatedAt: note.updated_at,
       })),
-    questions: questions.data.map((row) => ({
-      id: row.id,
-      question: row.question,
-      topic: row.topic,
-      difficulty: row.difficulty,
-      answerHint: row.answer_hint,
-    })),
+    questions: questions.data.map((row) => localizedQuestion(row, locale)),
     resources: resources.map((row) => ({
       id: row.id,
       title: row.title,
@@ -337,7 +329,9 @@ async function previewPrep(id: string, locale: Locale): Promise<Prep | null> {
           updatedAt: note.updatedAt,
         })),
         questions: questionType
-          ? previewQuestions(questionType, locale).slice(0, PRACTICE_QUESTIONS)
+          ? previewQuestions(locale)
+              .filter((question) => question.type === questionType)
+              .slice(0, PRACTICE_QUESTIONS)
           : [],
         resources: previewResources(locale),
         companyInterviews: others.slice(0, COMPANY_INTERVIEWS),
