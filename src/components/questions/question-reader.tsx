@@ -1,6 +1,11 @@
 "use client";
 
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Lightbulb,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 
@@ -57,12 +62,8 @@ export function QuestionReader({
   const details = (question: BankQuestion) => (
     <>
       {question.answerHint && (
-        <div className="grid gap-2">
-          <p className="text-sm font-medium">{t("hint")}</p>
-          <p className="max-w-prose text-base leading-relaxed text-muted-foreground">
-            {question.answerHint}
-          </p>
-        </div>
+        // Hidden again in every question.
+        <AnswerHint key={`hint-${question.id}`} hint={question.answerHint} />
       )}
       <div className="flex flex-wrap items-center gap-2">
         <AddToPrep
@@ -162,7 +163,7 @@ export function QuestionReader({
       {!narrow && (
         <article
           aria-labelledby={`${id}-title`}
-          className="hidden min-h-96 flex-col gap-8 rounded-xl border surface p-8 lg:sticky lg:top-20 lg:flex"
+          className="hidden min-h-112 flex-col gap-8 rounded-xl border surface p-8 lg:sticky lg:top-20 lg:flex"
         >
           <div className="grid gap-3">
             <p className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
@@ -219,6 +220,36 @@ export function QuestionReader({
             </Button>
           </div>
         </article>
+      )}
+    </div>
+  );
+}
+
+/** The hint waits behind a button, so the user thinks of an answer first. */
+function AnswerHint({ hint }: { hint: string }) {
+  const t = useTranslations("questions");
+  const id = useId();
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="grid justify-items-start gap-2">
+      <Button
+        variant="ghost"
+        size="sm"
+        className="-ml-2.5 h-9 text-muted-foreground sm:h-7"
+        aria-expanded={shown}
+        aria-controls={shown ? id : undefined}
+        onClick={() => setShown(!shown)}
+      >
+        <Lightbulb aria-hidden />
+        {shown ? t("hideHint") : t("showHint")}
+      </Button>
+      {shown && (
+        <p
+          id={id}
+          className="max-w-prose text-base leading-relaxed text-muted-foreground"
+        >
+          {hint}
+        </p>
       )}
     </div>
   );

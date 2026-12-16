@@ -1102,7 +1102,6 @@
       "allApplications": "Todas las candidaturas"
     },
     "count": "{count, plural, one {# pregunta} other {# preguntas}}",
-    "hint": "Pista para responder",
     "noResults": "Ninguna pregunta coincide. Prueba con otra búsqueda o candidatura.",
     "emptyTitle": "Aún no hay preguntas",
     "emptyBody": "Estamos preparando el banco de preguntas. Vuelve pronto.",
@@ -1130,6 +1129,8 @@
     "noDifficulty": "Otras preguntas",
     "previous": "Anterior",
     "next": "Siguiente",
-    "position": "{current} de {total}"
+    "position": "{current} de {total}",
+    "showHint": "Ver pista",
+    "hideHint": "Ocultar pista"
   }
 }

@@ -1102,7 +1102,6 @@
       "allApplications": "All applications"
     },
     "count": "{count, plural, one {# question} other {# questions}}",
-    "hint": "Answer hint",
     "noResults": "No questions match. Try another search or application.",
     "emptyTitle": "No questions yet",
     "emptyBody": "The question bank is being prepared. Come back soon.",
@@ -1130,6 +1129,8 @@
     "noDifficulty": "Other questions",
     "previous": "Previous",
     "next": "Next",
-    "position": "{current} of {total}"
+    "position": "{current} of {total}",
+    "showHint": "Show hint",
+    "hideHint": "Hide hint"
   }
 }
