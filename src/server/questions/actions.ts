@@ -63,13 +63,14 @@ export async function addQuestionToPrep(
 
   // Added already (another tab, a double click): nothing left to do.
   const labels = interview.data.checklist_items.map((item) => item.label);
-  if (isInChecklist(question.data, labels)) return { ok: true };
+  if (isInChecklist(question.data, labels)) {
+    revalidatePath("/questions");
+    return { ok: true };
+  }
 
   const result = await addChecklistItem(
     interviewId,
     localizedQuestion(question.data, isLocale(locale) ? locale : "en").question,
   );
-  if (!result.ok) return result;
-  revalidatePath("/questions");
-  return { ok: true };
+  return result.ok ? { ok: true } : result;
 }
