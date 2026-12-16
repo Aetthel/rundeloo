@@ -1,0 +1,1022 @@
+[
+  {
+    "id": "00000000-0000-4000-b000-000000000001",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "React",
+      "es": "React"
+    },
+    "question": {
+      "en": "How would you find what makes a React page re-render too often?",
+      "es": "¿Cómo encontrarías qué hace que una página de React se renderice de más?"
+    },
+    "hint": {
+      "en": "React DevTools profiler, unstable props (new objects, inline functions), context splits, memo where it pays.",
+      "es": "Profiler de React DevTools, props inestables (objetos nuevos, funciones inline), dividir contextos, memo donde compense."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000002",
+    "type": "technical",
+    "difficulty": "easy",
+    "topic": {
+      "en": "JavaScript",
+      "es": "JavaScript"
+    },
+    "question": {
+      "en": "What is the difference between a Promise and async/await?",
+      "es": "¿Qué diferencia hay entre una Promise y async/await?"
+    },
+    "hint": {
+      "en": "Same mechanism: async/await is syntax over promises. Mention error handling with try/catch and running in parallel with Promise.all.",
+      "es": "Es el mismo mecanismo: async/await es sintaxis sobre promesas. Menciona los errores con try/catch y ejecutar en paralelo con Promise.all."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000003",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Testing",
+      "es": "Testing"
+    },
+    "question": {
+      "en": "How do you test a component that fetches data?",
+      "es": "¿Cómo pruebas un componente que pide datos?"
+    },
+    "hint": {
+      "en": "Mock the network, not the component. Test the loading, error and success states as the user sees them.",
+      "es": "Simula la red, no el componente. Prueba los estados de carga, error y éxito tal como los ve el usuario."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000004",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Databases",
+      "es": "Bases de datos"
+    },
+    "question": {
+      "en": "What does a database index do, and when does it hurt?",
+      "es": "¿Qué hace un índice en una base de datos y cuándo perjudica?"
+    },
+    "hint": {
+      "en": "It trades extra writes and storage for faster reads. Say how you'd check it's used (EXPLAIN) and why column order matters in a composite index.",
+      "es": "Cambia más escritura y espacio por lecturas más rápidas. Di cómo comprobarías que se usa (EXPLAIN) y por qué importa el orden de columnas en un índice compuesto."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000005",
+    "type": "technical",
+    "difficulty": "easy",
+    "topic": {
+      "en": "APIs",
+      "es": "APIs"
+    },
+    "question": {
+      "en": "What happens between typing a URL and seeing the page?",
+      "es": "¿Qué pasa desde que escribes una URL hasta que ves la página?"
+    },
+    "hint": {
+      "en": "DNS, TCP and TLS, the HTTP request, the response, parsing HTML, loading CSS and JS, layout and paint. Go deeper on the part you know best.",
+      "es": "DNS, TCP y TLS, la petición HTTP, la respuesta, leer el HTML, cargar CSS y JS, layout y pintado. Profundiza en la parte que mejor conozcas."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000006",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "JavaScript",
+      "es": "JavaScript"
+    },
+    "question": {
+      "en": "What is a closure, and where have you used one?",
+      "es": "¿Qué es un closure y dónde has usado uno?"
+    },
+    "hint": {
+      "en": "A function that keeps access to the variables of the scope where it was created. Give a real case: a debounce, an event handler, a factory.",
+      "es": "Una función que conserva el acceso a las variables del ámbito donde se creó. Da un caso real: un debounce, un manejador de eventos, una factoría."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000007",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "JavaScript",
+      "es": "JavaScript"
+    },
+    "question": {
+      "en": "Explain the event loop: what runs first, a promise callback or a setTimeout?",
+      "es": "Explica el event loop: ¿qué se ejecuta antes, el callback de una promesa o un setTimeout?"
+    },
+    "hint": {
+      "en": "The current code finishes, then all microtasks (promises), then the next task (timers). Mention that long tasks block the page.",
+      "es": "Termina el código actual, después todas las microtareas (promesas) y luego la siguiente tarea (timers). Menciona que las tareas largas bloquean la página."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000008",
+    "type": "technical",
+    "difficulty": "easy",
+    "topic": {
+      "en": "JavaScript",
+      "es": "JavaScript"
+    },
+    "question": {
+      "en": "What is the difference between == and === in JavaScript?",
+      "es": "¿Qué diferencia hay entre == y === en JavaScript?"
+    },
+    "hint": {
+      "en": "=== compares without converting types. Name one surprising conversion, and the one common use of ==: checking null and undefined together.",
+      "es": "=== compara sin convertir tipos. Nombra una conversión sorprendente y el uso habitual de ==: comprobar null y undefined a la vez."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000009",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "JavaScript",
+      "es": "JavaScript"
+    },
+    "question": {
+      "en": "How would you write a debounce function, and when would you use it?",
+      "es": "¿Cómo escribirías una función debounce y cuándo la usarías?"
+    },
+    "hint": {
+      "en": "Keep a timer in a closure, clear it on every call and run after the pause. Use it for search boxes or autosave. Compare it with throttle.",
+      "es": "Guarda un timer en un closure, límpialo en cada llamada y ejecuta tras la pausa. Sirve para buscadores o autoguardado. Compáralo con throttle."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000010",
+    "type": "technical",
+    "difficulty": "easy",
+    "topic": {
+      "en": "TypeScript",
+      "es": "TypeScript"
+    },
+    "question": {
+      "en": "When do you use a type and when an interface in TypeScript?",
+      "es": "¿Cuándo usas type y cuándo interface en TypeScript?"
+    },
+    "hint": {
+      "en": "They overlap for objects. Interfaces can be extended and merged; types also cover unions and mapped types. Consistency in the team matters most.",
+      "es": "Se solapan para objetos. Las interfaces se extienden y se fusionan; los types cubren también uniones y tipos mapeados. Lo importante es ser coherente en el equipo."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000011",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "TypeScript",
+      "es": "TypeScript"
+    },
+    "question": {
+      "en": "What is the difference between any and unknown?",
+      "es": "¿Qué diferencia hay entre any y unknown?"
+    },
+    "hint": {
+      "en": "any turns the checker off; unknown makes you narrow before using the value. Good example: data that comes from an API or a catch block.",
+      "es": "any apaga las comprobaciones; unknown te obliga a acotar el tipo antes de usarlo. Buen ejemplo: datos de una API o de un bloque catch."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000012",
+    "type": "technical",
+    "difficulty": "hard",
+    "topic": {
+      "en": "TypeScript",
+      "es": "TypeScript"
+    },
+    "question": {
+      "en": "How would you model a request that can be loading, failed or done in TypeScript?",
+      "es": "¿Cómo modelarías en TypeScript una petición que puede estar cargando, fallida o terminada?"
+    },
+    "hint": {
+      "en": "A discriminated union with a status field, so data only exists when done. Show an exhaustive switch that fails to compile if a case is missing.",
+      "es": "Una unión discriminada con un campo status, para que los datos solo existan al terminar. Enseña un switch exhaustivo que no compile si falta un caso."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000013",
+    "type": "technical",
+    "difficulty": "easy",
+    "topic": {
+      "en": "React",
+      "es": "React"
+    },
+    "question": {
+      "en": "What is the difference between props and state?",
+      "es": "¿Qué diferencia hay entre props y estado?"
+    },
+    "hint": {
+      "en": "Props come from the parent and are read-only; state belongs to the component and changes over time. Mention lifting state up when two components share it.",
+      "es": "Las props vienen del padre y son de solo lectura; el estado es del componente y cambia con el tiempo. Menciona subir el estado cuando lo comparten dos componentes."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000014",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "React",
+      "es": "React"
+    },
+    "question": {
+      "en": "When do you need useEffect, and when don't you?",
+      "es": "¿Cuándo necesitas useEffect y cuándo no?"
+    },
+    "hint": {
+      "en": "It syncs with something outside React: a subscription, a timer, the DOM. Values you can compute while rendering don't need it. Mention the cleanup function.",
+      "es": "Sincroniza con algo externo a React: una suscripción, un timer, el DOM. Lo que puedes calcular al renderizar no lo necesita. Menciona la función de limpieza."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000015",
+    "type": "technical",
+    "difficulty": "easy",
+    "topic": {
+      "en": "React",
+      "es": "React"
+    },
+    "question": {
+      "en": "Why does React need keys in a list, and why can the index be a bad one?",
+      "es": "¿Por qué React necesita keys en una lista y por qué el índice puede ser mala opción?"
+    },
+    "hint": {
+      "en": "Keys tell React which item is which between renders. With the index, reordering or deleting can mix up state and inputs.",
+      "es": "Las keys le dicen a React qué elemento es cuál entre renders. Con el índice, reordenar o borrar puede mezclar el estado y los inputs."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000016",
+    "type": "technical",
+    "difficulty": "hard",
+    "topic": {
+      "en": "React",
+      "es": "React"
+    },
+    "question": {
+      "en": "What are Server Components, and what can't they do?",
+      "es": "¿Qué son los Server Components y qué no pueden hacer?"
+    },
+    "hint": {
+      "en": "They run only on the server and send no JavaScript, so they can read data directly. No state, effects or event handlers: those go in Client Components.",
+      "es": "Se ejecutan solo en el servidor y no envían JavaScript, así que pueden leer datos directamente. Sin estado, efectos ni eventos: eso va en Client Components."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000017",
+    "type": "technical",
+    "difficulty": "easy",
+    "topic": {
+      "en": "CSS",
+      "es": "CSS"
+    },
+    "question": {
+      "en": "Explain how CSS specificity works.",
+      "es": "Explica cómo funciona la especificidad en CSS."
+    },
+    "hint": {
+      "en": "Inline, ids, classes and attributes, elements. Ties go to the last rule. Layers and :where() change the game.",
+      "es": "Inline, ids, clases y atributos, elementos. En empate gana la última regla. Las capas y :where() cambian las reglas."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000018",
+    "type": "technical",
+    "difficulty": "easy",
+    "topic": {
+      "en": "CSS",
+      "es": "CSS"
+    },
+    "question": {
+      "en": "When would you use flexbox and when grid?",
+      "es": "¿Cuándo usarías flexbox y cuándo grid?"
+    },
+    "hint": {
+      "en": "Flexbox lays out one direction and adapts to its content; grid controls rows and columns at once. They work well together.",
+      "es": "Flexbox distribuye en una dirección y se adapta al contenido; grid controla filas y columnas a la vez. Funcionan bien juntos."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000019",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Accessibility",
+      "es": "Accesibilidad"
+    },
+    "question": {
+      "en": "How do you make a custom dropdown accessible?",
+      "es": "¿Cómo haces accesible un desplegable personalizado?"
+    },
+    "hint": {
+      "en": "Start by asking if a native select is enough. If not: roles, focus, arrow keys, Escape, a label, and a test with the keyboard and a screen reader.",
+      "es": "Empieza por preguntarte si basta un select nativo. Si no: roles, foco, flechas, Escape, una etiqueta y probarlo con teclado y lector de pantalla."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000020",
+    "type": "technical",
+    "difficulty": "easy",
+    "topic": {
+      "en": "Accessibility",
+      "es": "Accesibilidad"
+    },
+    "question": {
+      "en": "Why does semantic HTML matter?",
+      "es": "¿Por qué importa el HTML semántico?"
+    },
+    "hint": {
+      "en": "Real buttons, links and headings bring keyboard support and meaning for free. Compare a button with a clickable div.",
+      "es": "Los botones, enlaces y encabezados reales traen soporte de teclado y significado gratis. Compara un button con un div clicable."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000021",
+    "type": "technical",
+    "difficulty": "hard",
+    "topic": {
+      "en": "Performance",
+      "es": "Rendimiento"
+    },
+    "question": {
+      "en": "How would you make a slow list of 10,000 rows fast?",
+      "es": "¿Cómo harías rápida una lista lenta de 10.000 filas?"
+    },
+    "hint": {
+      "en": "Measure first. Then pagination or virtualization, stable keys and moving filtering off the main render.",
+      "es": "Primero mide. Después paginación o virtualización, keys estables y sacar el filtrado del render principal."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000022",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Performance",
+      "es": "Rendimiento"
+    },
+    "question": {
+      "en": "A page takes five seconds to load. Where do you start?",
+      "es": "Una página tarda cinco segundos en cargar. ¿Por dónde empiezas?"
+    },
+    "hint": {
+      "en": "With data: the network tab and Lighthouse. Split server time from download and JavaScript time, then fix the biggest one (images, bundle, slow query).",
+      "es": "Por los datos: la pestaña de red y Lighthouse. Separa el tiempo de servidor, el de descarga y el de JavaScript, y arregla el mayor (imágenes, bundle, consulta lenta)."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000023",
+    "type": "technical",
+    "difficulty": "easy",
+    "topic": {
+      "en": "APIs",
+      "es": "APIs"
+    },
+    "question": {
+      "en": "What makes an API RESTful? Give an example of good endpoints.",
+      "es": "¿Qué hace que una API sea REST? Da un ejemplo de buenos endpoints."
+    },
+    "hint": {
+      "en": "Resources as nouns, HTTP verbs for the action, meaningful status codes, no session on the server. Sketch the endpoints of something you built.",
+      "es": "Recursos como sustantivos, verbos HTTP para la acción, códigos de estado con sentido y sin sesión en el servidor. Esboza los endpoints de algo que hayas hecho."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000024",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "APIs",
+      "es": "APIs"
+    },
+    "question": {
+      "en": "What is the difference between PUT, PATCH and POST?",
+      "es": "¿Qué diferencia hay entre PUT, PATCH y POST?"
+    },
+    "hint": {
+      "en": "POST creates, PUT replaces, PATCH changes part. Explain idempotency: repeating a PUT leaves the same result, repeating a POST may create two.",
+      "es": "POST crea, PUT reemplaza, PATCH cambia una parte. Explica la idempotencia: repetir un PUT deja el mismo resultado, repetir un POST puede crear dos."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000025",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Databases",
+      "es": "Bases de datos"
+    },
+    "question": {
+      "en": "When would you choose a relational database over a document one?",
+      "es": "¿Cuándo elegirías una base de datos relacional y no una documental?"
+    },
+    "hint": {
+      "en": "Relations, transactions and queries you can't predict favor relational. Documents fit data read as a whole. Say what you'd pick by default and why.",
+      "es": "Las relaciones, las transacciones y las consultas que no puedes prever favorecen la relacional. Los documentos encajan con datos que se leen enteros. Di cuál elegirías por defecto y por qué."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000026",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Databases",
+      "es": "Bases de datos"
+    },
+    "question": {
+      "en": "What is the N+1 query problem, and how do you fix it?",
+      "es": "¿Qué es el problema de las consultas N+1 y cómo lo arreglas?"
+    },
+    "hint": {
+      "en": "One query for the list and one more per row. Fix it with a join or a single query by ids. Say how you'd notice it: query logs.",
+      "es": "Una consulta para la lista y otra más por fila. Se arregla con un join o una sola consulta por ids. Di cómo lo detectarías: el registro de consultas."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000027",
+    "type": "technical",
+    "difficulty": "hard",
+    "topic": {
+      "en": "Databases",
+      "es": "Bases de datos"
+    },
+    "question": {
+      "en": "Two users buy the last item at the same time. How do you avoid selling it twice?",
+      "es": "Dos usuarios compran la última unidad a la vez. ¿Cómo evitas venderla dos veces?"
+    },
+    "hint": {
+      "en": "Let the database decide: an update with the stock condition, or a transaction that locks the row. Checking in the app first is not enough.",
+      "es": "Que decida la base de datos: un update con la condición de stock, o una transacción que bloquee la fila. Comprobarlo antes en la aplicación no basta."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000028",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Security",
+      "es": "Seguridad"
+    },
+    "question": {
+      "en": "What is an XSS attack, and how do you prevent it?",
+      "es": "¿Qué es un ataque XSS y cómo lo evitas?"
+    },
+    "hint": {
+      "en": "Someone gets their script to run in your page. Escape output (React does it by default), sanitize any raw HTML and add a content security policy.",
+      "es": "Alguien consigue ejecutar su script en tu página. Escapa la salida (React lo hace por defecto), sanea el HTML sin procesar y añade una política de seguridad de contenido."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000029",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Security",
+      "es": "Seguridad"
+    },
+    "question": {
+      "en": "What is the difference between authentication and authorization?",
+      "es": "¿Qué diferencia hay entre autenticación y autorización?"
+    },
+    "hint": {
+      "en": "Who you are versus what you may do. Both are checked on the server on every request; hiding a button protects nothing.",
+      "es": "Quién eres frente a qué puedes hacer. Ambas se comprueban en el servidor en cada petición; ocultar un botón no protege nada."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000030",
+    "type": "technical",
+    "difficulty": "easy",
+    "topic": {
+      "en": "Git",
+      "es": "Git"
+    },
+    "question": {
+      "en": "What is the difference between merge and rebase?",
+      "es": "¿Qué diferencia hay entre merge y rebase?"
+    },
+    "hint": {
+      "en": "Merge keeps both histories with a merge commit; rebase replays your commits on top. Don't rebase a branch others are working on.",
+      "es": "Merge conserva ambos historiales con un commit de fusión; rebase reaplica tus commits encima. No hagas rebase de una rama en la que trabajan otros."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000031",
+    "type": "behavioral",
+    "difficulty": "easy",
+    "topic": {
+      "en": "Motivation",
+      "es": "Motivación"
+    },
+    "question": {
+      "en": "Tell me about yourself.",
+      "es": "Háblame de ti."
+    },
+    "hint": {
+      "en": "Two minutes: what you do now, one or two things you've built, and why this role comes next. It's not your résumé read aloud.",
+      "es": "Dos minutos: qué haces ahora, una o dos cosas que has construido y por qué este puesto es el siguiente paso. No es leer el CV en voz alta."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000032",
+    "type": "behavioral",
+    "difficulty": "easy",
+    "topic": {
+      "en": "Motivation",
+      "es": "Motivación"
+    },
+    "question": {
+      "en": "Why do you want to work here?",
+      "es": "¿Por qué quieres trabajar aquí?"
+    },
+    "hint": {
+      "en": "Connect something specific about their product or team to what you want to learn.",
+      "es": "Une algo concreto de su producto o equipo con lo que quieres aprender."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000033",
+    "type": "behavioral",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Ownership",
+      "es": "Responsabilidad"
+    },
+    "question": {
+      "en": "Tell me about a project you are proud of.",
+      "es": "Háblame de un proyecto que te enorgullezca."
+    },
+    "hint": {
+      "en": "Say what you owned, one hard decision and the result in numbers if you have them.",
+      "es": "Di de qué te encargaste, una decisión difícil y el resultado, con cifras si las tienes."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000034",
+    "type": "behavioral",
+    "difficulty": "easy",
+    "topic": {
+      "en": "Teamwork",
+      "es": "Trabajo en equipo"
+    },
+    "question": {
+      "en": "Tell me about a time you disagreed with a teammate.",
+      "es": "Cuéntame una vez que no estuviste de acuerdo con alguien de tu equipo."
+    },
+    "hint": {
+      "en": "Use STAR. Show how you listened and what you agreed on, not who was right.",
+      "es": "Usa STAR. Enseña cómo escuchaste y qué acordasteis, no quién tenía razón."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000035",
+    "type": "behavioral",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Growth",
+      "es": "Crecimiento"
+    },
+    "question": {
+      "en": "Describe a mistake you made and what you learned.",
+      "es": "Describe un error que cometiste y qué aprendiste."
+    },
+    "hint": {
+      "en": "Pick a real one with low stakes. Spend most of the answer on the fix and the habit it left.",
+      "es": "Elige uno real y de poco riesgo. Dedica casi toda la respuesta al arreglo y al hábito que te dejó."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000036",
+    "type": "behavioral",
+    "difficulty": "easy",
+    "topic": {
+      "en": "Growth",
+      "es": "Crecimiento"
+    },
+    "question": {
+      "en": "What is your biggest weakness?",
+      "es": "¿Cuál es tu mayor debilidad?"
+    },
+    "hint": {
+      "en": "A real one that isn't central to the job, plus what you're already doing about it. Avoid \"I'm a perfectionist\".",
+      "es": "Una real que no sea clave para el puesto, y lo que ya haces para mejorarla. Evita el «soy perfeccionista»."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000037",
+    "type": "behavioral",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Growth",
+      "es": "Crecimiento"
+    },
+    "question": {
+      "en": "Tell me about feedback that was hard to hear.",
+      "es": "Háblame de una crítica que te costó escuchar."
+    },
+    "hint": {
+      "en": "What they said, what you changed and how you know it worked. Show you asked questions instead of defending yourself.",
+      "es": "Qué te dijeron, qué cambiaste y cómo sabes que funcionó. Enseña que preguntaste en vez de defenderte."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000038",
+    "type": "behavioral",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Growth",
+      "es": "Crecimiento"
+    },
+    "question": {
+      "en": "How do you learn a technology you've never used?",
+      "es": "¿Cómo aprendes una tecnología que nunca has usado?"
+    },
+    "hint": {
+      "en": "Give one recent example: the docs, a small project, what you shipped with it. Say how long it took.",
+      "es": "Da un ejemplo reciente: la documentación, un proyecto pequeño, qué publicaste con ella. Di cuánto tardaste."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000039",
+    "type": "behavioral",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Ownership",
+      "es": "Responsabilidad"
+    },
+    "question": {
+      "en": "Tell me about a deadline you were going to miss.",
+      "es": "Háblame de una fecha de entrega a la que no ibas a llegar."
+    },
+    "hint": {
+      "en": "The point is when you raised it and what you proposed: less scope, help or a new date. Early beats heroic.",
+      "es": "Lo importante es cuándo avisaste y qué propusiste: menos alcance, ayuda u otra fecha. Mejor pronto que heroico."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000040",
+    "type": "behavioral",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Ownership",
+      "es": "Responsabilidad"
+    },
+    "question": {
+      "en": "Tell me about something you improved without being asked.",
+      "es": "Háblame de algo que mejoraste sin que te lo pidieran."
+    },
+    "hint": {
+      "en": "A small thing counts: a slow test, unclear docs. Say why it mattered and how you checked it was worth the time.",
+      "es": "Cuenta algo pequeño: un test lento, documentación confusa. Di por qué importaba y cómo comprobaste que merecía la pena."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000041",
+    "type": "behavioral",
+    "difficulty": "hard",
+    "topic": {
+      "en": "Ownership",
+      "es": "Responsabilidad"
+    },
+    "question": {
+      "en": "Describe a decision you made with incomplete information.",
+      "es": "Describe una decisión que tomaste con información incompleta."
+    },
+    "hint": {
+      "en": "What you knew, what you assumed, how you kept it reversible and what you'd check sooner next time.",
+      "es": "Qué sabías, qué diste por supuesto, cómo la hiciste reversible y qué comprobarías antes la próxima vez."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000042",
+    "type": "behavioral",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Teamwork",
+      "es": "Trabajo en equipo"
+    },
+    "question": {
+      "en": "Tell me about a time you helped a teammate who was stuck.",
+      "es": "Cuéntame una vez que ayudaste a alguien de tu equipo que estaba atascado."
+    },
+    "hint": {
+      "en": "Show how you helped them get there instead of doing it for them, and what changed afterwards.",
+      "es": "Enseña cómo le ayudaste a llegar en vez de hacerlo tú, y qué cambió después."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000043",
+    "type": "behavioral",
+    "difficulty": "hard",
+    "topic": {
+      "en": "Teamwork",
+      "es": "Trabajo en equipo"
+    },
+    "question": {
+      "en": "Tell me about working with someone difficult.",
+      "es": "Háblame de trabajar con una persona difícil."
+    },
+    "hint": {
+      "en": "Describe behavior, not personality. What you tried first, what worked, and how the work got done.",
+      "es": "Describe comportamientos, no personalidades. Qué probaste primero, qué funcionó y cómo salió el trabajo adelante."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000044",
+    "type": "behavioral",
+    "difficulty": "easy",
+    "topic": {
+      "en": "Teamwork",
+      "es": "Trabajo en equipo"
+    },
+    "question": {
+      "en": "What do you do when you're stuck on a task?",
+      "es": "¿Qué haces cuando te atascas con una tarea?"
+    },
+    "hint": {
+      "en": "Say how long you try alone, what you write down, and how you ask: what you want, what you tried, what you think is wrong.",
+      "es": "Di cuánto lo intentas por tu cuenta, qué apuntas y cómo preguntas: qué quieres lograr, qué has probado y qué crees que falla."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000045",
+    "type": "behavioral",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Communication",
+      "es": "Comunicación"
+    },
+    "question": {
+      "en": "How would you explain an API to someone who isn't technical?",
+      "es": "¿Cómo le explicarías qué es una API a alguien sin perfil técnico?"
+    },
+    "hint": {
+      "en": "One everyday comparison, no jargon, and check they followed. They're testing how you explain, not the definition.",
+      "es": "Una comparación cotidiana, sin jerga, y comprueba que te siguen. Evalúan cómo explicas, no la definición."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000046",
+    "type": "behavioral",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Communication",
+      "es": "Comunicación"
+    },
+    "question": {
+      "en": "Tell me about a time you had to say no.",
+      "es": "Cuéntame una vez que tuviste que decir que no."
+    },
+    "hint": {
+      "en": "Explain the reason with facts and offer another way. End with how the relationship went on.",
+      "es": "Explica el motivo con datos y ofrece otra opción. Termina con cómo siguió la relación."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000047",
+    "type": "behavioral",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Communication",
+      "es": "Comunicación"
+    },
+    "question": {
+      "en": "How do you give feedback in a code review?",
+      "es": "¿Cómo das tu opinión en una revisión de código?"
+    },
+    "hint": {
+      "en": "Comment on the code, not the person. Separate what blocks from what's taste, explain why and say what's good.",
+      "es": "Comenta el código, no a la persona. Separa lo que bloquea de lo que es gusto, explica el porqué y di también lo que está bien."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000048",
+    "type": "behavioral",
+    "difficulty": "hard",
+    "topic": {
+      "en": "Problem solving",
+      "es": "Resolución de problemas"
+    },
+    "question": {
+      "en": "Tell me about the hardest bug you have fixed.",
+      "es": "Háblame del bug más difícil que has arreglado."
+    },
+    "hint": {
+      "en": "Tell it as an investigation: symptom, how you narrowed it down, root cause, fix, and what stops it from coming back.",
+      "es": "Cuéntalo como una investigación: síntoma, cómo lo acotaste, causa raíz, arreglo y qué evita que vuelva."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000049",
+    "type": "behavioral",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Problem solving",
+      "es": "Resolución de problemas"
+    },
+    "question": {
+      "en": "How do you decide what to do first when everything is urgent?",
+      "es": "¿Cómo decides qué hacer primero cuando todo es urgente?"
+    },
+    "hint": {
+      "en": "Impact and who is blocked, then effort. Say who you check the order with and what you leave for later on purpose.",
+      "es": "Impacto y a quién bloquea, después esfuerzo. Di con quién contrastas el orden y qué dejas para después a propósito."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000050",
+    "type": "behavioral",
+    "difficulty": "easy",
+    "topic": {
+      "en": "Motivation",
+      "es": "Motivación"
+    },
+    "question": {
+      "en": "Where do you see yourself in a few years?",
+      "es": "¿Dónde te ves dentro de unos años?"
+    },
+    "hint": {
+      "en": "A direction, not a job title: what you want to get good at, and how this role helps. Honest and flexible.",
+      "es": "Una dirección, no un cargo: en qué quieres llegar a ser muy bueno y cómo ayuda este puesto. Con sinceridad y flexibilidad."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000051",
+    "type": "system_design",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Storage",
+      "es": "Almacenamiento"
+    },
+    "question": {
+      "en": "Design a URL shortener.",
+      "es": "Diseña un acortador de URLs."
+    },
+    "hint": {
+      "en": "Start with requirements and scale. Key generation, a read-heavy cache and what happens on collisions.",
+      "es": "Empieza por requisitos y escala. Generación de claves, caché para muchas lecturas y qué pasa en una colisión."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000052",
+    "type": "system_design",
+    "difficulty": "hard",
+    "topic": {
+      "en": "Queues",
+      "es": "Colas"
+    },
+    "question": {
+      "en": "How would you design a notifications system?",
+      "es": "¿Cómo diseñarías un sistema de notificaciones?"
+    },
+    "hint": {
+      "en": "A queue between producers and senders, retries with backoff, user preferences and idempotency.",
+      "es": "Una cola entre productores y envíos, reintentos con backoff, preferencias del usuario e idempotencia."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000053",
+    "type": "system_design",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Search",
+      "es": "Búsqueda"
+    },
+    "question": {
+      "en": "Design the backend of a job board search.",
+      "es": "Diseña el backend de la búsqueda de un portal de empleo."
+    },
+    "hint": {
+      "en": "An index separate from the main database, filters as facets, and how new jobs reach the index.",
+      "es": "Un índice aparte de la base de datos principal, filtros como facetas y cómo llegan las ofertas nuevas al índice."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000054",
+    "type": "system_design",
+    "difficulty": "hard",
+    "topic": {
+      "en": "Real time",
+      "es": "Tiempo real"
+    },
+    "question": {
+      "en": "Design a chat for small teams.",
+      "es": "Diseña un chat para equipos pequeños."
+    },
+    "hint": {
+      "en": "WebSockets for delivery, messages stored before they're sent, order inside each channel, and what happens when someone reconnects.",
+      "es": "WebSockets para la entrega, mensajes guardados antes de enviarse, orden dentro de cada canal y qué pasa cuando alguien se reconecta."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000055",
+    "type": "system_design",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Storage",
+      "es": "Almacenamiento"
+    },
+    "question": {
+      "en": "Design a service to upload and share images.",
+      "es": "Diseña un servicio para subir y compartir imágenes."
+    },
+    "hint": {
+      "en": "Files in object storage, data in the database, direct uploads with signed URLs, resizing in the background and a CDN in front.",
+      "es": "Archivos en almacenamiento de objetos, datos en la base de datos, subida directa con URLs firmadas, redimensionado en segundo plano y una CDN delante."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000056",
+    "type": "system_design",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Caching",
+      "es": "Caché"
+    },
+    "question": {
+      "en": "Where would you add a cache in a web app, and how would you invalidate it?",
+      "es": "¿Dónde pondrías una caché en una aplicación web y cómo la invalidarías?"
+    },
+    "hint": {
+      "en": "Browser, CDN, server, database. For each: what it holds, how stale it may be, and whether it expires by time or when the data changes.",
+      "es": "Navegador, CDN, servidor, base de datos. En cada una: qué guarda, cuánto puede desfasarse y si caduca por tiempo o al cambiar los datos."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000057",
+    "type": "system_design",
+    "difficulty": "hard",
+    "topic": {
+      "en": "Scaling",
+      "es": "Escalado"
+    },
+    "question": {
+      "en": "Your app goes from 100 to 100,000 users. What breaks first?",
+      "es": "Tu aplicación pasa de 100 a 100.000 usuarios. ¿Qué falla primero?"
+    },
+    "hint": {
+      "en": "Usually the database. Measure, add indexes and a cache, make servers stateless, then read replicas. Don't jump to microservices.",
+      "es": "Normalmente la base de datos. Mide, añade índices y caché, haz servidores sin estado y después réplicas de lectura. No saltes a los microservicios."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000058",
+    "type": "system_design",
+    "difficulty": "medium",
+    "topic": {
+      "en": "APIs",
+      "es": "APIs"
+    },
+    "question": {
+      "en": "Design the API and the data model of a to-do app with shared lists.",
+      "es": "Diseña la API y el modelo de datos de una app de tareas con listas compartidas."
+    },
+    "hint": {
+      "en": "Users, lists, members with a role, tasks. Check permissions on every request and say what happens if two people edit the same task.",
+      "es": "Usuarios, listas, miembros con un rol, tareas. Comprueba permisos en cada petición y di qué pasa si dos personas editan la misma tarea."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000059",
+    "type": "system_design",
+    "difficulty": "medium",
+    "topic": {
+      "en": "APIs",
+      "es": "APIs"
+    },
+    "question": {
+      "en": "How would you limit how many requests each user can make to an API?",
+      "es": "¿Cómo limitarías cuántas peticiones puede hacer cada usuario a una API?"
+    },
+    "hint": {
+      "en": "A counter per user and time window in a shared store such as Redis, a 429 with Retry-After, and the difference between a fixed window and a token bucket.",
+      "es": "Un contador por usuario y ventana de tiempo en un almacén compartido como Redis, un 429 con Retry-After y la diferencia entre ventana fija y token bucket."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000060",
+    "type": "system_design",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Queues",
+      "es": "Colas"
+    },
+    "question": {
+      "en": "A report takes two minutes to build. How do you offer it in a web app?",
+      "es": "Un informe tarda dos minutos en generarse. ¿Cómo lo ofreces en una aplicación web?"
+    },
+    "hint": {
+      "en": "Don't hold the request open: create a job, answer at once, process it in a worker, show its status and tell the user when it's ready.",
+      "es": "No dejes la petición abierta: crea un trabajo, responde al momento, procésalo en un worker, enseña su estado y avisa cuando esté listo."
+    }
+  }
+]
