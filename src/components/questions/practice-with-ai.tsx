@@ -8,7 +8,12 @@ import { Button } from "@/components/ui/button";
 export function PracticeWithAi() {
   const t = useTranslations("questions");
   return (
-    <Button asChild variant="ghost" size="sm" className="text-locked">
+    <Button
+      asChild
+      variant="ghost"
+      size="sm"
+      className="h-9 text-locked sm:h-7"
+    >
       <Link href="/settings/billing">
         <Lock aria-hidden />
         {t("practice")}

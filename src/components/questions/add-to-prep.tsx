@@ -88,7 +88,7 @@ export function AddToPrep({
           <Button
             variant="outline"
             size="sm"
-            className="surface"
+            className="h-9 surface sm:h-7"
             aria-disabled={pending || undefined}
             aria-busy={pending || undefined}
           >
@@ -137,7 +137,13 @@ export function AddToPrep({
                   size="xs"
                 />
                 <span className="grid min-w-0 flex-1">
-                  <span className="truncate">{target.company.name}</span>
+                  <span className="truncate">
+                    {target.company.name}
+                    <span className="text-muted-foreground">
+                      {" · "}
+                      {target.roleTitle}
+                    </span>
+                  </span>
                   <span className="truncate text-xs text-muted-foreground">
                     {meta}
                   </span>

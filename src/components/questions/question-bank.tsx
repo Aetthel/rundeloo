@@ -214,7 +214,12 @@ export function QuestionBank({
             {visible.map((question) => {
               const open = openId === question.id;
               const difficulty = question.difficulty && (
-                <span className={DIFFICULTY_CLASS[question.difficulty]}>
+                <span
+                  className={cn(
+                    "font-mono text-2xs tracking-wide uppercase",
+                    DIFFICULTY_CLASS[question.difficulty],
+                  )}
+                >
                   {tDifficulty(question.difficulty)}
                 </span>
               );
@@ -248,8 +253,11 @@ export function QuestionBank({
                         <span className="font-medium">{question.question}</span>
                       </button>
                       {/* The columns hidden on small screens. */}
-                      <p className="flex flex-wrap gap-x-2 pt-1 pl-6 text-xs text-muted-foreground md:hidden">
-                        {question.topic && <span>{question.topic}</span>}
+                      <p className="flex flex-wrap items-center gap-x-2 pt-1 pl-6 text-xs text-muted-foreground lg:hidden">
+                        <span>{tType(question.type)}</span>
+                        {question.topic && (
+                          <span className="md:hidden">{question.topic}</span>
+                        )}
                         <span className="sm:hidden">{difficulty}</span>
                       </p>
                     </TableCell>
