@@ -1,6 +1,11 @@
 import "server-only";
 
 import type { ApplicationStatus, WorkMode } from "@/lib/constants";
+import {
+  type ApplicationFolder,
+  applicationFolders,
+  type QuestionFolder,
+} from "@/lib/questions";
 import { nextInterviewAt } from "@/lib/interviews";
 import { createClient } from "@/lib/supabase/server";
 import { previewDetailExtras } from "@/server/applications/preview-detail";
@@ -19,6 +24,8 @@ export type ApplicationCard = {
   appliedAt: string | null;
   /** ISO date (YYYY-MM-DD). */
   deadline: string | null;
+  /** Topics to prepare for it; they pick its questions of the bank. */
+  folders: ApplicationFolder[];
   /** Next scheduled interview (ISO), if any. */
   nextInterviewAt: string | null;
   company: { id: string; name: string; logo: string | null };
@@ -48,6 +55,7 @@ export async function listApplications(): Promise<ApplicationCard[]> {
       workMode: row.work_mode,
       appliedAt: row.applied_at,
       deadline: row.deadline,
+      folders: applicationFolders(row.question_folders),
       nextInterviewAt: nextInterviewAt(row.interviews, now),
       company: {
         id: row.company.id,
@@ -69,6 +77,7 @@ type Row = {
   work_mode: WorkMode | null;
   applied_at: string | null;
   deadline: string | null;
+  question_folders: QuestionFolder[];
   interviews: { scheduledAt: string | null; status: string }[];
   company: { id: string; name: string; website: string | null };
 };
@@ -79,7 +88,7 @@ async function fetchRows(): Promise<Row[]> {
   const { data, error } = await supabase
     .from("applications")
     .select(
-      "id, role_title, status, status_changed_at, job_url, work_mode, applied_at, deadline, interviews(scheduledAt:scheduled_at, status), company:companies!inner(id, name, website)",
+      "id, role_title, status, status_changed_at, job_url, work_mode, applied_at, deadline, question_folders, interviews(scheduledAt:scheduled_at, status), company:companies!inner(id, name, website)",
     );
   if (error) throw error;
   return data;
@@ -97,6 +106,7 @@ async function previewRows(): Promise<Row[]> {
       work_mode: app.work_mode,
       applied_at: app.applied_at,
       deadline: app.deadline,
+      question_folders: app.question_folders,
       interviews: previewDetailExtras(
         {
           id: app.id,

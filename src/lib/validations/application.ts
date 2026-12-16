@@ -7,6 +7,7 @@ import {
 } from "@/lib/applications";
 import { normalizeWebsite } from "@/lib/companies";
 import { type ApplicationStatus, PIPELINE_FUNNEL } from "@/lib/constants";
+import { APPLICATION_FOLDERS } from "@/lib/questions";
 
 // Error messages are i18n keys under "applications.errors".
 
@@ -52,8 +53,8 @@ export const moveSchema = z.object({
 });
 
 /**
- * Every field the create and edit forms send. All required except the
- * deadline, and the applied date unless the status means it was sent.
+ * Every field the create and edit forms send. All required except the topics,
+ * the deadline, and the applied date unless the status means it was sent.
  */
 export const applicationSchema = z
   .strictObject({
@@ -78,6 +79,11 @@ export const applicationSchema = z
         }
         return url;
       }),
+    /** Topics to prepare, as the form joins them: "frontend,databases". */
+    folders: z
+      .string()
+      .transform((value) => [...new Set(value.split(",").filter(Boolean))])
+      .pipe(z.array(z.enum(APPLICATION_FOLDERS, "unexpected"))),
   })
   .refine((data) => !isSentStatus(data.status) || data.appliedAt !== null, {
     path: ["appliedAt"],

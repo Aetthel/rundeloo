@@ -12,6 +12,7 @@ import {
   type NoteMoment,
   readInterviewNotes,
 } from "@/lib/interview-notes";
+import { type ApplicationFolder, applicationFolders } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 import { idSchema } from "@/lib/validations/company";
 import { requireUser } from "@/server/auth/session";
@@ -52,6 +53,8 @@ export type ApplicationDetail = {
   workMode: WorkMode | null;
   appliedAt: string | null;
   deadline: string | null;
+  /** Topics to prepare for it. */
+  folders: ApplicationFolder[];
   firstResponseAt: string | null;
   notes: string | null;
   createdAt: string;
@@ -131,6 +134,7 @@ async function fetchDetail(id: string): Promise<Detail | null> {
     workMode: data.work_mode,
     appliedAt: data.applied_at,
     deadline: data.deadline,
+    folders: applicationFolders(data.question_folders),
     firstResponseAt: data.first_response_at,
     notes: data.notes,
     createdAt: data.created_at,
@@ -181,6 +185,7 @@ async function previewDetail(id: string): Promise<Detail | null> {
       workMode: app.work_mode,
       appliedAt: app.applied_at,
       deadline: app.deadline,
+      folders: applicationFolders(app.question_folders),
       company: {
         id: company.id,
         name: company.name,

@@ -3,6 +3,7 @@ import "server-only";
 import type { Locale } from "@/i18n/config";
 import { briefRoleTitle } from "@/lib/applications";
 import type { ApplicationStatus, ContactRole, WorkMode } from "@/lib/constants";
+import type { QuestionFolder } from "@/lib/questions";
 import type { CompanyDetail } from "@/server/companies/queries";
 
 // Sample companies for the dev-only UI preview (no session, no database).
@@ -471,6 +472,15 @@ function workModeOf(location: Text): WorkMode | null {
   return null;
 }
 
+/** Topics that fit the sample role, with some variety. */
+function sampleFolders(role: string, n: number): QuestionFolder[] {
+  if (/back|data|platform/i.test(role)) {
+    return ["backend", "databases", "system_design"];
+  }
+  if (/full/i.test(role)) return ["frontend", "backend", "databases"];
+  return n % 2 ? ["frontend", "javascript"] : ["frontend", "testing"];
+}
+
 const USER_ID = "00000000-0000-4000-8000-0000000000ff";
 const HOUR = 3_600_000;
 
@@ -485,6 +495,7 @@ export type PreviewCompany = Omit<CompanyDetail, "applications"> & {
     work_mode: WorkMode | null;
     applied_at: string | null;
     deadline: string | null;
+    question_folders: QuestionFolder[];
   })[];
 };
 
@@ -520,6 +531,8 @@ export function previewCompanies(locale: Locale): PreviewCompany[] {
             status === "saved"
               ? null
               : ago(status === "applied" ? hours : hours + 24 * ((n % 5) + 3)),
+          // The third one shows an application without topics.
+          question_folders: n === 3 ? [] : sampleFolders(role[0], n),
           deadline:
             open && n % 2 === 0
               ? new Date(Date.now() + ((n % 9) + 2) * 24 * HOUR)
