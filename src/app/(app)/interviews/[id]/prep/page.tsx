@@ -173,18 +173,20 @@ async function PracticeQuestions({ interview }: { interview: InterviewPrep }) {
                     className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
                     aria-hidden
                   />
-                  <span className="min-w-0 flex-1">{question.question}</span>
-                  <span className="flex shrink-0 items-center gap-2 font-mono text-2xs tracking-wide uppercase">
-                    {question.topic && (
-                      <span className="text-muted-foreground">
-                        {question.topic}
-                      </span>
-                    )}
-                    {question.difficulty && (
-                      <span className={DIFFICULTY_CLASS[question.difficulty]}>
-                        {tDifficulty(question.difficulty)}
-                      </span>
-                    )}
+                  <span className="flex min-w-0 flex-1 flex-col gap-x-3 gap-y-1 sm:flex-row">
+                    <span className="min-w-0 flex-1">{question.question}</span>
+                    <span className="flex shrink-0 items-center gap-2 font-mono text-2xs tracking-wide uppercase">
+                      {question.topic && (
+                        <span className="text-muted-foreground">
+                          {question.topic}
+                        </span>
+                      )}
+                      {question.difficulty && (
+                        <span className={DIFFICULTY_CLASS[question.difficulty]}>
+                          {tDifficulty(question.difficulty)}
+                        </span>
+                      )}
+                    </span>
                   </span>
                 </summary>
                 {question.answerHint && (
