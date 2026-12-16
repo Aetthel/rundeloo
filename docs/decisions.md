@@ -135,3 +135,8 @@ Binding decisions. This file is the single source of truth (the Notion Decision 
 - **The bell shows the automatic follow-up too.** Besides the `alerts` rows, each application applied a week ago with no news has its automatic follow-up in the bell, derived like in the calendar. Acting on it (done, snooze, dismiss) stores a `follow_up` row with that result, which from then on replaces the automatic follow-up everywhere (bell, calendar, dashboard). An empty `message` means "Follow up with <company>".
 - **Snooze moves an alert to noon of the chosen day** (tomorrow, 3 days, a week) in the user's time zone. "Mark all as done" only touches what is due (overdue and today), never upcoming alerts. Done alerts can be moved back to pending; dismissed ones leave the bell for good.
 
+
+## Question bank (2026-12-16)
+
+- **Every question exists in English and Spanish**, as the app supports both. English stays in the original columns and Spanish goes in `_es` columns; a missing translation shows the English text. A third language would need a translations table instead of more columns.
+- **The questions are written in the repo** (`src/server/questions/bank.json`), not in the database: a script turns them into an idempotent SQL seed. Edit the file and run the seed again, never the rows. Each question takes 120 characters at most per language, so it fits in a prep checklist.
