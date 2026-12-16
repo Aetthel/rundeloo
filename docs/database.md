@@ -44,7 +44,7 @@ question_bank (global, no owner)
 | profiles | id, user_id, full_name?, target_role?, seniority (seniority_level)?, search_type?, target_location?, initial_active_processes (int)?, prep_detail_level?, onboarding_completed (bool), theme (theme_mode, no default)?, language (text)?, timezone (text, IANA)?, created_at, updated_at |
 | subscriptions | id, user_id, plan (subscription_plan), status (subscription_status), stripe_customer_id?, stripe_subscription_id?, current_period_end?, cancel_at_period_end (bool), created_at, updated_at |
 | companies | id, user_id, name, website?, industry?, location?, notes?, created_at, updated_at |
-| applications | id, company_id, role_title, status (application_status), applied_at (date)?, first_response_at?, status_changed_at?, job_url?, work_mode?, notes?, deadline (date)?, created_at, updated_at |
+| applications | id, company_id, role_title, status (application_status), applied_at (date)?, first_response_at?, status_changed_at?, job_url?, work_mode?, notes?, deadline (date)?, question_folders (question_folder[], topics to prepare), created_at, updated_at |
 | application_status_history | id, application_id, from_status (application_status)?, to_status (application_status), changed_at |
 | contacts | id, company_id, full_name, contact_role?, email?, phone?, linkedin_url?, notes?, created_at, updated_at |
 | contact_reminders | id, contact_id, remind_at, message?, status (reminder_status), sent_at?, created_at, updated_at |
@@ -54,7 +54,7 @@ question_bank (global, no owner)
 | alerts | id, application_id, alert_type, message, due_at?, status (alert_status), created_at, updated_at |
 | notes | id, user_id, company_id?, application_id?, interview_id?, title?, content (jsonb, TipTap)?, embedding (vector 1024)?, generated_by_ai, pinned_at?, created_at, updated_at |
 | note_links | id, source_note_id, target_note_id, link_status, similarity_score (float)?, reason?, created_at, updated_at |
-| question_bank | id, question, question_es?, question_type, topic?, topic_es?, difficulty (difficulty_level)?, answer_hint?, answer_hint_es?, created_at, updated_at. English in the plain columns, Spanish in `_es` (falls back to English) |
+| question_bank | id, folder (question_folder), question, question_es?, question_type, topic?, topic_es?, difficulty (difficulty_level)?, answer_hint?, answer_hint_es?, created_at, updated_at. English in the plain columns, Spanish in `_es` (falls back to English) |
 | study_paths | id, application_id, title?, items (jsonb)?, progress_percent (int), generated_at?, created_at, updated_at |
 | interview_simulations | id, user_id, application_id?, interview_type (simulation_type)?, target_role?, transcript (jsonb)?, feedback_text?, score (int)?, started_at?, ended_at?, created_at, updated_at |
 | weekly_summaries | id, user_id, week_start (date), week_end (date), summary_text?, metrics_snapshot (jsonb)?, detected_patterns (jsonb)?, suggested_next_step?, created_at, updated_at |
@@ -74,6 +74,7 @@ question_bank (global, no owner)
 | link_status | suggested, accepted, rejected |
 | prep_detail_level | basic, detailed |
 | question_type | technical, behavioral, system_design |
+| question_folder | frontend, javascript, backend, databases, testing, system_design, about_you |
 | reminder_status | pending, sent, dismissed |
 | resource_type | article, video, course, docs, other |
 | search_type | local, remote, international |
@@ -89,7 +90,7 @@ question_bank (global, no owner)
 
 - **Pipeline order ≠ enum order.** Display priority: offer, interview, applied, saved, on_hold, rejected (then `status_changed_at desc`). Use the map in `src/lib/constants.ts`; never `ORDER BY status`.
 - **Kanban column order** is the funnel: saved, applied, interview, offer, on_hold, rejected (last two dimmed).
-- `interview_type` has `hr`, which `question_type` doesn't. For HR interviews show `behavioral` questions.
+- `interview_type` has `hr`, which `question_type` doesn't. HR interviews practise the `about_you` folder, like behavioral ones.
 - `interview_simulations` links to an **application**, not an interview. There is no difficulty column.
 - `study_resources` belong to a **company**, not an application.
 - `subscription_plan` value is `premium`; the UI label is "Pro".
@@ -108,6 +109,7 @@ question_bank (global, no owner)
 | `20261118120000_auth_hardening.sql` | `handle_new_user()` reads the sign-up metadata; leftover table privileges revoked from `anon` and `authenticated` |
 | `20261208120000_notes_edited_at.sql` | `notes.updated_at` only moves when `title` or `content` change (`set_note_updated_at()`), so pinning or linking doesn't count as an edit |
 | `20261216120000_question_bank_spanish.sql` | `question_bank` gets `question_es`, `topic_es` and `answer_hint_es` |
+| `20261216190000_question_folders.sql` | Enum `question_folder`, `question_bank.folder` and `applications.question_folders` (never `about_you`). **Not applied yet** |
 
 **Question bank content:** the questions live in `src/server/questions/bank.json`. After editing them run `node scripts/question-bank-sql.mjs`, which writes `supabase/seeds/question_bank.sql` (fixed ids, safe to run again). Alex runs that file in the SQL editor, after the migration.
 

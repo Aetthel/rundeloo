@@ -97,6 +97,7 @@ export type Database = {
           id: string
           job_url: string | null
           notes: string | null
+          question_folders: Database["public"]["Enums"]["question_folder"][]
           role_title: string
           status: Database["public"]["Enums"]["application_status"]
           status_changed_at: string | null
@@ -112,6 +113,7 @@ export type Database = {
           id?: string
           job_url?: string | null
           notes?: string | null
+          question_folders?: Database["public"]["Enums"]["question_folder"][]
           role_title: string
           status?: Database["public"]["Enums"]["application_status"]
           status_changed_at?: string | null
@@ -127,6 +129,7 @@ export type Database = {
           id?: string
           job_url?: string | null
           notes?: string | null
+          question_folders?: Database["public"]["Enums"]["question_folder"][]
           role_title?: string
           status?: Database["public"]["Enums"]["application_status"]
           status_changed_at?: string | null
@@ -625,6 +628,7 @@ export type Database = {
           answer_hint_es: string | null
           created_at: string
           difficulty: Database["public"]["Enums"]["difficulty_level"] | null
+          folder: Database["public"]["Enums"]["question_folder"]
           id: string
           question: string
           question_es: string | null
@@ -638,6 +642,7 @@ export type Database = {
           answer_hint_es?: string | null
           created_at?: string
           difficulty?: Database["public"]["Enums"]["difficulty_level"] | null
+          folder: Database["public"]["Enums"]["question_folder"]
           id?: string
           question: string
           question_es?: string | null
@@ -651,6 +656,7 @@ export type Database = {
           answer_hint_es?: string | null
           created_at?: string
           difficulty?: Database["public"]["Enums"]["difficulty_level"] | null
+          folder?: Database["public"]["Enums"]["question_folder"]
           id?: string
           question?: string
           question_es?: string | null
@@ -894,6 +900,14 @@ export type Database = {
       interview_type: "technical" | "behavioral" | "system_design" | "hr"
       link_status: "suggested" | "accepted" | "rejected"
       prep_detail_level: "basic" | "detailed"
+      question_folder:
+        | "frontend"
+        | "javascript"
+        | "backend"
+        | "databases"
+        | "testing"
+        | "system_design"
+        | "about_you"
       question_type: "technical" | "behavioral" | "system_design"
       reminder_status: "pending" | "sent" | "dismissed"
       resource_type: "article" | "video" | "course" | "docs" | "other"
@@ -1049,6 +1063,15 @@ export const Constants = {
       interview_type: ["technical", "behavioral", "system_design", "hr"],
       link_status: ["suggested", "accepted", "rejected"],
       prep_detail_level: ["basic", "detailed"],
+      question_folder: [
+        "frontend",
+        "javascript",
+        "backend",
+        "databases",
+        "testing",
+        "system_design",
+        "about_you",
+      ],
       question_type: ["technical", "behavioral", "system_design"],
       reminder_status: ["pending", "sent", "dismissed"],
       resource_type: ["article", "video", "course", "docs", "other"],

@@ -1,6 +1,7 @@
 [
   {
     "id": "00000000-0000-4000-b000-000000000001",
+    "folder": "frontend",
     "type": "technical",
     "difficulty": "medium",
     "topic": {
@@ -18,6 +19,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000002",
+    "folder": "javascript",
     "type": "technical",
     "difficulty": "easy",
     "topic": {
@@ -35,6 +37,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000003",
+    "folder": "testing",
     "type": "technical",
     "difficulty": "medium",
     "topic": {
@@ -52,6 +55,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000004",
+    "folder": "databases",
     "type": "technical",
     "difficulty": "medium",
     "topic": {
@@ -69,6 +73,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000005",
+    "folder": "backend",
     "type": "technical",
     "difficulty": "easy",
     "topic": {
@@ -86,6 +91,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000006",
+    "folder": "javascript",
     "type": "technical",
     "difficulty": "medium",
     "topic": {
@@ -103,6 +109,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000007",
+    "folder": "javascript",
     "type": "technical",
     "difficulty": "medium",
     "topic": {
@@ -120,6 +127,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000008",
+    "folder": "javascript",
     "type": "technical",
     "difficulty": "easy",
     "topic": {
@@ -137,6 +145,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000009",
+    "folder": "javascript",
     "type": "technical",
     "difficulty": "medium",
     "topic": {
@@ -154,6 +163,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000010",
+    "folder": "javascript",
     "type": "technical",
     "difficulty": "easy",
     "topic": {
@@ -171,6 +181,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000011",
+    "folder": "javascript",
     "type": "technical",
     "difficulty": "medium",
     "topic": {
@@ -188,6 +199,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000012",
+    "folder": "javascript",
     "type": "technical",
     "difficulty": "hard",
     "topic": {
@@ -205,6 +217,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000013",
+    "folder": "frontend",
     "type": "technical",
     "difficulty": "easy",
     "topic": {
@@ -222,6 +235,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000014",
+    "folder": "frontend",
     "type": "technical",
     "difficulty": "medium",
     "topic": {
@@ -239,6 +253,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000015",
+    "folder": "frontend",
     "type": "technical",
     "difficulty": "easy",
     "topic": {
@@ -256,6 +271,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000016",
+    "folder": "frontend",
     "type": "technical",
     "difficulty": "hard",
     "topic": {
@@ -273,6 +289,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000017",
+    "folder": "frontend",
     "type": "technical",
     "difficulty": "easy",
     "topic": {
@@ -290,6 +307,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000018",
+    "folder": "frontend",
     "type": "technical",
     "difficulty": "easy",
     "topic": {
@@ -307,6 +325,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000019",
+    "folder": "frontend",
     "type": "technical",
     "difficulty": "medium",
     "topic": {
@@ -324,6 +343,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000020",
+    "folder": "frontend",
     "type": "technical",
     "difficulty": "easy",
     "topic": {
@@ -341,6 +361,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000021",
+    "folder": "frontend",
     "type": "technical",
     "difficulty": "hard",
     "topic": {
@@ -358,6 +379,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000022",
+    "folder": "frontend",
     "type": "technical",
     "difficulty": "medium",
     "topic": {
@@ -375,6 +397,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000023",
+    "folder": "backend",
     "type": "technical",
     "difficulty": "easy",
     "topic": {
@@ -392,6 +415,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000024",
+    "folder": "backend",
     "type": "technical",
     "difficulty": "medium",
     "topic": {
@@ -409,6 +433,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000025",
+    "folder": "databases",
     "type": "technical",
     "difficulty": "medium",
     "topic": {
@@ -426,6 +451,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000026",
+    "folder": "databases",
     "type": "technical",
     "difficulty": "medium",
     "topic": {
@@ -443,6 +469,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000027",
+    "folder": "databases",
     "type": "technical",
     "difficulty": "hard",
     "topic": {
@@ -460,6 +487,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000028",
+    "folder": "backend",
     "type": "technical",
     "difficulty": "medium",
     "topic": {
@@ -477,6 +505,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000029",
+    "folder": "backend",
     "type": "technical",
     "difficulty": "medium",
     "topic": {
@@ -494,6 +523,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000030",
+    "folder": "testing",
     "type": "technical",
     "difficulty": "easy",
     "topic": {
@@ -511,6 +541,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000031",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "easy",
     "topic": {
@@ -528,6 +559,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000032",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "easy",
     "topic": {
@@ -545,6 +577,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000033",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "medium",
     "topic": {
@@ -562,6 +595,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000034",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "easy",
     "topic": {
@@ -579,6 +613,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000035",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "medium",
     "topic": {
@@ -596,6 +631,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000036",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "easy",
     "topic": {
@@ -613,6 +649,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000037",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "medium",
     "topic": {
@@ -630,6 +667,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000038",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "medium",
     "topic": {
@@ -647,6 +685,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000039",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "medium",
     "topic": {
@@ -664,6 +703,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000040",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "medium",
     "topic": {
@@ -681,6 +721,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000041",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "hard",
     "topic": {
@@ -698,6 +739,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000042",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "medium",
     "topic": {
@@ -715,6 +757,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000043",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "hard",
     "topic": {
@@ -732,6 +775,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000044",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "easy",
     "topic": {
@@ -749,6 +793,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000045",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "medium",
     "topic": {
@@ -766,6 +811,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000046",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "medium",
     "topic": {
@@ -783,6 +829,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000047",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "medium",
     "topic": {
@@ -800,6 +847,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000048",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "hard",
     "topic": {
@@ -817,6 +865,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000049",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "medium",
     "topic": {
@@ -834,6 +883,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000050",
+    "folder": "about_you",
     "type": "behavioral",
     "difficulty": "easy",
     "topic": {
@@ -851,6 +901,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000051",
+    "folder": "system_design",
     "type": "system_design",
     "difficulty": "medium",
     "topic": {
@@ -868,6 +919,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000052",
+    "folder": "system_design",
     "type": "system_design",
     "difficulty": "hard",
     "topic": {
@@ -885,6 +937,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000053",
+    "folder": "system_design",
     "type": "system_design",
     "difficulty": "medium",
     "topic": {
@@ -902,6 +955,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000054",
+    "folder": "system_design",
     "type": "system_design",
     "difficulty": "hard",
     "topic": {
@@ -919,6 +973,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000055",
+    "folder": "system_design",
     "type": "system_design",
     "difficulty": "medium",
     "topic": {
@@ -936,6 +991,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000056",
+    "folder": "system_design",
     "type": "system_design",
     "difficulty": "medium",
     "topic": {
@@ -953,6 +1009,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000057",
+    "folder": "system_design",
     "type": "system_design",
     "difficulty": "hard",
     "topic": {
@@ -970,6 +1027,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000058",
+    "folder": "system_design",
     "type": "system_design",
     "difficulty": "medium",
     "topic": {
@@ -987,6 +1045,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000059",
+    "folder": "system_design",
     "type": "system_design",
     "difficulty": "medium",
     "topic": {
@@ -1004,6 +1063,7 @@
   },
   {
     "id": "00000000-0000-4000-b000-000000000060",
+    "folder": "system_design",
     "type": "system_design",
     "difficulty": "medium",
     "topic": {
@@ -1017,6 +1077,78 @@
     "hint": {
       "en": "Don't hold the request open: create a job, answer at once, process it in a worker, show its status and tell the user when it's ready.",
       "es": "No dejes la petición abierta: crea un trabajo, responde al momento, procésalo en un worker, enseña su estado y avisa cuando esté listo."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000061",
+    "folder": "testing",
+    "type": "technical",
+    "difficulty": "easy",
+    "topic": {
+      "en": "Testing",
+      "es": "Testing"
+    },
+    "question": {
+      "en": "What is the difference between unit, integration and end-to-end tests?",
+      "es": "¿Qué diferencia hay entre tests unitarios, de integración y end-to-end?"
+    },
+    "hint": {
+      "en": "One piece alone, several together, the whole app as a user. The bigger the test, the more it proves and the slower it is. Say how you would split them.",
+      "es": "Una pieza sola, varias juntas, toda la aplicación como un usuario. Cuanto más grande el test, más demuestra y más lento es. Di cómo los repartirías."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000062",
+    "folder": "testing",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Testing",
+      "es": "Testing"
+    },
+    "question": {
+      "en": "A test fails only sometimes. What do you do?",
+      "es": "Un test falla solo a veces. ¿Qué haces?"
+    },
+    "hint": {
+      "en": "Look for what changes between runs: time, order, network, shared data. Reproduce it by running it many times. Retrying hides the problem.",
+      "es": "Busca qué cambia entre ejecuciones: la hora, el orden, la red, datos compartidos. Reprodúcelo ejecutándolo muchas veces. Reintentar esconde el problema."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000063",
+    "folder": "testing",
+    "type": "technical",
+    "difficulty": "medium",
+    "topic": {
+      "en": "Git",
+      "es": "Git"
+    },
+    "question": {
+      "en": "You pushed a commit that breaks production. How do you undo it?",
+      "es": "Has subido un commit que rompe producción. ¿Cómo lo deshaces?"
+    },
+    "hint": {
+      "en": "Revert it: a new commit that undoes the change without rewriting shared history. Then find the cause calmly and add a test.",
+      "es": "Con revert: un commit nuevo que deshace el cambio sin reescribir el historial compartido. Después busca la causa con calma y añade un test."
+    }
+  },
+  {
+    "id": "00000000-0000-4000-b000-000000000064",
+    "folder": "testing",
+    "type": "technical",
+    "difficulty": "hard",
+    "topic": {
+      "en": "Testing",
+      "es": "Testing"
+    },
+    "question": {
+      "en": "What would you test first in a project that has no tests?",
+      "es": "¿Qué probarías primero en un proyecto que no tiene tests?"
+    },
+    "hint": {
+      "en": "What would hurt most if it broke: sign-in, payments. Start with a few end-to-end tests, then add one with every bug you fix. Coverage is not the goal.",
+      "es": "Lo que más dolería si se rompe: el acceso, los pagos. Empieza con pocos tests end-to-end y añade uno con cada bug que arregles. La cobertura no es el objetivo."
     }
   }
 ]
