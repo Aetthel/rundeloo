@@ -4,12 +4,16 @@ import { describe, expect, it } from "vitest";
 
 import { CHECKLIST_LABEL_MAX } from "@/lib/interview-prep";
 import {
+  applicationFolders,
   type BankQuestion,
   DIFFICULTIES,
   filterQuestions,
+  foldersFor,
   isInChecklist,
   localizedQuestion,
-  QUESTION_TYPES,
+  pickPractice,
+  practiceFolders,
+  QUESTION_FOLDERS,
   topicsOf,
 } from "@/lib/questions";
 import { idSchema } from "@/lib/validations/company";
@@ -19,6 +23,7 @@ import { questionBankSql } from "../../scripts/question-bank-sql.mjs";
 
 const row = {
   id: "1",
+  folder: "javascript" as const,
   question_type: "technical" as const,
   difficulty: "easy" as const,
   question: "What is a closure?",
@@ -31,6 +36,7 @@ const row = {
 
 const question = (over: Partial<BankQuestion>): BankQuestion => ({
   id: "q",
+  folder: "frontend",
   type: "technical",
   difficulty: "easy",
   topic: "React",
@@ -41,8 +47,7 @@ const question = (over: Partial<BankQuestion>): BankQuestion => ({
 
 const ALL = {
   query: "",
-  type: "all",
-  topic: "all",
+  folders: QUESTION_FOLDERS,
   difficulty: "all",
 } as const;
 
@@ -61,41 +66,101 @@ describe("localizedQuestion", () => {
 });
 
 describe("filterQuestions", () => {
-  const react = question({ id: "react" });
   const design = question({
     id: "design",
-    type: "system_design",
+    folder: "system_design",
     difficulty: "hard",
     topic: "Caché",
     question: "Diseña un chat",
     answerHint: "WebSockets",
   });
+  const react = question({ id: "react" });
 
   it.each([
+    // Easy first, whatever the order they came in.
     [{}, ["react", "design"]],
-    [{ type: "system_design" as const }, ["design"]],
-    [{ topic: "React" }, ["react"]],
+    [{ folders: ["system_design" as const] }, ["design"]],
+    [{ folders: [] }, []],
     [{ difficulty: "hard" as const }, ["design"]],
-    [{ type: "technical" as const, difficulty: "hard" as const }, []],
+    [{ folders: ["frontend" as const], difficulty: "hard" as const }, []],
     [{ query: "cache" }, ["design"]],
     [{ query: "websockets disena" }, ["design"]],
   ])("applies %o", (filters, ids) => {
-    const found = filterQuestions([react, design], { ...ALL, ...filters });
+    const found = filterQuestions([design, react], { ...ALL, ...filters });
     expect(found.map((item) => item.id)).toEqual(ids);
   });
 });
 
 describe("topicsOf", () => {
-  it("lists each topic of the type once, sorted", () => {
-    const list = [
-      question({ topic: "React" }),
-      question({ topic: "CSS" }),
-      question({ topic: "React" }),
-      question({ topic: null }),
-      question({ type: "behavioral", topic: "Growth" }),
-    ];
-    expect(topicsOf(list, "technical", "en")).toEqual(["CSS", "React"]);
-    expect(topicsOf(list, "all", "en")).toEqual(["CSS", "Growth", "React"]);
+  it("lists each topic once, as they appear", () => {
+    const list = ["React", "CSS", "React", null].map((topic) =>
+      question({ topic }),
+    );
+    expect(topicsOf(list)).toEqual(["React", "CSS"]);
+  });
+});
+
+describe("applicationFolders", () => {
+  it("puts stored topics in display order, without About you", () => {
+    expect(applicationFolders(["testing", "about_you", "frontend"])).toEqual([
+      "frontend",
+      "testing",
+    ]);
+  });
+});
+
+describe("foldersFor", () => {
+  it("adds About you to the topics", () => {
+    expect(foldersFor(["backend", "databases"])).toEqual([
+      "backend",
+      "databases",
+      "about_you",
+    ]);
+  });
+
+  it("shows every folder without topics", () => {
+    expect(foldersFor([])).toEqual([...QUESTION_FOLDERS]);
+  });
+});
+
+describe("practiceFolders", () => {
+  const technical = [
+    "frontend",
+    "javascript",
+    "backend",
+    "databases",
+    "testing",
+  ] as const;
+
+  it.each([
+    ["hr", ["backend"], ["about_you"]],
+    ["behavioral", [], ["about_you"]],
+    ["system_design", ["backend"], ["system_design"]],
+    ["technical", ["backend", "system_design"], ["backend"]],
+    ["technical", ["system_design"], technical],
+    ["technical", [], technical],
+  ] as const)("%s with %j → %j", (type, topics, expected) => {
+    expect(practiceFolders(type, [...topics])).toEqual(expected);
+  });
+});
+
+describe("pickPractice", () => {
+  const list = [
+    question({ id: "f1" }),
+    question({ id: "f2" }),
+    question({ id: "f3" }),
+    question({ id: "b1", folder: "backend" }),
+    question({ id: "d1", folder: "databases" }),
+  ];
+  const ids = (limit: number) =>
+    pickPractice(list, ["frontend", "backend"], limit).map((item) => item.id);
+
+  it("takes turns between folders up to the limit", () => {
+    expect(ids(3)).toEqual(["f1", "b1", "f2"]);
+  });
+
+  it("fills up from the folders that have more", () => {
+    expect(ids(10)).toEqual(["f1", "b1", "f2", "f3"]);
   });
 });
 
@@ -117,7 +182,8 @@ describe("bank content", () => {
     }
     for (const item of bank) {
       expect(idSchema.safeParse(item.id).success).toBe(true);
-      expect(QUESTION_TYPES).toContain(item.type);
+      expect(QUESTION_FOLDERS).toContain(item.folder);
+      expect(item.folder === "about_you").toBe(item.type === "behavioral");
       expect(DIFFICULTIES).toContain(item.difficulty);
       for (const text of [item.topic, item.question, item.hint]) {
         expect(text.en.trim()).not.toBe("");
@@ -126,6 +192,12 @@ describe("bank content", () => {
       expect(item.question.en.length).toBeLessThanOrEqual(CHECKLIST_LABEL_MAX);
       expect(item.question.es.length).toBeLessThanOrEqual(CHECKLIST_LABEL_MAX);
     }
+  });
+
+  it("leaves no folder empty", () => {
+    expect(new Set(bank.map((item) => item.folder))).toEqual(
+      new Set(QUESTION_FOLDERS),
+    );
   });
 
   it("matches the SQL seed (run scripts/question-bank-sql.mjs)", () => {

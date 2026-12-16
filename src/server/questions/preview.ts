@@ -11,6 +11,7 @@ type Enums = Database["public"]["Enums"];
 // shaped like rows of question_bank.
 export const PREVIEW_ROWS = bank.map((item) => ({
   id: item.id,
+  folder: item.folder as Enums["question_folder"],
   question_type: item.type as Enums["question_type"],
   difficulty: item.difficulty as Enums["difficulty_level"],
   topic: item.topic.en,
