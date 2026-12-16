@@ -27,13 +27,17 @@ import {
 import type { BankApplication, PrepTarget } from "@/server/questions/queries";
 
 /**
- * Writes `?folder=` or `?application=` without asking the server again. A new
+ * Writes `?folder=` and `?application=` without asking the server again. A new
  * history entry, so the browser's back button closes a folder.
  */
-function pushParam(name: "folder" | "application", value: string | null) {
+function pushParams(
+  params: Partial<Record<"folder" | "application", string | null>>,
+) {
   const url = new URL(window.location.href);
-  if (value) url.searchParams.set(name, value);
-  else url.searchParams.delete(name);
+  for (const [name, value] of Object.entries(params)) {
+    if (value) url.searchParams.set(name, value);
+    else url.searchParams.delete(name);
+  }
   window.history.pushState(null, "", url);
 }
 
@@ -64,6 +68,10 @@ export function QuestionBank({
   const application = applications.find(
     (item) => item.id === params.get("application"),
   );
+  // A rejected one only shows when its own page links here.
+  const selectable = applications.filter(
+    (item) => !item.rejected || item === application,
+  );
   const folders = foldersFor(application?.folders ?? []);
   // A folder the application doesn't have, or a made-up one, shows them all.
   const folder = folders.find((item) => item === params.get("folder")) ?? null;
@@ -74,16 +82,34 @@ export function QuestionBank({
     folders: folder ? [folder] : folders,
   });
 
+  // Closing a folder, also with the browser's back button, shows the folders
+  // again: a search made inside it would leave its results there instead.
+  const [lastFolder, setLastFolder] = useState(folder);
+  if (folder !== lastFolder) {
+    setLastFolder(folder);
+    if (!folder) setSearch("");
+  }
+
   // What had focus leaves when a folder opens or closes: it moves to the
-  // folder's title, and back to its card.
+  // folder's title, and back to its card once the folders are on screen.
   const shownFolder = useRef(folder);
   useEffect(() => {
     const previous = shownFolder.current;
+    if (previous === folder || (!folder && listing)) return;
     shownFolder.current = folder;
-    if (previous === folder) return;
     if (folder) headingRef.current?.focus();
-    else if (previous) document.getElementById(`${id}-${previous}`)?.focus();
-  }, [folder, id]);
+    else document.getElementById(`${id}-${previous}`)?.focus();
+  }, [folder, listing, id]);
+
+  const chooseApplication = (value: string) => {
+    const next = applications.find((item) => item.id === value);
+    pushParams({
+      application: next?.id ?? null,
+      // A folder it doesn't have would open by itself later on.
+      ...(folder &&
+        !foldersFor(next?.folders ?? []).includes(folder) && { folder: null }),
+    });
+  };
 
   return (
     <div className="grid gap-4">
@@ -100,18 +126,16 @@ export function QuestionBank({
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t("search")}
             aria-label={t("searchLabel")}
-            className="surface pl-8"
+            className="surface pl-8 pointer-coarse:h-11"
           />
         </div>
-        {applications.length > 0 && (
+        {selectable.length > 0 && (
           <Select
             value={application?.id ?? "all"}
-            onValueChange={(value) =>
-              pushParam("application", value === "all" ? null : value)
-            }
+            onValueChange={chooseApplication}
           >
             <SelectTrigger
-              className="w-full surface sm:w-72"
+              className="w-full surface sm:w-72 pointer-coarse:min-h-11"
               aria-label={t("filters.application")}
             >
               <SelectValue />
@@ -120,7 +144,7 @@ export function QuestionBank({
               <SelectItem value="all">
                 {t("filters.allApplications")}
               </SelectItem>
-              {applications.map(({ id: value, company, roleTitle }) => (
+              {selectable.map(({ id: value, company, roleTitle }) => (
                 <SelectItem
                   key={value}
                   value={value}
@@ -165,8 +189,8 @@ export function QuestionBank({
           <Button
             variant="ghost"
             size="sm"
-            className="-ml-2 h-9 text-muted-foreground sm:h-7"
-            onClick={() => pushParam("folder", null)}
+            className="-ml-2 h-9 text-muted-foreground sm:h-7 pointer-coarse:h-11"
+            onClick={() => pushParams({ folder: null })}
           >
             <ArrowLeft aria-hidden />
             {t("back")}
@@ -194,7 +218,7 @@ export function QuestionBank({
         <FolderGrid
           folders={folders}
           questions={questions}
-          onOpen={(item) => pushParam("folder", item)}
+          onOpen={(item) => pushParams({ folder: item })}
           cardId={(item) => `${id}-${item}`}
         />
       )}

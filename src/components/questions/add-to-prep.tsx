@@ -87,7 +87,7 @@ export function AddToPrep({
         <DropdownMenuTrigger asChild>
           <Button
             size="sm"
-            className="h-9 sm:h-7"
+            className="h-9 sm:h-7 pointer-coarse:h-11"
             aria-disabled={pending || undefined}
             aria-busy={pending || undefined}
           >

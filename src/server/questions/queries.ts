@@ -27,16 +27,16 @@ export type PrepTarget = {
   questionIds: string[];
 };
 
-/** An open application, to see the bank as it needs it. */
+/** An application, to see the bank as it needs it. */
 export type BankApplication = Pick<
   CalendarApplication,
   "id" | "roleTitle" | "company" | "folders"
->;
+> & { rejected: boolean };
 
 /**
  * Screen 17: the whole bank (shared by everyone) in the user's language, and
  * the user's interviews ahead (soonest first, undated last) and applications
- * still open, by company.
+ * by company.
  */
 export async function loadQuestionBank(): Promise<{
   questions: BankQuestion[];
@@ -83,12 +83,12 @@ export async function loadQuestionBank(): Promise<{
     questions: rows.map((row) => localizedQuestion(row, locale)),
     targets,
     applications: all
-      .filter((app) => app.status !== "rejected")
-      .map(({ id, roleTitle, company, folders }) => ({
+      .map(({ id, roleTitle, company, folders, status }) => ({
         id,
         roleTitle,
         company,
         folders,
+        rejected: status === "rejected",
       }))
       .sort((a, b) => a.company.name.localeCompare(b.company.name, locale)),
   };

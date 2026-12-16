@@ -83,7 +83,7 @@ export function FolderGrid({
               type="button"
               id={cardId(folder)}
               onClick={() => onOpen(folder)}
-              className="flex flex-1 flex-col gap-3 rounded-xl border surface p-4 text-left outline-none hover:border-foreground/40 focus-visible:ring-3 focus-visible:ring-ring"
+              className="flex flex-1 flex-col gap-3 rounded-xl border surface p-4 text-left outline-hidden hover:border-foreground/40 focus-visible:ring-3 focus-visible:ring-ring"
             >
               <span className="flex items-center gap-3">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border">
@@ -108,7 +108,7 @@ export function FolderGrid({
                     return (
                       count > 0 && (
                         <span key={level} className={DIFFICULTY_CLASS[level]}>
-                          {count} {tDifficulty(level)}
+                          {`${count} ${tDifficulty(level)}`}
                         </span>
                       )
                     );
