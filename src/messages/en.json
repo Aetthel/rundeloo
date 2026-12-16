@@ -1093,27 +1093,17 @@
     "markAllCancel": "Cancel"
   },
   "questions": {
-    "tableLabel": "Question bank",
     "locked": "Locked. Unlock with Pro.",
     "description": "Practice what interviewers ask and add questions to your next interview's prep.",
     "search": "Search questions",
     "searchLabel": "Search questions by text, topic or hint",
     "filters": {
       "application": "Application",
-      "allApplications": "All applications",
-      "difficulty": "Difficulty",
-      "allDifficulties": "All difficulties"
+      "allApplications": "All applications"
     },
-    "clear": "Clear filters",
     "count": "{count, plural, one {# question} other {# questions}}",
-    "columns": {
-      "question": "Question",
-      "folder": "Folder",
-      "topic": "Topic",
-      "difficulty": "Difficulty"
-    },
     "hint": "Answer hint",
-    "noResults": "No questions match. Try another search, difficulty or application.",
+    "noResults": "No questions match. Try another search or application.",
     "emptyTitle": "No questions yet",
     "emptyBody": "The question bank is being prepared. Come back soon.",
     "addToPrep": "Add to prep",
@@ -1136,6 +1126,10 @@
     "foldersLabel": "Folders",
     "back": "All folders",
     "noTopics": "This application has no topics yet, so every folder shows.",
-    "chooseTopics": "Choose them in the application"
+    "chooseTopics": "Choose them in the application",
+    "noDifficulty": "Other questions",
+    "previous": "Previous",
+    "next": "Next",
+    "position": "{current} of {total}"
   }
 }

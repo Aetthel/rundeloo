@@ -6,6 +6,7 @@ import { CHECKLIST_LABEL_MAX } from "@/lib/interview-prep";
 import {
   applicationFolders,
   type BankQuestion,
+  byDifficulty,
   DIFFICULTIES,
   filterQuestions,
   foldersFor,
@@ -48,7 +49,6 @@ const question = (over: Partial<BankQuestion>): BankQuestion => ({
 const ALL = {
   query: "",
   folders: QUESTION_FOLDERS,
-  difficulty: "all",
 } as const;
 
 describe("localizedQuestion", () => {
@@ -81,13 +81,32 @@ describe("filterQuestions", () => {
     [{}, ["react", "design"]],
     [{ folders: ["system_design" as const] }, ["design"]],
     [{ folders: [] }, []],
-    [{ difficulty: "hard" as const }, ["design"]],
-    [{ folders: ["frontend" as const], difficulty: "hard" as const }, []],
+    [{ folders: ["frontend" as const], query: "chat" }, []],
     [{ query: "cache" }, ["design"]],
     [{ query: "websockets disena" }, ["design"]],
   ])("applies %o", (filters, ids) => {
     const found = filterQuestions([design, react], { ...ALL, ...filters });
     expect(found.map((item) => item.id)).toEqual(ids);
+  });
+});
+
+describe("byDifficulty", () => {
+  it("groups from easy to hard, skips empty levels and loses none", () => {
+    const list = [
+      question({ id: "a", difficulty: "easy" }),
+      question({ id: "b", difficulty: "hard" }),
+      question({ id: "c", difficulty: null }),
+    ];
+    expect(
+      byDifficulty(list).map(({ difficulty, items }) => [
+        difficulty,
+        items.map((item) => item.id),
+      ]),
+    ).toEqual([
+      ["easy", ["a"]],
+      ["hard", ["b"]],
+      [null, ["c"]],
+    ]);
   });
 });
 

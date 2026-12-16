@@ -1,0 +1,225 @@
+"use client";
+
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useId, useRef, useState } from "react";
+
+import { AddToPrep } from "@/components/questions/add-to-prep";
+import { DIFFICULTY_CLASS } from "@/components/questions/difficulty";
+import { PracticeWithAi } from "@/components/questions/practice-with-ai";
+import { Button } from "@/components/ui/button";
+import { useMediaQuery } from "@/hooks/use-mobile";
+import { type BankQuestion, byDifficulty } from "@/lib/questions";
+import { cn } from "@/lib/utils";
+import type { PrepTarget } from "@/server/questions/queries";
+
+/**
+ * Questions of a folder, or of a search, made to be read one at a time: a
+ * quiet list grouped by difficulty and, next to it, the chosen question in
+ * large text. Without room for both, a question opens under its own title.
+ */
+export function QuestionReader({
+  questions,
+  showFolder,
+  targets,
+  timeZone,
+}: {
+  /** From easy to hard, as the list and "Next" follow them. */
+  questions: BankQuestion[];
+  /** In a search, which mixes folders. */
+  showFolder: boolean;
+  targets: PrepTarget[];
+  timeZone: string;
+}) {
+  const t = useTranslations("questions");
+  const tFolder = useTranslations("enums.questionFolder");
+  const tDifficulty = useTranslations("enums.difficultyLevel");
+  const id = useId();
+  const narrow = useMediaQuery("(max-width: 1023px)");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+
+  if (questions.length === 0) {
+    return (
+      <p className="rounded-xl border surface p-6 text-center text-sm text-muted-foreground">
+        {t("noResults")}
+      </p>
+    );
+  }
+
+  // Side by side there is always a question to read: the first one, until
+  // another is chosen.
+  const chosen = questions.findIndex((item) => item.id === openId);
+  const index = Math.max(0, chosen);
+  const current = questions[index]!;
+  const Heading = showFolder ? "h2" : "h3";
+
+  const details = (question: BankQuestion) => (
+    <>
+      {question.answerHint && (
+        <div className="grid gap-2">
+          <p className="text-sm font-medium">{t("hint")}</p>
+          <p className="max-w-prose text-base leading-relaxed text-muted-foreground">
+            {question.answerHint}
+          </p>
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <AddToPrep
+          // Its messages belong to one question.
+          key={question.id}
+          questionId={question.id}
+          targets={targets}
+          timeZone={timeZone}
+        >
+          <PracticeWithAi />
+        </AddToPrep>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid gap-8">
+        {byDifficulty(questions).map(({ difficulty, items }) => (
+          <section
+            key={difficulty ?? "none"}
+            aria-labelledby={`${id}-${difficulty}`}
+            className="grid gap-2"
+          >
+            <Heading
+              id={`${id}-${difficulty}`}
+              className={cn(
+                "px-3 text-sm font-medium",
+                difficulty
+                  ? DIFFICULTY_CLASS[difficulty]
+                  : "text-muted-foreground",
+              )}
+            >
+              {difficulty ? tDifficulty(difficulty) : t("noDifficulty")}
+            </Heading>
+            <ul className="grid gap-1">
+              {items.map((question) => {
+                const open = narrow
+                  ? question.id === openId
+                  : question.id === current.id;
+                return (
+                  <li
+                    key={question.id}
+                    className={cn("rounded-lg", open && "surface")}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={narrow ? open : undefined}
+                      aria-controls={
+                        narrow && open ? `${id}-${question.id}` : undefined
+                      }
+                      aria-current={(!narrow && open) || undefined}
+                      onClick={() => {
+                        setOpenId(narrow && open ? null : question.id);
+                        // The question is read next to the list: go there.
+                        if (!narrow) {
+                          titleRef.current?.focus({ preventScroll: true });
+                        }
+                      }}
+                      className={cn(
+                        "flex w-full items-start gap-3 rounded-lg px-3 py-3 text-left leading-relaxed outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring",
+                        open ? "text-foreground" : "text-muted-foreground",
+                      )}
+                    >
+                      <span className="grid min-w-0 flex-1 gap-0.5">
+                        {question.question}
+                        {showFolder && (
+                          <span className="text-xs text-muted-foreground">
+                            {tFolder(question.folder)}
+                          </span>
+                        )}
+                      </span>
+                      <ChevronDown
+                        className={cn(
+                          "mt-1 size-4 shrink-0 transition-transform motion-reduce:transition-none lg:hidden",
+                          open && "rotate-180",
+                        )}
+                        aria-hidden
+                      />
+                    </button>
+                    {narrow && open && (
+                      <div
+                        id={`${id}-${question.id}`}
+                        className="grid gap-5 px-3 pt-2 pb-5"
+                      >
+                        {details(question)}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      {!narrow && (
+        <article
+          aria-labelledby={`${id}-title`}
+          className="hidden min-h-96 flex-col gap-8 rounded-xl border surface p-8 lg:sticky lg:top-20 lg:flex"
+        >
+          <div className="grid gap-3">
+            <p className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
+              {showFolder && <span>{tFolder(current.folder)}</span>}
+              {current.topic && <span>{current.topic}</span>}
+              {current.difficulty && (
+                <span className={DIFFICULTY_CLASS[current.difficulty]}>
+                  {tDifficulty(current.difficulty)}
+                </span>
+              )}
+            </p>
+            <Heading
+              id={`${id}-title`}
+              ref={titleRef}
+              tabIndex={-1}
+              className="max-w-prose text-2xl leading-snug font-medium text-balance outline-none"
+            >
+              {current.question}
+            </Heading>
+          </div>
+          {details(current)}
+          <div className="mt-auto flex items-center justify-between gap-2 border-t pt-4">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="aria-disabled:opacity-50"
+              // Not `disabled`: it would drop the focus on the first one.
+              aria-disabled={index === 0 || undefined}
+              onClick={() => index > 0 && setOpenId(questions[index - 1]!.id)}
+            >
+              <ChevronLeft aria-hidden />
+              {t("previous")}
+            </Button>
+            <p
+              role="status"
+              className="font-mono text-xs text-muted-foreground"
+            >
+              {t("position", { current: index + 1, total: questions.length })}
+              {/* Read out when "Next" changes the question. */}
+              <span className="sr-only">{current.question}</span>
+            </p>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="aria-disabled:opacity-50"
+              aria-disabled={index === questions.length - 1 || undefined}
+              onClick={() =>
+                index < questions.length - 1 &&
+                setOpenId(questions[index + 1]!.id)
+              }
+            >
+              {t("next")}
+              <ChevronRight aria-hidden />
+            </Button>
+          </div>
+        </article>
+      )}
+    </div>
+  );
+}

@@ -137,7 +137,6 @@ export function pickPractice(
 export type QuestionFilters = {
   query: string;
   folders: readonly QuestionFolder[];
-  difficulty: Enums["difficulty_level"] | "all";
 };
 
 /**
@@ -146,7 +145,7 @@ export type QuestionFilters = {
  */
 export function filterQuestions(
   questions: BankQuestion[],
-  { query, folders, difficulty }: QuestionFilters,
+  { query, folders }: QuestionFilters,
 ): BankQuestion[] {
   const level = (item: BankQuestion) =>
     item.difficulty
@@ -156,7 +155,6 @@ export function filterQuestions(
     .filter(
       (item) =>
         folders.includes(item.folder) &&
-        (difficulty === "all" || item.difficulty === difficulty) &&
         matchesQuery(
           [item.question, item.topic, item.answerHint]
             .filter(Boolean)
@@ -165,6 +163,16 @@ export function filterQuestions(
         ),
     )
     .sort((a, b) => level(a) - level(b));
+}
+
+/** Questions already sorted from easy to hard, split by difficulty. */
+export function byDifficulty(questions: BankQuestion[]) {
+  return [...DIFFICULTIES, null]
+    .map((difficulty) => ({
+      difficulty,
+      items: questions.filter((item) => item.difficulty === difficulty),
+    }))
+    .filter(({ items }) => items.length > 0);
 }
 
 /** Topics of some questions, each once, in the order they appear. */
