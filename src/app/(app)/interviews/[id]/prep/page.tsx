@@ -14,6 +14,7 @@ import { InterviewDetails } from "@/components/interviews/interview-details";
 import { InterviewHeader } from "@/components/interviews/interview-header";
 import { PrepChecklist } from "@/components/interviews/prep-checklist";
 import { NewLinkedNote } from "@/components/notes/linked-notes";
+import { DIFFICULTY_CLASS } from "@/components/questions/difficulty";
 import { SideSection } from "@/components/shared/detail-blocks";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,7 +23,6 @@ import { cn } from "@/lib/utils";
 import {
   type InterviewPrep,
   loadInterviewOr404,
-  type PracticeQuestion,
 } from "@/server/interviews/queries";
 
 /**
@@ -121,16 +121,6 @@ async function Prep({ params }: { params: Promise<{ id: string }> }) {
     </div>
   );
 }
-
-// Plain colored text, never a chip.
-const DIFFICULTY_CLASS: Record<
-  NonNullable<PracticeQuestion["difficulty"]>,
-  string
-> = {
-  easy: "text-status-offer",
-  medium: "text-status-interview",
-  hard: "text-status-rejected",
-};
 
 async function PracticeQuestions({ interview }: { interview: InterviewPrep }) {
   const [t, tQuestion, tDifficulty] = await Promise.all([
