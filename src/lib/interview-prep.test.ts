@@ -1,23 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  canMarkDone,
-  nextPosition,
-  prepProgress,
-  questionTypeFor,
-} from "@/lib/interview-prep";
-
-describe("questionTypeFor", () => {
-  it.each([
-    ["hr", "behavioral"],
-    ["behavioral", "behavioral"],
-    ["technical", "technical"],
-    ["system_design", "system_design"],
-    [null, null],
-  ] as const)("%s → %s", (type, expected) => {
-    expect(questionTypeFor(type)).toBe(expected);
-  });
-});
+import { canMarkDone, nextPosition, prepProgress } from "@/lib/interview-prep";
 
 describe("prepProgress", () => {
   it("counts the items done and rounds the share", () => {

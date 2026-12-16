@@ -6,11 +6,15 @@ import { cache } from "react";
 
 import { isLocale, type Locale } from "@/i18n/config";
 import type { ApplicationStatus } from "@/lib/constants";
-import { PRACTICE_QUESTIONS, questionTypeFor } from "@/lib/interview-prep";
+import { PRACTICE_QUESTIONS } from "@/lib/interview-prep";
 import { noteExcerpt } from "@/lib/notes";
 import {
+  type ApplicationFolder,
+  applicationFolders,
   type BankQuestion,
   localizedQuestion,
+  pickPractice,
+  practiceFolders,
   QUESTION_COLUMNS,
 } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
@@ -82,6 +86,8 @@ export type InterviewPrep = {
     id: string;
     roleTitle: string;
     status: ApplicationStatus;
+    /** Topics to prepare for it. */
+    folders: ApplicationFolder[];
     company: {
       id: string;
       name: string;
@@ -92,7 +98,7 @@ export type InterviewPrep = {
   checklist: ChecklistItem[];
   /** Latest edited first. */
   notes: InterviewNoteItem[];
-  /** From the question bank, of the type that trains for this interview. */
+  /** From the folders of the bank that train for this interview. */
   questions: BankQuestion[];
   /** The company's study resources. */
   resources: StudyResource[];
@@ -147,23 +153,25 @@ async function fetchPrep(id: string, locale: Locale): Promise<Prep | null> {
   const { data, error } = await supabase
     .from("interviews")
     .select(
-      "id, interview_type, format, scheduled_at, interviewer_name, status, questions_asked, my_answers, improvements, application:applications!inner(id, role_title, status, company:companies!inner(id, name, website, study_resources(id, title, url, resource_type, topic))), checklist_items(id, label, is_completed, position, generated_by_ai), notes(id, title, content, updated_at)",
+      "id, interview_type, format, scheduled_at, interviewer_name, status, questions_asked, my_answers, improvements, application:applications!inner(id, role_title, status, question_folders, company:companies!inner(id, name, website, study_resources(id, title, url, resource_type, topic))), checklist_items(id, label, is_completed, position, generated_by_ai), notes(id, title, content, updated_at)",
     )
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error("Could not load the interview", { cause: error });
   if (!data) return null;
 
-  const questionType = questionTypeFor(data.interview_type);
-  const questions = questionType
+  const topics = applicationFolders(data.application.question_folders);
+  const folders = data.interview_type
+    ? practiceFolders(data.interview_type, topics)
+    : [];
+  const questions = folders.length
     ? await supabase
         .from("question_bank")
         .select(QUESTION_COLUMNS)
-        .eq("question_type", questionType)
+        .in("folder", folders)
         // Stable: the same questions on every visit.
         .order("created_at")
         .order("id")
-        .limit(PRACTICE_QUESTIONS)
     : { data: [], error: null };
   if (questions.error) {
     throw new Error("Could not load the questions", {
@@ -202,6 +210,7 @@ async function fetchPrep(id: string, locale: Locale): Promise<Prep | null> {
       id: data.application.id,
       roleTitle: data.application.role_title,
       status: data.application.status,
+      folders: topics,
       company,
     },
     checklist: [...data.checklist_items]
@@ -221,7 +230,11 @@ async function fetchPrep(id: string, locale: Locale): Promise<Prep | null> {
         excerpt: noteExcerpt(note.content),
         updatedAt: note.updated_at,
       })),
-    questions: questions.data.map((row) => localizedQuestion(row, locale)),
+    questions: pickPractice(
+      questions.data.map((row) => localizedQuestion(row, locale)),
+      folders,
+      PRACTICE_QUESTIONS,
+    ),
     resources: resources.map((row) => ({
       id: row.id,
       title: row.title,
@@ -288,7 +301,7 @@ async function previewPrep(id: string, locale: Locale): Promise<Prep | null> {
         .sort((a, b) =>
           (b.scheduledAt ?? "").localeCompare(a.scheduledAt ?? ""),
         );
-      const questionType = questionTypeFor(interview.type);
+      const topics = applicationFolders(app.question_folders);
       const notes = (await loadNotes()).filter(
         (note) => note.links.interviewId === id,
       );
@@ -306,6 +319,7 @@ async function previewPrep(id: string, locale: Locale): Promise<Prep | null> {
           id: app.id,
           roleTitle: app.role_title,
           status: app.status,
+          folders: topics,
           company: {
             id: company.id,
             name: company.name,
@@ -328,10 +342,12 @@ async function previewPrep(id: string, locale: Locale): Promise<Prep | null> {
           excerpt: note.excerpt,
           updatedAt: note.updatedAt,
         })),
-        questions: questionType
-          ? previewQuestions(locale)
-              .filter((question) => question.type === questionType)
-              .slice(0, PRACTICE_QUESTIONS)
+        questions: interview.type
+          ? pickPractice(
+              previewQuestions(locale),
+              practiceFolders(interview.type, topics),
+              PRACTICE_QUESTIONS,
+            )
           : [],
         resources: previewResources(locale),
         companyInterviews: others.slice(0, COMPANY_INTERVIEWS),
