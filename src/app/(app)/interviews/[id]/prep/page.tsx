@@ -18,7 +18,7 @@ import { DIFFICULTY_CLASS } from "@/components/questions/difficulty";
 import { SideSection } from "@/components/shared/detail-blocks";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { questionTypeFor } from "@/lib/interview-prep";
+import { practiceFolders } from "@/lib/questions";
 import { cn } from "@/lib/utils";
 import {
   type InterviewPrep,
@@ -123,32 +123,43 @@ async function Prep({ params }: { params: Promise<{ id: string }> }) {
 }
 
 async function PracticeQuestions({ interview }: { interview: InterviewPrep }) {
-  const [t, tQuestion, tDifficulty] = await Promise.all([
+  const [t, tFolder, tDifficulty] = await Promise.all([
     getTranslations("interviews.prep"),
-    getTranslations("enums.questionType"),
+    getTranslations("enums.questionFolder"),
     getTranslations("enums.difficultyLevel"),
   ]);
-  const questionType = questionTypeFor(interview.type);
+  const { application } = interview;
+  const untagged =
+    interview.type === "technical" && application.folders.length === 0;
 
   return (
     <section className="grid gap-3 p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="grid gap-0.5">
           <h2 className="text-sm font-medium">{t("questions")}</h2>
-          {questionType && (
+          {interview.type && (
             <p className="text-xs text-muted-foreground">
-              {t("questionsHint", { type: tQuestion(questionType) })}
+              {untagged
+                ? t("questionsUntagged")
+                : t("questionsFrom", {
+                    folders: practiceFolders(
+                      interview.type,
+                      application.folders,
+                    )
+                      .map((folder) => tFolder(folder))
+                      .join(" · "),
+                  })}
             </p>
           )}
         </div>
         <Link
-          href="/questions"
+          href={`/questions?application=${application.id}`}
           className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
         >
           {t("allQuestions")}
         </Link>
       </div>
-      {!questionType ? (
+      {!interview.type ? (
         <p className="text-sm text-muted-foreground">{t("questionsNoType")}</p>
       ) : interview.questions.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("questionsEmpty")}</p>
