@@ -11,9 +11,10 @@ import { loadQuestionBank } from "@/server/questions/queries";
 
 /** Screen 17. The header renders at once; the bank streams in behind Suspense. */
 export default async function QuestionsPage() {
-  const [t, tNav] = await Promise.all([
+  const [t, tNav, tStates] = await Promise.all([
     getTranslations("questions"),
     getTranslations("nav"),
+    getTranslations("states"),
   ]);
 
   return (
@@ -22,7 +23,7 @@ export default async function QuestionsPage() {
         title={tNav("items.questions")}
         description={t("description")}
       />
-      <Suspense fallback={<BankSkeleton />}>
+      <Suspense fallback={<BankSkeleton label={tStates("loading")} />}>
         <Bank />
       </Suspense>
     </>
@@ -50,9 +51,10 @@ async function Bank() {
   );
 }
 
-function BankSkeleton() {
+function BankSkeleton({ label }: { label: string }) {
   return (
-    <div className="grid gap-4">
+    <div role="status" aria-busy className="grid gap-4">
+      <span className="sr-only">{label}</span>
       <Skeleton className="h-9 w-full max-w-2xl" />
       <Skeleton className="h-96 rounded-xl" />
     </div>

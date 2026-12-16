@@ -1078,6 +1078,8 @@
     "markAllCancel": "Cancelar"
   },
   "questions": {
+    "tableLabel": "Banco de preguntas",
+    "locked": "Bloqueado. Desbloquéalo con Pro.",
     "description": "Practica lo que preguntan en las entrevistas y añade preguntas a la preparación de la próxima.",
     "search": "Buscar preguntas",
     "searchLabel": "Buscar preguntas por texto, tema o pista",
