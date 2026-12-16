@@ -10,7 +10,8 @@ type ErrorNamespace =
   | "interviews.errors"
   | "calendar.errors"
   | "notes.errors"
-  | "alerts.errors";
+  | "alerts.errors"
+  | "questions.errors";
 
 /** Turns an error key from a Server Action into text. Unknown keys fall back to "unexpected". */
 export function useErrorText(namespace: ErrorNamespace = "auth.errors") {

@@ -1076,5 +1076,47 @@
     "markAllConfirm": "Mark as done",
     "markAllPending": "Marking…",
     "markAllCancel": "Cancel"
+  },
+  "questions": {
+    "description": "Practise what interviewers ask and add questions to your next interview's prep.",
+    "search": "Search questions",
+    "searchLabel": "Search questions by text, topic or hint",
+    "filters": {
+      "type": "Type",
+      "topic": "Topic",
+      "difficulty": "Difficulty",
+      "allTypes": "All types",
+      "allTopics": "All topics",
+      "allDifficulties": "All difficulties"
+    },
+    "clear": "Clear filters",
+    "count": "{count, plural, one {# question} other {# questions}}",
+    "columns": {
+      "question": "Question",
+      "topic": "Topic",
+      "type": "Type",
+      "difficulty": "Difficulty"
+    },
+    "hint": "Answer hint",
+    "noResults": "No questions match these filters.",
+    "emptyTitle": "No questions yet",
+    "emptyBody": "The question bank is being prepared. Come back soon.",
+    "addToPrep": "Add to prep",
+    "adding": "Adding…",
+    "yourInterviews": "Your next interviews",
+    "noDate": "No date",
+    "alreadyAdded": "Already in its prep",
+    "added": "Added to the prep for {company}.",
+    "openPrep": "Open prep",
+    "noInterviews": "Schedule an interview to add questions to its prep.",
+    "schedule": "Open the calendar",
+    "practice": "Practice with AI · Pro",
+    "errors": {
+      "questionNotFound": "This question no longer exists.",
+      "notFound": "This interview no longer exists.",
+      "checklistFull": "That checklist is full. Remove an item first.",
+      "saveFailed": "We couldn't save it. Try again.",
+      "unexpected": "Something went wrong. Try again."
+    }
   }
 }
