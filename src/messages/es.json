@@ -1076,5 +1076,47 @@
     "markAllConfirm": "Marcar como hechas",
     "markAllPending": "Marcando…",
     "markAllCancel": "Cancelar"
+  },
+  "questions": {
+    "description": "Practica lo que preguntan en las entrevistas y añade preguntas a la preparación de la próxima.",
+    "search": "Buscar preguntas",
+    "searchLabel": "Buscar preguntas por texto, tema o pista",
+    "filters": {
+      "type": "Tipo",
+      "topic": "Tema",
+      "difficulty": "Dificultad",
+      "allTypes": "Todos los tipos",
+      "allTopics": "Todos los temas",
+      "allDifficulties": "Cualquier dificultad"
+    },
+    "clear": "Quitar filtros",
+    "count": "{count, plural, one {# pregunta} other {# preguntas}}",
+    "columns": {
+      "question": "Pregunta",
+      "topic": "Tema",
+      "type": "Tipo",
+      "difficulty": "Dificultad"
+    },
+    "hint": "Pista para responder",
+    "noResults": "Ninguna pregunta coincide con estos filtros.",
+    "emptyTitle": "Aún no hay preguntas",
+    "emptyBody": "Estamos preparando el banco de preguntas. Vuelve pronto.",
+    "addToPrep": "Añadir a la preparación",
+    "adding": "Añadiendo…",
+    "yourInterviews": "Tus próximas entrevistas",
+    "noDate": "Sin fecha",
+    "alreadyAdded": "Ya está en su preparación",
+    "added": "Añadida a la preparación de {company}.",
+    "openPrep": "Abrir preparación",
+    "noInterviews": "Programa una entrevista para añadir preguntas a su preparación.",
+    "schedule": "Abrir el calendario",
+    "practice": "Practicar con IA · Pro",
+    "errors": {
+      "questionNotFound": "Esta pregunta ya no existe.",
+      "notFound": "Esta entrevista ya no existe.",
+      "checklistFull": "Esa lista está llena. Quita algo primero.",
+      "saveFailed": "No hemos podido guardarlo. Inténtalo de nuevo.",
+      "unexpected": "Algo ha ido mal. Inténtalo de nuevo."
+    }
   }
 }
