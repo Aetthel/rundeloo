@@ -622,32 +622,41 @@ export type Database = {
       question_bank: {
         Row: {
           answer_hint: string | null
+          answer_hint_es: string | null
           created_at: string
           difficulty: Database["public"]["Enums"]["difficulty_level"] | null
           id: string
           question: string
+          question_es: string | null
           question_type: Database["public"]["Enums"]["question_type"]
           topic: string | null
+          topic_es: string | null
           updated_at: string
         }
         Insert: {
           answer_hint?: string | null
+          answer_hint_es?: string | null
           created_at?: string
           difficulty?: Database["public"]["Enums"]["difficulty_level"] | null
           id?: string
           question: string
+          question_es?: string | null
           question_type: Database["public"]["Enums"]["question_type"]
           topic?: string | null
+          topic_es?: string | null
           updated_at?: string
         }
         Update: {
           answer_hint?: string | null
+          answer_hint_es?: string | null
           created_at?: string
           difficulty?: Database["public"]["Enums"]["difficulty_level"] | null
           id?: string
           question?: string
+          question_es?: string | null
           question_type?: Database["public"]["Enums"]["question_type"]
           topic?: string | null
+          topic_es?: string | null
           updated_at?: string
         }
         Relationships: []
