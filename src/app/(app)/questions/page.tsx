@@ -31,11 +31,12 @@ export default async function QuestionsPage() {
 }
 
 async function Bank() {
-  const [t, { questions, targets }, { timeZone }] = await Promise.all([
-    getTranslations("questions"),
-    loadQuestionBank(),
-    getUserClock(),
-  ]);
+  const [t, { questions, targets, applications }, { timeZone }] =
+    await Promise.all([
+      getTranslations("questions"),
+      loadQuestionBank(),
+      getUserClock(),
+    ]);
 
   if (questions.length === 0) {
     return (
@@ -47,7 +48,12 @@ async function Bank() {
     );
   }
   return (
-    <QuestionBank questions={questions} targets={targets} timeZone={timeZone} />
+    <QuestionBank
+      questions={questions}
+      targets={targets}
+      applications={applications}
+      timeZone={timeZone}
+    />
   );
 }
 
