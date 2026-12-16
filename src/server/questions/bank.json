@@ -284,8 +284,8 @@
       "es": "Explica cómo funciona la especificidad en CSS."
     },
     "hint": {
-      "en": "Inline, ids, classes and attributes, elements. Ties go to the last rule. Layers and :where() change the game.",
-      "es": "Inline, ids, clases y atributos, elementos. En empate gana la última regla. Las capas y :where() cambian las reglas."
+      "en": "Inline, ids, classes (with attributes and pseudo-classes), elements. Ties go to the last rule. Layers, !important and :where() change the result.",
+      "es": "Inline, ids, clases (con atributos y pseudoclases), elementos. En empate gana la última regla. Las capas, !important y :where() cambian el resultado."
     }
   },
   {
@@ -505,8 +505,8 @@
       "es": "¿Qué diferencia hay entre merge y rebase?"
     },
     "hint": {
-      "en": "Merge keeps both histories with a merge commit; rebase replays your commits on top. Don't rebase a branch others are working on.",
-      "es": "Merge conserva ambos historiales con un commit de fusión; rebase reaplica tus commits encima. No hagas rebase de una rama en la que trabajan otros."
+      "en": "Merge keeps both histories, usually with a merge commit (none in a fast-forward); rebase replays your commits on top. Don't rebase a branch others are working on.",
+      "es": "Merge conserva ambos historiales, normalmente con un commit de fusión (no en un fast-forward); rebase reaplica tus commits encima. No hagas rebase de una rama en la que trabajan otros."
     }
   },
   {
@@ -676,7 +676,7 @@
     },
     "hint": {
       "en": "A small thing counts: a slow test, unclear docs. Say why it mattered and how you checked it was worth the time.",
-      "es": "Cuenta algo pequeño: un test lento, documentación confusa. Di por qué importaba y cómo comprobaste que merecía la pena."
+      "es": "Vale algo pequeño: un test lento, documentación confusa. Di por qué importaba y cómo comprobaste que merecía la pena."
     }
   },
   {
