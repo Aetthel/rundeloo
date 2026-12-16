@@ -65,6 +65,8 @@ export type SaveInterviewState =
 function refresh(applicationId: string) {
   revalidatePath(`/applications/${applicationId}`, "layout");
   revalidatePath("/applications");
+  // The question bank lists the interviews ahead and what their prep has.
+  revalidatePath("/questions");
 }
 
 const columns = (saved: InterviewInput) => ({
