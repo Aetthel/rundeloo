@@ -259,6 +259,11 @@
   }
   html {
     @apply font-sans;
+    /* What gets focus stays clear of the top bar and, below md, the bottom one. */
+    scroll-padding-top: 4rem;
+    @variant max-md {
+      scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    }
   }
   body {
     @apply bg-background text-foreground antialiased;
