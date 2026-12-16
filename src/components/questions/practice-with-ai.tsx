@@ -12,7 +12,7 @@ export function PracticeWithAi() {
       asChild
       variant="ghost"
       size="sm"
-      className="h-9 text-locked sm:h-7"
+      className="h-9 text-locked sm:h-7 pointer-coarse:h-11"
     >
       <Link href="/settings/billing">
         <Lock aria-hidden />

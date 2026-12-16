@@ -40,8 +40,12 @@ export function QuestionReader({
   const tFolder = useTranslations("enums.questionFolder");
   const tDifficulty = useTranslations("enums.difficultyLevel");
   const id = useId();
-  const narrow = useMediaQuery("(max-width: 1023px)");
+  // The exact opposite of `lg:`, in rem: with larger browser text the two
+  // must still change at the same width.
+  const narrow = useMediaQuery("(width < 64rem)");
   const [openId, setOpenId] = useState<string | null>(null);
+  // Read out when "Previous" or "Next" change the question.
+  const [announced, setAnnounced] = useState("");
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   if (questions.length === 0) {
@@ -57,6 +61,16 @@ export function QuestionReader({
   const chosen = questions.findIndex((item) => item.id === openId);
   const index = Math.max(0, chosen);
   const current = questions[index]!;
+  const step = (to: number) => {
+    const question = questions[to];
+    if (!question) return;
+    setOpenId(question.id);
+    const position = t("position", {
+      current: to + 1,
+      total: questions.length,
+    });
+    setAnnounced(`${position}. ${question.question}`);
+  };
   const Heading = showFolder ? "h2" : "h3";
 
   const details = (question: BankQuestion) => (
@@ -107,7 +121,11 @@ export function QuestionReader({
                 return (
                   <li
                     key={question.id}
-                    className={cn("rounded-lg", open && "surface")}
+                    className={cn(
+                      "relative rounded-lg",
+                      open &&
+                        "surface before:absolute before:inset-y-2 before:left-0 before:border-l-2 before:border-foreground",
+                    )}
                   >
                     <button
                       type="button"
@@ -118,13 +136,14 @@ export function QuestionReader({
                       aria-current={(!narrow && open) || undefined}
                       onClick={() => {
                         setOpenId(narrow && open ? null : question.id);
+                        setAnnounced("");
                         // The question is read next to the list: go there.
                         if (!narrow) {
                           titleRef.current?.focus({ preventScroll: true });
                         }
                       }}
                       className={cn(
-                        "flex w-full items-start gap-3 rounded-lg px-3 py-3 text-left leading-relaxed outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring",
+                        "flex w-full items-start gap-3 rounded-lg px-3 py-3 text-left leading-relaxed outline-hidden hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring",
                         open ? "text-foreground" : "text-muted-foreground",
                       )}
                     >
@@ -189,31 +208,26 @@ export function QuestionReader({
             <Button
               variant="ghost"
               size="sm"
-              className="aria-disabled:opacity-50"
+              className="aria-disabled:opacity-50 pointer-coarse:h-11"
               // Not `disabled`: it would drop the focus on the first one.
               aria-disabled={index === 0 || undefined}
-              onClick={() => index > 0 && setOpenId(questions[index - 1]!.id)}
+              onClick={() => step(index - 1)}
             >
               <ChevronLeft aria-hidden />
               {t("previous")}
             </Button>
-            <p
-              role="status"
-              className="font-mono text-xs text-muted-foreground"
-            >
+            <p className="font-mono text-xs text-muted-foreground">
               {t("position", { current: index + 1, total: questions.length })}
-              {/* Read out when "Next" changes the question. */}
-              <span className="sr-only">{current.question}</span>
+            </p>
+            <p role="status" className="sr-only">
+              {announced}
             </p>
             <Button
               variant="ghost"
               size="sm"
-              className="aria-disabled:opacity-50"
+              className="aria-disabled:opacity-50 pointer-coarse:h-11"
               aria-disabled={index === questions.length - 1 || undefined}
-              onClick={() =>
-                index < questions.length - 1 &&
-                setOpenId(questions[index + 1]!.id)
-              }
+              onClick={() => step(index + 1)}
             >
               {t("next")}
               <ChevronRight aria-hidden />
@@ -235,7 +249,7 @@ function AnswerHint({ hint }: { hint: string }) {
       <Button
         variant="ghost"
         size="sm"
-        className="-ml-2.5 h-9 text-muted-foreground sm:h-7"
+        className="-ml-2.5 h-9 text-muted-foreground sm:h-7 pointer-coarse:h-11"
         aria-expanded={shown}
         aria-controls={shown ? id : undefined}
         onClick={() => setShown(!shown)}
