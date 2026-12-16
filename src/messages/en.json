@@ -100,6 +100,15 @@
     "themeMode": {
       "light": "Light",
       "dark": "Dark"
+    },
+    "questionFolder": {
+      "frontend": "Frontend",
+      "javascript": "JavaScript and TypeScript",
+      "backend": "Backend and APIs",
+      "databases": "Databases",
+      "testing": "Testing and Git",
+      "system_design": "System design",
+      "about_you": "About you"
     }
   },
   "auth": {
@@ -353,7 +362,9 @@
       "companyPlaceholder": "Choose a company",
       "newCompany": "Not listed? Add it in Companies",
       "roleTooLong": "{count} characters, the limit is {max}.",
-      "modePlaceholder": "Choose a work mode"
+      "modePlaceholder": "Choose a work mode",
+      "topics": "Topics to prepare",
+      "topicsHint": "Optional. They pick the questions you see for this application."
     },
     "delete": {
       "button": "Delete {role}",
@@ -419,7 +430,10 @@
       "activityInterview": "{type} interview done",
       "studyPath": "Study path",
       "studyPathBody": "An AI plan built from the job posting: topics, resources and time for each step.",
-      "studyPathCta": "Unlock with Pro"
+      "studyPathCta": "Unlock with Pro",
+      "topics": "Topics to prepare:",
+      "topicsEmpty": "not chosen yet, add them from Edit.",
+      "topicsQuestions": "See questions"
     }
   },
   "companies": {
@@ -673,7 +687,6 @@
       "removeItem": "Remove “{label}”",
       "aiTag": "AI",
       "questions": "Practice questions",
-      "questionsHint": "{type} questions from the question bank",
       "questionsEmpty": "No practice questions for this type of interview yet.",
       "questionsNoType": "Give the interview a type to see practice questions.",
       "showHint": "Answer hint",
@@ -699,7 +712,9 @@
       "removeConfirm": "Remove",
       "removing": "Removing…",
       "removeCancel": "Cancel",
-      "notSetLabel": "Not set"
+      "notSetLabel": "Not set",
+      "questionsFrom": "From {folders}",
+      "questionsUntagged": "From every technical folder. Choose this application's topics to narrow them down."
     },
     "log": {
       "title": "Log interview",
@@ -1084,23 +1099,21 @@
     "search": "Search questions",
     "searchLabel": "Search questions by text, topic or hint",
     "filters": {
-      "type": "Type",
-      "topic": "Topic",
+      "application": "Application",
+      "allApplications": "All applications",
       "difficulty": "Difficulty",
-      "allTypes": "All types",
-      "allTopics": "All topics",
       "allDifficulties": "All difficulties"
     },
     "clear": "Clear filters",
     "count": "{count, plural, one {# question} other {# questions}}",
     "columns": {
       "question": "Question",
+      "folder": "Folder",
       "topic": "Topic",
-      "type": "Type",
       "difficulty": "Difficulty"
     },
     "hint": "Answer hint",
-    "noResults": "No questions match these filters.",
+    "noResults": "No questions match. Try another search, difficulty or application.",
     "emptyTitle": "No questions yet",
     "emptyBody": "The question bank is being prepared. Come back soon.",
     "addToPrep": "Add to prep",
@@ -1119,6 +1132,10 @@
       "checklistFull": "That checklist is full. Remove an item first.",
       "saveFailed": "We couldn't save it. Try again.",
       "unexpected": "Something went wrong. Try again."
-    }
+    },
+    "foldersLabel": "Folders",
+    "back": "All folders",
+    "noTopics": "This application has no topics yet, so every folder shows.",
+    "chooseTopics": "Choose them in the application"
   }
 }

@@ -133,6 +133,7 @@ export function ApplicationsView({
                 workMode: saved.workMode,
                 appliedAt: saved.appliedAt,
                 deadline: saved.deadline,
+                folders: saved.folders,
                 jobUrl: saved.jobUrl,
                 company: company ?? item.company,
               }
@@ -156,7 +157,15 @@ export function ApplicationsView({
   const addCreated = (id: string, saved: ApplicationInput) => {
     const company = allCompanies.find((c) => c.id === saved.companyId);
     if (!company) return;
-    const { roleTitle, status, workMode, appliedAt, deadline, jobUrl } = saved;
+    const {
+      roleTitle,
+      status,
+      workMode,
+      appliedAt,
+      deadline,
+      jobUrl,
+      folders,
+    } = saved;
     setItems((list) =>
       [
         {
@@ -168,6 +177,7 @@ export function ApplicationsView({
           workMode,
           appliedAt,
           deadline,
+          folders,
           nextInterviewAt: null,
           company,
         },

@@ -32,6 +32,7 @@ import {
 } from "@/lib/constants";
 import { toIsoDay } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { APPLICATION_FOLDERS } from "@/lib/questions";
 import type { ApplicationInput } from "@/lib/validations/application";
 import {
   createApplication,
@@ -63,6 +64,7 @@ export function ApplicationForm({
   const t = useTranslations("applications.form");
   const tStatus = useTranslations("enums.applicationStatus");
   const tMode = useTranslations("enums.workMode");
+  const tFolder = useTranslations("enums.questionFolder");
   const errorText = useErrorText("applications.errors");
   const [state, formAction, pending] = useActionState(
     async (prev: SaveApplicationState, formData: FormData) => {
@@ -272,6 +274,29 @@ export function ApplicationForm({
         defaultValue={value("jobUrl", card?.jobUrl)}
         error={fieldError("jobUrl")}
       />
+      <fieldset className="grid gap-2" aria-describedby="field-folders-hint">
+        <legend className="pb-2 text-sm font-medium">{t("topics")}</legend>
+        <div className="flex flex-wrap gap-2">
+          {APPLICATION_FOLDERS.map((folder) => (
+            <label
+              key={folder}
+              className="flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-sm text-muted-foreground has-checked:border-foreground has-checked:text-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring pointer-coarse:py-2.5"
+            >
+              <input
+                type="checkbox"
+                name="folders"
+                value={folder}
+                defaultChecked={card?.folders.includes(folder)}
+                className="size-3.5 accent-foreground outline-none"
+              />
+              {tFolder(folder)}
+            </label>
+          ))}
+        </div>
+        <p id="field-folders-hint" className="text-sm text-muted-foreground">
+          {t("topicsHint")}
+        </p>
+      </fieldset>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={onCancel}>
           {t("cancel")}

@@ -67,6 +67,7 @@ export async function moveApplication(
   }
 
   revalidatePath("/applications");
+  revalidatePath("/questions");
   revalidatePath(`/companies/${current.company_id}`);
   return { ok: true };
 }
@@ -81,13 +82,17 @@ const FIELDS = [
   "jobUrl",
 ] as const;
 
-function readApplication(formData: FormData) {
-  return Object.fromEntries(
-    FIELDS.map((name) => {
-      const value = formData.get(name);
-      return [name, typeof value === "string" ? value : ""];
-    }),
-  );
+function readApplication(formData: FormData): Record<string, string> {
+  return {
+    ...Object.fromEntries(
+      FIELDS.map((name) => {
+        const value = formData.get(name);
+        return [name, typeof value === "string" ? value : ""];
+      }),
+    ),
+    // One checkbox per topic.
+    folders: formData.getAll("folders").join(","),
+  };
 }
 
 /** Success carries the saved values, so both views update without a reload. */
@@ -131,6 +136,7 @@ export async function createApplication(
       applied_at: saved.appliedAt,
       deadline: saved.deadline,
       job_url: saved.jobUrl,
+      question_folders: saved.folders,
     })
     .select("id")
     .single();
@@ -141,6 +147,7 @@ export async function createApplication(
   }
 
   revalidatePath("/applications");
+  revalidatePath("/questions");
   revalidatePath("/companies");
   revalidatePath(`/companies/${saved.companyId}`);
   return { status: "success", id: data.id, saved };
@@ -193,6 +200,7 @@ export async function updateApplication(
       applied_at: saved.appliedAt,
       deadline: saved.deadline,
       job_url: saved.jobUrl,
+      question_folders: saved.folders,
       // Only a real status change moves the card on the board.
       ...(saved.status !== current.status && {
         status_changed_at: new Date().toISOString(),
@@ -207,6 +215,7 @@ export async function updateApplication(
   }
 
   revalidatePath("/applications");
+  revalidatePath("/questions");
   revalidatePath(`/companies/${current.company_id}`);
   if (saved.companyId !== current.company_id) {
     revalidatePath(`/companies/${saved.companyId}`);
@@ -236,6 +245,7 @@ export async function deleteApplication(id: string): Promise<FormState> {
   if (!data.length) return { status: "error", error: "notFound" };
 
   revalidatePath("/applications");
+  revalidatePath("/questions");
   revalidatePath(`/companies/${data[0].company_id}`);
   return { status: "success" };
 }

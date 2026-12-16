@@ -101,6 +101,7 @@ async function ApplicationHeader({
             workMode: app.workMode,
             appliedAt: app.appliedAt,
             deadline: app.deadline,
+            folders: app.folders,
             nextInterviewAt: null,
             company: {
               id: app.company.id,

@@ -4,6 +4,7 @@ import { getLocale } from "next-intl/server";
 
 import type { CalendarApplication } from "@/lib/calendar";
 import { dayIn } from "@/lib/dates";
+import { applicationFolders } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 import { serverTimeZone } from "@/server/account/clock";
 import { previewDetailExtras } from "@/server/applications/preview-detail";
@@ -42,7 +43,7 @@ async function fetchRows(): Promise<Row[]> {
   const { data, error } = await supabase
     .from("applications")
     .select(
-      "id, role_title, status, applied_at, deadline, company:companies!inner(id, name, website), interviews(id, interview_type, format, scheduled_at, interviewer_name, status, checklist_items(id, label, is_completed, position)), alerts(id, alert_type, status, due_at)",
+      "id, role_title, status, applied_at, deadline, question_folders, company:companies!inner(id, name, website), interviews(id, interview_type, format, scheduled_at, interviewer_name, status, checklist_items(id, label, is_completed, position)), alerts(id, alert_type, status, due_at)",
     );
   if (error) throw new Error("Could not load the calendar", { cause: error });
 
@@ -52,6 +53,7 @@ async function fetchRows(): Promise<Row[]> {
     status: row.status,
     appliedAt: row.applied_at,
     deadline: row.deadline,
+    folders: applicationFolders(row.question_folders),
     company: row.company,
     interviews: row.interviews.map((interview) => ({
       id: interview.id,
@@ -105,6 +107,7 @@ async function previewRows(): Promise<Row[]> {
           ? dayIn(new Date(app.applied_at), serverTimeZone())
           : null,
         deadline: app.deadline,
+        folders: applicationFolders(app.question_folders),
         company: {
           id: company.id,
           name: company.name,

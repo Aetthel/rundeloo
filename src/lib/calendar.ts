@@ -1,6 +1,7 @@
 import { FOLLOW_UP_DAYS } from "@/lib/applications";
 import type { ApplicationStatus } from "@/lib/constants";
 import { addDays, dayIn, weekOf } from "@/lib/dates";
+import type { ApplicationFolder } from "@/lib/questions";
 import type { Database } from "@/types/database";
 
 type Enums = Database["public"]["Enums"];
@@ -23,6 +24,8 @@ export type CalendarApplication = {
   appliedAt: string | null;
   /** YYYY-MM-DD. */
   deadline: string | null;
+  /** Topics to prepare for it. */
+  folders: ApplicationFolder[];
   company: { id: string; name: string; logo: string | null };
   interviews: {
     id: string;

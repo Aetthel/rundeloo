@@ -34,18 +34,29 @@ export default function ApplicationOverviewPage({
 }
 
 async function Overview({ params }: { params: Promise<{ id: string }> }) {
-  const [app, t, tTable, tStatus, tMode, tType, tFormat, tRole, format] =
-    await Promise.all([
-      loadApplicationOr404(params),
-      getTranslations("applications.detail"),
-      getTranslations("applications.table"),
-      getTranslations("enums.applicationStatus"),
-      getTranslations("enums.workMode"),
-      getTranslations("enums.interviewType"),
-      getTranslations("enums.interviewFormat"),
-      getTranslations("enums.contactRole"),
-      getFormatter(),
-    ]);
+  const [
+    app,
+    t,
+    tTable,
+    tStatus,
+    tMode,
+    tType,
+    tFormat,
+    tRole,
+    tFolder,
+    format,
+  ] = await Promise.all([
+    loadApplicationOr404(params),
+    getTranslations("applications.detail"),
+    getTranslations("applications.table"),
+    getTranslations("enums.applicationStatus"),
+    getTranslations("enums.workMode"),
+    getTranslations("enums.interviewType"),
+    getTranslations("enums.interviewFormat"),
+    getTranslations("enums.contactRole"),
+    getTranslations("enums.questionFolder"),
+    getFormatter(),
+  ]);
   const now = new Date();
   const day = (iso: string) =>
     format.dateTime(new Date(iso.length === 10 ? `${iso}T12:00:00` : iso), {
@@ -266,6 +277,18 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
               </Row>
               <Row label={t("added")}>{longDay(app.createdAt)}</Row>
             </dl>
+            <p className="text-sm">
+              <span className="text-muted-foreground">{t("topics")}</span>{" "}
+              {app.folders.length > 0
+                ? app.folders.map((folder) => tFolder(folder)).join(" · ")
+                : t("topicsEmpty")}{" "}
+              <Link
+                href={`/questions?application=${app.id}`}
+                className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              >
+                {t("topicsQuestions")}
+              </Link>
+            </p>
           </MainSection>
 
           {upcoming.length > 0 && (

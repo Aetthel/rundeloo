@@ -31,6 +31,7 @@ const app = (
   status,
   appliedAt: null,
   deadline: null,
+  folders: [],
   company: { id: "c1", name: "Acme", logo: null },
   interviews: [],
   followUps: [],

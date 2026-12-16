@@ -59,6 +59,7 @@ describe("applicationSchema", () => {
     appliedAt: "2026-11-20",
     deadline: "",
     jobUrl: "linkedin.com/jobs/view/123",
+    folders: "frontend,testing",
   };
 
   it("normalizes what the edit form sends", () => {
@@ -70,7 +71,18 @@ describe("applicationSchema", () => {
       appliedAt: "2026-11-20",
       deadline: null,
       jobUrl: "https://linkedin.com/jobs/view/123",
+      folders: ["frontend", "testing"],
     });
+  });
+
+  it.each([
+    ["", []],
+    ["databases", ["databases"]],
+    ["frontend,frontend,backend", ["frontend", "backend"]],
+  ])("reads the topics %j", (folders, expected) => {
+    expect(applicationSchema.parse({ ...valid, folders }).folders).toEqual(
+      expected,
+    );
   });
 
   it.each(["saved", "on_hold", "rejected"])(
@@ -103,6 +115,7 @@ describe("applicationSchema", () => {
       appliedAt: "",
       deadline: "",
       jobUrl: "",
+      folders: "",
     });
     expect(result.error?.issues.map((issue) => issue.message).sort()).toEqual([
       "appliedAtRequired",
@@ -121,6 +134,8 @@ describe("applicationSchema", () => {
     ["workMode", "none", "workModeRequired"],
     ["jobUrl", " ", "jobUrlRequired"],
     ["status", "hired", undefined],
+    ["folders", "about_you", "unexpected"],
+    ["folders", "frontend,cooking", "unexpected"],
   ])("rejects %s = %s", (field, value, message) => {
     const result = applicationSchema.safeParse({ ...valid, [field]: value });
     expect(result.success).toBe(false);

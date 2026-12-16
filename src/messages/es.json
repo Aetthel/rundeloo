@@ -100,6 +100,15 @@
     "themeMode": {
       "light": "Claro",
       "dark": "Oscuro"
+    },
+    "questionFolder": {
+      "frontend": "Frontend",
+      "javascript": "JavaScript y TypeScript",
+      "backend": "Backend y APIs",
+      "databases": "Bases de datos",
+      "testing": "Testing y Git",
+      "system_design": "Diseño de sistemas",
+      "about_you": "Sobre ti"
     }
   },
   "auth": {
@@ -353,7 +362,9 @@
       "companyPlaceholder": "Elige una empresa",
       "newCompany": "¿No está? Añádela en Empresas",
       "roleTooLong": "{count} caracteres, el límite es {max}.",
-      "modePlaceholder": "Elige la modalidad"
+      "modePlaceholder": "Elige la modalidad",
+      "topics": "Temas a preparar",
+      "topicsHint": "Opcional. Deciden qué preguntas ves para esta candidatura."
     },
     "delete": {
       "button": "Borrar {role}",
@@ -419,7 +430,10 @@
       "activityInterview": "Entrevista hecha: {type}",
       "studyPath": "Plan de estudio",
       "studyPathBody": "Un plan con IA a partir de la oferta: temas, recursos y tiempo para cada paso.",
-      "studyPathCta": "Desbloquear con Pro"
+      "studyPathCta": "Desbloquear con Pro",
+      "topics": "Temas a preparar:",
+      "topicsEmpty": "sin elegir, añádelos desde Editar.",
+      "topicsQuestions": "Ver preguntas"
     }
   },
   "companies": {
@@ -673,7 +687,6 @@
       "removeItem": "Quitar «{label}»",
       "aiTag": "IA",
       "questions": "Preguntas de práctica",
-      "questionsHint": "Preguntas de tipo {type} del banco de preguntas",
       "questionsEmpty": "Todavía no hay preguntas de práctica para este tipo de entrevista.",
       "questionsNoType": "Ponle un tipo a la entrevista para ver preguntas de práctica.",
       "showHint": "Pista para responder",
@@ -699,7 +712,9 @@
       "removeConfirm": "Quitar",
       "removing": "Quitando…",
       "removeCancel": "Cancelar",
-      "notSetLabel": "Sin indicar"
+      "notSetLabel": "Sin indicar",
+      "questionsFrom": "De {folders}",
+      "questionsUntagged": "De todas las carpetas técnicas. Elige los temas de esta candidatura para acotarlas."
     },
     "log": {
       "title": "Registrar entrevista",
@@ -1084,23 +1099,21 @@
     "search": "Buscar preguntas",
     "searchLabel": "Buscar preguntas por texto, tema o pista",
     "filters": {
-      "type": "Tipo",
-      "topic": "Tema",
+      "application": "Candidatura",
+      "allApplications": "Todas las candidaturas",
       "difficulty": "Dificultad",
-      "allTypes": "Todos los tipos",
-      "allTopics": "Todos los temas",
       "allDifficulties": "Cualquier dificultad"
     },
     "clear": "Quitar filtros",
     "count": "{count, plural, one {# pregunta} other {# preguntas}}",
     "columns": {
       "question": "Pregunta",
+      "folder": "Carpeta",
       "topic": "Tema",
-      "type": "Tipo",
       "difficulty": "Dificultad"
     },
     "hint": "Pista para responder",
-    "noResults": "Ninguna pregunta coincide con estos filtros.",
+    "noResults": "Ninguna pregunta coincide. Prueba con otra búsqueda, dificultad o candidatura.",
     "emptyTitle": "Aún no hay preguntas",
     "emptyBody": "Estamos preparando el banco de preguntas. Vuelve pronto.",
     "addToPrep": "Añadir a la preparación",
@@ -1119,6 +1132,10 @@
       "checklistFull": "Esa lista está llena. Quita algo primero.",
       "saveFailed": "No hemos podido guardarlo. Inténtalo de nuevo.",
       "unexpected": "Algo ha ido mal. Inténtalo de nuevo."
-    }
+    },
+    "foldersLabel": "Carpetas",
+    "back": "Todas las carpetas",
+    "noTopics": "Esta candidatura aún no tiene temas, así que salen todas las carpetas.",
+    "chooseTopics": "Elígelos en la candidatura"
   }
 }
