@@ -277,18 +277,20 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
               </Row>
               <Row label={t("added")}>{longDay(app.createdAt)}</Row>
             </dl>
-            <p className="text-sm">
-              <span className="text-muted-foreground">{t("topics")}</span>{" "}
-              {app.folders.length > 0
-                ? app.folders.map((folder) => tFolder(folder)).join(" · ")
-                : t("topicsEmpty")}{" "}
+            <div className="grid justify-items-start gap-1.5 text-sm">
+              <p>
+                <span className="text-muted-foreground">{t("topics")}</span>{" "}
+                {app.folders.length > 0
+                  ? app.folders.map((folder) => tFolder(folder)).join(" · ")
+                  : t("topicsEmpty")}
+              </p>
               <Link
                 href={`/questions?application=${app.id}`}
                 className="text-muted-foreground underline underline-offset-4 hover:text-foreground"
               >
                 {t("topicsQuestions")}
               </Link>
-            </p>
+            </div>
           </MainSection>
 
           {upcoming.length > 0 && (
