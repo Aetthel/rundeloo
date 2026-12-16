@@ -689,7 +689,7 @@
       "status": "Status",
       "application": "Application",
       "mockInterview": "Mock interview",
-      "mockInterviewBody": "Practise this interview with an AI interviewer and get feedback on each answer.",
+      "mockInterviewBody": "Practice this interview with an AI interviewer and get feedback on each answer.",
       "mockInterviewCta": "Unlock with Pro",
       "resources": "Resources",
       "resourcesEmpty": "No study resources for {company} yet.",
@@ -1078,7 +1078,9 @@
     "markAllCancel": "Cancel"
   },
   "questions": {
-    "description": "Practise what interviewers ask and add questions to your next interview's prep.",
+    "tableLabel": "Question bank",
+    "locked": "Locked. Unlock with Pro.",
+    "description": "Practice what interviewers ask and add questions to your next interview's prep.",
     "search": "Search questions",
     "searchLabel": "Search questions by text, topic or hint",
     "filters": {

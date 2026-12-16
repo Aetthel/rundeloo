@@ -12,6 +12,7 @@ export function PracticeWithAi() {
       <Link href="/settings/billing">
         <Lock aria-hidden />
         {t("practice")}
+        <span className="sr-only">{t("locked")}</span>
       </Link>
     </Button>
   );

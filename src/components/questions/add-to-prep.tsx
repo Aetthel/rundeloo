@@ -3,7 +3,7 @@
 import { Check, ListPlus } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { type ReactNode, useEffect, useState, useTransition } from "react";
 
 import { CompanyLogo } from "@/components/companies/company-logo";
 import { useErrorText } from "@/components/shared/use-error-text";
@@ -26,10 +26,13 @@ export function AddToPrep({
   questionId,
   targets,
   timeZone,
+  children,
 }: {
   questionId: string;
   targets: PrepTarget[];
   timeZone: string;
+  /** Other actions: between the button and its messages, so Tab follows the eye. */
+  children?: ReactNode;
 }) {
   const t = useTranslations("questions");
   const tType = useTranslations("enums.interviewType");
@@ -38,8 +41,16 @@ export function AddToPrep({
   const [pending, startTransition] = useTransition();
   // Added here, until the server's list brings them.
   const [added, setAdded] = useState<string[]>([]);
+  const [source, setSource] = useState(targets);
+  if (targets !== source) {
+    setSource(targets);
+    setAdded([]);
+  }
   const [last, setLast] = useState<PrepTarget>();
   const [error, setError] = useState<string>();
+  // Next keeps this screen's state while another one shows: coming back
+  // shouldn't repeat a message about something that may have changed.
+  useEffect(() => () => setLast(undefined), []);
 
   const add = (target: PrepTarget) => {
     if (pending) return;
@@ -55,15 +66,18 @@ export function AddToPrep({
 
   if (targets.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
-        {t("noInterviews")}{" "}
-        <Link
-          href="/calendar"
-          className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
-        >
-          {t("schedule")}
-        </Link>
-      </p>
+      <>
+        <p className="text-sm text-muted-foreground">
+          {t("noInterviews")}{" "}
+          <Link
+            href="/calendar"
+            className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            {t("schedule")}
+          </Link>
+        </p>
+        {children}
+      </>
     );
   }
 
@@ -109,8 +123,13 @@ export function AddToPrep({
             return (
               <DropdownMenuItem
                 key={target.id}
-                disabled={has}
-                onSelect={() => add(target)}
+                // Not `disabled`: arrow keys would skip it and never read
+                // that the question is already there.
+                aria-disabled={has || pending || undefined}
+                onSelect={(event) => {
+                  if (has || pending) event.preventDefault();
+                  else add(target);
+                }}
               >
                 <CompanyLogo
                   name={target.company.name}
@@ -134,7 +153,8 @@ export function AddToPrep({
           })}
         </DropdownMenuContent>
       </DropdownMenu>
-      <p role="status" className="order-last text-sm text-muted-foreground">
+      {children}
+      <p role="status" className="text-sm text-muted-foreground">
         {last && t("added", { company: last.company.name })}
         {last && (
           <>
@@ -149,7 +169,7 @@ export function AddToPrep({
         )}
       </p>
       {error && (
-        <p role="alert" className="order-last text-sm text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}

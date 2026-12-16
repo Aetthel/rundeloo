@@ -2,7 +2,7 @@
 
 import { ChevronRight, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Fragment, useDeferredValue, useId, useState } from "react";
+import { Fragment, useDeferredValue, useId, useRef, useState } from "react";
 
 import { MENU } from "@/components/applications/shared";
 import { AddToPrep } from "@/components/questions/add-to-prep";
@@ -63,14 +63,18 @@ export function QuestionBank({
   const id = useId();
   const [filters, setFilters] = useState(NO_FILTERS);
   const [openId, setOpenId] = useState<string | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const query = useDeferredValue(filters.query);
 
   const topics = topicsOf(questions, filters.type, locale);
-  const visible = filterQuestions(questions, { ...filters, query });
+  // Topics are text in the UI language: after switching it, the chosen one no
+  // longer exists and counts as "all".
+  const topic = topics.includes(filters.topic) ? filters.topic : "all";
+  const visible = filterQuestions(questions, { ...filters, topic, query });
   const filtering =
     filters.query.trim() !== "" ||
     filters.type !== "all" ||
-    filters.topic !== "all" ||
+    topic !== "all" ||
     filters.difficulty !== "all";
 
   const setType = (type: QuestionFilters["type"]) =>
@@ -92,6 +96,7 @@ export function QuestionBank({
             aria-hidden
           />
           <Input
+            ref={searchRef}
             type="search"
             autoComplete="off"
             value={filters.query}
@@ -123,8 +128,10 @@ export function QuestionBank({
           </SelectContent>
         </Select>
         <Select
-          value={filters.topic}
-          onValueChange={(topic) => setFilters((last) => ({ ...last, topic }))}
+          value={topic}
+          onValueChange={(value) =>
+            setFilters((last) => ({ ...last, topic: value }))
+          }
         >
           <SelectTrigger
             className="min-w-40 flex-1 surface sm:w-48 sm:flex-none"
@@ -134,9 +141,9 @@ export function QuestionBank({
           </SelectTrigger>
           <SelectContent {...MENU}>
             <SelectItem value="all">{t("filters.allTopics")}</SelectItem>
-            {topics.map((topic) => (
-              <SelectItem key={topic} value={topic}>
-                {topic}
+            {topics.map((name) => (
+              <SelectItem key={name} value={name}>
+                {name}
               </SelectItem>
             ))}
           </SelectContent>
@@ -169,7 +176,11 @@ export function QuestionBank({
           <Button
             variant="ghost"
             className="text-muted-foreground"
-            onClick={() => setFilters(NO_FILTERS)}
+            onClick={() => {
+              setFilters(NO_FILTERS);
+              // This button goes away: focus moves to the search.
+              searchRef.current?.focus();
+            }}
           >
             {t("clear")}
           </Button>
@@ -184,7 +195,7 @@ export function QuestionBank({
       </div>
 
       <div className="overflow-hidden rounded-xl border surface">
-        <Table>
+        <Table aria-label={t("tableLabel")}>
           <TableHeader>
             <TableRow>
               <TableHead>{t("columns.question")}</TableHead>
@@ -277,8 +288,9 @@ export function QuestionBank({
                               questionId={question.id}
                               targets={targets}
                               timeZone={timeZone}
-                            />
-                            <PracticeWithAi />
+                            >
+                              <PracticeWithAi />
+                            </AddToPrep>
                           </div>
                         </div>
                       </TableCell>
