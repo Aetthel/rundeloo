@@ -9,7 +9,7 @@ import { useDeferredValue, useEffect, useId, useRef, useState } from "react";
 import { MENU } from "@/components/applications/shared";
 import { CompanyLogo } from "@/components/companies/company-logo";
 import { FolderGrid } from "@/components/questions/folder-grid";
-import { QuestionsTable } from "@/components/questions/questions-table";
+import { QuestionReader } from "@/components/questions/question-reader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -21,10 +21,8 @@ import {
 } from "@/components/ui/select";
 import {
   type BankQuestion,
-  DIFFICULTIES,
   filterQuestions,
   foldersFor,
-  type QuestionFilters,
 } from "@/lib/questions";
 import type { BankApplication, PrepTarget } from "@/server/questions/queries";
 
@@ -57,14 +55,10 @@ export function QuestionBank({
 }) {
   const t = useTranslations("questions");
   const tFolder = useTranslations("enums.questionFolder");
-  const tDifficulty = useTranslations("enums.difficultyLevel");
   const id = useId();
   const params = useSearchParams();
   const [search, setSearch] = useState("");
-  const [difficulty, setDifficulty] =
-    useState<QuestionFilters["difficulty"]>("all");
   const query = useDeferredValue(search.trim());
-  const searchRef = useRef<HTMLInputElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const application = applications.find(
@@ -78,8 +72,6 @@ export function QuestionBank({
   const visible = filterQuestions(questions, {
     query,
     folders: folder ? [folder] : folders,
-    // The difficulty filter only shows next to a list.
-    difficulty: listing ? difficulty : "all",
   });
 
   // What had focus leaves when a folder opens or closes: it moves to the
@@ -102,7 +94,6 @@ export function QuestionBank({
             aria-hidden
           />
           <Input
-            ref={searchRef}
             type="search"
             autoComplete="off"
             value={search}
@@ -148,45 +139,6 @@ export function QuestionBank({
             </SelectContent>
           </Select>
         )}
-        {listing && (
-          <Select
-            value={difficulty}
-            onValueChange={(value) =>
-              setDifficulty(value as QuestionFilters["difficulty"])
-            }
-          >
-            <SelectTrigger
-              className="min-w-40 flex-1 surface sm:w-44 sm:flex-none"
-              aria-label={t("filters.difficulty")}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent {...MENU}>
-              <SelectItem value="all">
-                {t("filters.allDifficulties")}
-              </SelectItem>
-              {DIFFICULTIES.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {tDifficulty(value)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-        {listing && (search !== "" || difficulty !== "all") && (
-          <Button
-            variant="ghost"
-            className="text-muted-foreground"
-            onClick={() => {
-              setSearch("");
-              setDifficulty("all");
-              // This button goes away: focus moves to the search.
-              searchRef.current?.focus();
-            }}
-          >
-            {t("clear")}
-          </Button>
-        )}
         {/* Always mounted, so screen readers hear the count change. */}
         <p
           role="status"
@@ -230,8 +182,8 @@ export function QuestionBank({
       )}
 
       {listing ? (
-        <QuestionsTable
-          // A row left open in one folder doesn't carry over to another.
+        <QuestionReader
+          // Each folder starts on its first question.
           key={folder ?? "search"}
           questions={visible}
           showFolder={!folder}

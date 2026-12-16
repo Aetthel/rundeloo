@@ -1093,27 +1093,17 @@
     "markAllCancel": "Cancelar"
   },
   "questions": {
-    "tableLabel": "Banco de preguntas",
     "locked": "Bloqueado. Desbloquéalo con Pro.",
     "description": "Practica lo que preguntan en las entrevistas y añade preguntas a la preparación de la próxima.",
     "search": "Buscar preguntas",
     "searchLabel": "Buscar preguntas por texto, tema o pista",
     "filters": {
       "application": "Candidatura",
-      "allApplications": "Todas las candidaturas",
-      "difficulty": "Dificultad",
-      "allDifficulties": "Cualquier dificultad"
+      "allApplications": "Todas las candidaturas"
     },
-    "clear": "Quitar filtros",
     "count": "{count, plural, one {# pregunta} other {# preguntas}}",
-    "columns": {
-      "question": "Pregunta",
-      "folder": "Carpeta",
-      "topic": "Tema",
-      "difficulty": "Dificultad"
-    },
     "hint": "Pista para responder",
-    "noResults": "Ninguna pregunta coincide. Prueba con otra búsqueda, dificultad o candidatura.",
+    "noResults": "Ninguna pregunta coincide. Prueba con otra búsqueda o candidatura.",
     "emptyTitle": "Aún no hay preguntas",
     "emptyBody": "Estamos preparando el banco de preguntas. Vuelve pronto.",
     "addToPrep": "Añadir a la preparación",
@@ -1136,6 +1126,10 @@
     "foldersLabel": "Carpetas",
     "back": "Todas las carpetas",
     "noTopics": "Esta candidatura aún no tiene temas, así que salen todas las carpetas.",
-    "chooseTopics": "Elígelos en la candidatura"
+    "chooseTopics": "Elígelos en la candidatura",
+    "noDifficulty": "Otras preguntas",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "position": "{current} de {total}"
   }
 }
