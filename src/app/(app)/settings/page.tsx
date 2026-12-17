@@ -1,13 +1,12 @@
-import { LogOut, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { LogOut } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ChangePassword } from "@/components/settings/change-password";
 import { DeleteAccount } from "@/components/settings/delete-account";
+import { Plans } from "@/components/settings/plans";
 import { Preferences } from "@/components/settings/preferences";
 import { ProfileForm } from "@/components/settings/profile-form";
-import { SettingsRow } from "@/components/settings/settings-section";
 import { PageHeader } from "@/components/shared/page-header";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -16,7 +15,7 @@ import { initials } from "@/lib/initials";
 import { getProfileSettings, getShellUser } from "@/server/account/queries";
 import { signOut } from "@/server/auth/actions";
 
-/** Screen 19: one container, so nothing is left half empty. */
+/** Screen 19: one container with the account, the preferences and the plans. */
 export default async function SettingsPage() {
   const [tNav, tStates] = await Promise.all([
     getTranslations("nav"),
@@ -62,20 +61,23 @@ async function Settings() {
             <p className="truncate text-muted-foreground">{user.email}</p>
           </div>
         </div>
-        <form action={signOut}>
-          <Button
-            type="submit"
-            variant="outline"
-            className="pointer-coarse:h-11"
-          >
-            <LogOut aria-hidden />
-            {tShell("signOut")}
-          </Button>
-        </form>
+        <div className="flex flex-wrap items-center gap-2">
+          <form action={signOut}>
+            <Button
+              type="submit"
+              variant="outline"
+              className="pointer-coarse:h-11"
+            >
+              <LogOut aria-hidden />
+              {tShell("signOut")}
+            </Button>
+          </form>
+          <DeleteAccount />
+        </div>
       </div>
 
       <div className="grid divide-y xl:grid-cols-2 xl:divide-x xl:divide-y-0">
-        <section className="grid content-start gap-4 p-4">
+        <section className="flex flex-col gap-4 p-4">
           <h2 className="text-sm font-medium">{t("profile.title")}</h2>
           <ProfileForm profile={profile} />
         </section>
@@ -86,22 +88,7 @@ async function Settings() {
         </section>
       </div>
 
-      <div className="grid divide-y xl:grid-cols-2 xl:divide-x xl:divide-y-0">
-        <div className="px-4 py-3">
-          <SettingsRow
-            icon={Sparkles}
-            title={<h2>{t(user.isPro ? "plan.pro" : "plan.free")}</h2>}
-            detail={t(user.isPro ? "plan.proBody" : "plan.freeBody")}
-          >
-            <Button asChild variant="outline" className="pointer-coarse:h-11">
-              <Link href="/settings/billing">{t("plan.see")}</Link>
-            </Button>
-          </SettingsRow>
-        </div>
-        <div className="px-4 py-3">
-          <DeleteAccount />
-        </div>
-      </div>
+      <Plans />
     </div>
   );
 }

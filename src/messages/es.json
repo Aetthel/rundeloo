@@ -1168,19 +1168,11 @@
     },
     "delete": {
       "title": "Borrar la cuenta",
-      "body": "Borra tu cuenta y todos tus datos.",
       "action": "Borrar cuenta",
       "dialogBody": "Tus candidaturas, empresas, entrevistas y notas se borrarán para siempre. No se puede deshacer.",
       "word": "Escribe {word} para confirmar",
       "submit": "Borrar para siempre",
       "pending": "Borrando…"
-    },
-    "plan": {
-      "free": "Plan Free",
-      "pro": "Plan Pro",
-      "freeBody": "Organiza tu búsqueda sin límites.",
-      "proBody": "IA para preparar tus entrevistas.",
-      "see": "Ver planes"
     }
   },
   "billing": {
@@ -1192,23 +1184,23 @@
       "features": {
         "applications": "Candidaturas ilimitadas",
         "companies": "Empresas y contactos",
-        "interviews": "Preparación y registro de entrevistas",
+        "interviews": "Preparación de entrevistas",
         "calendar": "Calendario y alertas",
         "notes": "Notas",
-        "questions": "Banco de preguntas con pistas"
+        "questions": "Banco de preguntas"
       }
     },
     "pro": {
       "title": "Pro",
       "body": "Todo lo de Free, más IA para preparar tus entrevistas.",
       "features": {
-        "simulator": "Simulacros de entrevista con feedback",
-        "studyPath": "Una ruta de estudio para cada candidatura",
+        "simulator": "Simulacros de entrevista",
+        "studyPath": "Rutas de estudio",
         "reminders": "Recordatorios de contactos",
-        "weeklySummary": "Un resumen semanal de tu búsqueda"
+        "weeklySummary": "Resumen semanal"
       }
     },
     "upgrade": "Pasar a Pro",
-    "notYet": "Pro todavía no está disponible. Podrás cambiar de plan desde aquí."
+    "notYet": "Todavía no está disponible."
   }
 }
