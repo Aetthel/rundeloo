@@ -12,20 +12,28 @@ const email = z
   .toLowerCase()
   .pipe(z.email("invalidEmail").max(254, "invalidEmail"));
 
-const password = z
+export const newPassword = z
   .string()
   .min(PASSWORD_MIN_LENGTH, "passwordTooShort")
   .max(PASSWORD_MAX_LENGTH, "passwordTooLong");
 
+/** Only presence: the length rules would leak the policy to someone guessing. */
+export const currentPassword = z
+  .string()
+  .min(1, "passwordRequired")
+  .max(PASSWORD_MAX_LENGTH, "passwordTooLong");
+
+export const fullName = z
+  .string()
+  .trim()
+  .min(1, "fullNameRequired")
+  .max(100, "fullNameTooLong");
+
 export const signUpSchema = z
   .strictObject({
-    fullName: z
-      .string()
-      .trim()
-      .min(1, "fullNameRequired")
-      .max(100, "fullNameTooLong"),
+    fullName,
     email,
-    password,
+    password: newPassword,
     confirmPassword: z.string(),
     // Optional: the trigger ignores values it doesn't recognise.
     timezone: z.string().max(64).optional(),
@@ -37,17 +45,13 @@ export const signUpSchema = z
 
 export const signInSchema = z.strictObject({
   email,
-  // Only presence here: the length rules would leak the policy to someone guessing.
-  password: z
-    .string()
-    .min(1, "passwordRequired")
-    .max(PASSWORD_MAX_LENGTH, "passwordTooLong"),
+  password: currentPassword,
 });
 
 export const forgotPasswordSchema = z.strictObject({ email });
 
 export const resetPasswordSchema = z
-  .strictObject({ password, confirmPassword: z.string() })
+  .strictObject({ password: newPassword, confirmPassword: z.string() })
   .refine((data) => data.password === data.confirmPassword, {
     message: "passwordsDontMatch",
     path: ["confirmPassword"],
