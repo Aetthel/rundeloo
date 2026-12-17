@@ -64,7 +64,7 @@ export async function Plans() {
       >
         {!isPro && (
           <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2">
-            <Button disabled>
+            <Button disabled className="pointer-coarse:h-11">
               <Sparkles aria-hidden />
               {t("upgrade")}
             </Button>

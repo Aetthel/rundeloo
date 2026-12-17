@@ -157,6 +157,8 @@ export async function changePassword(
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({
     password: parsed.data.password,
+    // Checked again by Supabase when the project requires it.
+    current_password: parsed.data.currentPassword,
   });
   if (error) return { status: "error", error: authErrorKey(error) };
 

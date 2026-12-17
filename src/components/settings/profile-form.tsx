@@ -10,7 +10,7 @@ import {
   User,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 
 import { FieldShell, FormField } from "@/components/shared/form-field";
 import { FormMessage } from "@/components/shared/form-message";
@@ -23,6 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useFocusInvalid } from "@/hooks/use-focus-invalid";
 import { IDLE, type FormState } from "@/lib/form-state";
 import { SEARCH_TYPES, SENIORITIES } from "@/lib/validations/account";
 import { saveProfile } from "@/server/account/actions";
@@ -47,6 +48,8 @@ export function ProfileForm({ profile }: { profile: ProfileSettings }) {
     },
     IDLE,
   );
+  const form = useRef<HTMLFormElement>(null);
+  useFocusInvalid(form, state);
   const error = state.status === "error" ? state : undefined;
   const fieldError = (name: string) => errorText(error?.fieldErrors?.[name]);
 
@@ -89,6 +92,7 @@ export function ProfileForm({ profile }: { profile: ProfileSettings }) {
 
   return (
     <form
+      ref={form}
       // Not `action`: React would reset the selects after submitting.
       onSubmit={(event) => {
         event.preventDefault();
@@ -164,6 +168,7 @@ export function ProfileForm({ profile }: { profile: ProfileSettings }) {
         </p>
         <div>
           <SubmitButton
+            className="pointer-coarse:h-11"
             pending={pending}
             label={t("profile.submit")}
             pendingLabel={t("profile.pending")}
