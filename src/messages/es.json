@@ -14,7 +14,8 @@
     "loading": "Cargando…",
     "close": "Cerrar",
     "pickDate": "Elige una fecha",
-    "clearDate": "Quitar fecha"
+    "clearDate": "Quitar fecha",
+    "results": "{count, plural, one {# resultado} other {# resultados}}"
   },
   "enums": {
     "applicationStatus": {

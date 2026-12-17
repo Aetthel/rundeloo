@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, ChevronDown, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
 
 import {
@@ -45,6 +46,7 @@ export function SearchPicker<Option extends { id: string }>({
   invalid?: boolean;
   describedBy?: string;
 }) {
+  const t = useTranslations("common");
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -108,7 +110,7 @@ export function SearchPicker<Option extends { id: string }>({
             aria-expanded={open}
             aria-invalid={invalid || undefined}
             aria-describedby={describedBy}
-            className="flex h-8 w-full items-center gap-2 rounded-lg border border-input bg-transparent pr-2 pl-2.5 text-left text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 pointer-coarse:h-11"
+            className="flex h-8 w-full items-center gap-2 rounded-lg border border-input bg-transparent pr-2 pl-2.5 text-left text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-steel/30 dark:hover:bg-steel/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 pointer-coarse:h-11"
           >
             {selectedLabel}
             <ChevronDown
@@ -119,6 +121,7 @@ export function SearchPicker<Option extends { id: string }>({
         </PopoverTrigger>
         {/* Always below the field; the list gets shorter if room runs out. */}
         <PopoverContent
+          aria-label={labels.list}
           side="bottom"
           align="start"
           avoidCollisions={false}
@@ -167,7 +170,8 @@ export function SearchPicker<Option extends { id: string }>({
                 onMouseMove={() => setMoved(index)}
                 className={cn(
                   "flex cursor-default items-center gap-2.5 rounded-md px-2 py-1.5 text-sm",
-                  index === active && "bg-accent text-accent-foreground",
+                  index === active &&
+                    "bg-accent text-accent-foreground outline-2 -outline-offset-2 outline-ring forced-colors:outline-[Highlight]",
                 )}
               >
                 {renderOption(option)}
@@ -179,12 +183,19 @@ export function SearchPicker<Option extends { id: string }>({
           </ul>
           {matches.length === 0 && (
             <p
-              role="status"
+              aria-hidden
               className="px-2 pt-5 pb-6 text-center text-sm text-muted-foreground"
             >
               {labels.noMatches}
             </p>
           )}
+          {/* Always there, so screen readers hear each change. */}
+          <p role="status" className="sr-only">
+            {query &&
+              (matches.length > 0
+                ? t("results", { count: matches.length })
+                : labels.noMatches)}
+          </p>
         </PopoverContent>
       </Popover>
     </>
