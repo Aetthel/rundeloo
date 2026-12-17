@@ -147,5 +147,5 @@ Binding decisions. This file is the single source of truth (the Notion Decision 
 ## Settings (2026-12-17)
 
 - **Users delete their own account with a database function**, `delete_own_account()`, not with the admin client: `admin.ts` stays out of user requests. The function takes no arguments, so it can only delete the account of the session, and every table goes with it by cascade. There is no grace period and no backup copy to restore from.
-- **An account with a live Stripe subscription can't be deleted** until the plan is canceled; otherwise Stripe would keep charging it. Task 11 has to offer that cancellation.
-- **Changing the password and deleting the account ask for the current password again.** Accounts created with Google or LinkedIn won't have one: when social login arrives, both need another way to confirm.
+- **An account with a live Stripe subscription can't be deleted** until the plan is canceled; otherwise Stripe would keep charging it. Task 11 has to offer that cancellation, and ask Stripe before deleting, in case a new subscription has not reached the database yet.
+- **Changing the password and deleting the account ask for the current password again.** For the deletion the database checks it too: the session must have signed in with the password in the last 5 minutes, so a stolen session is not enough. Accounts created with Google or LinkedIn won't have one: when social login arrives, both need another way to confirm.
