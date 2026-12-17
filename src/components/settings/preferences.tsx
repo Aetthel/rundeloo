@@ -9,6 +9,7 @@ import {
   Sun,
   SunMoon,
 } from "lucide-react";
+import { unstable_rethrow } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import {
@@ -19,7 +20,7 @@ import {
   useTransition,
 } from "react";
 
-import { SettingsRow } from "@/components/settings/settings-section";
+import { SettingsRow } from "@/components/settings/settings-row";
 import { FormMessage } from "@/components/shared/form-message";
 import { SearchPicker } from "@/components/shared/search-picker";
 import { useErrorText } from "@/components/shared/use-error-text";
@@ -58,8 +59,12 @@ export function Preferences({ timeZone }: { timeZone: string }) {
   const save = (action: () => Promise<{ ok: boolean }>, undo?: () => void) => {
     setError(undefined);
     startTransition(async () => {
-      const result = await action();
-      if (result.ok) return;
+      try {
+        if ((await action()).ok) return;
+      } catch (error) {
+        // Redirects to the login page go on; the rest is a lost connection.
+        unstable_rethrow(error);
+      }
       undo?.();
       setError("saveFailed");
     });
@@ -103,7 +108,8 @@ export function Preferences({ timeZone }: { timeZone: string }) {
           setZone(next);
           save(
             () => saveTimeZone(next),
-            () => setZone(zone),
+            // Unless another zone was picked meanwhile.
+            () => setZone((current) => (current === next ? zone : current)),
           );
         }}
       />
@@ -146,7 +152,7 @@ function Choice<Value extends string>({
               className={cn(
                 "h-7 flex-1 text-muted-foreground pointer-coarse:h-11",
                 pressed &&
-                  "bg-foreground/10 text-foreground hover:bg-foreground/10 forced-colors:border-[Highlight]",
+                  "border-foreground/60 bg-foreground/10 text-foreground hover:bg-foreground/10 forced-colors:border-[Highlight]",
               )}
             >
               {option.icon && <option.icon aria-hidden />}

@@ -3,23 +3,26 @@
 import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export function SubmitButton({
   pending,
   label,
   pendingLabel,
   variant,
+  className,
 }: {
   pending: boolean;
   label: string;
   pendingLabel: string;
   variant?: "default" | "destructive";
+  className?: string;
 }) {
   return (
     <Button
       type="submit"
       variant={variant}
-      className="w-full aria-disabled:opacity-50"
+      className={cn("w-full aria-disabled:opacity-50", className)}
       // Not `disabled`: the keyboard focus would be lost while it saves.
       aria-disabled={pending || undefined}
       aria-busy={pending || undefined}

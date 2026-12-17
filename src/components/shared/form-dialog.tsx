@@ -40,12 +40,17 @@ export function FormDialog({
   description?: string;
   /** compact: a few fields; wide: room for two columns of fields. */
   size?: "compact" | "default" | "wide";
-  children: (close: () => void) => ReactNode;
+  /** `lock(true)` keeps the popup open while something can no longer be stopped. */
+  children: (close: () => void, lock: (locked: boolean) => void) => ReactNode;
 }) {
   const t = useTranslations("common");
   const [openState, setOpenState] = useState(false);
   const open = openProp ?? openState;
-  const setOpen = onOpenChange ?? setOpenState;
+  const [locked, lock] = useState(false);
+  const setOpen = (next: boolean) => {
+    if (!next && locked) return;
+    (onOpenChange ?? setOpenState)(next);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -85,7 +90,7 @@ export function FormDialog({
             <XIcon aria-hidden className="size-5" />
           </Button>
         </DialogClose>
-        {open && children(() => setOpen(false))}
+        {open && children(() => setOpen(false), lock)}
       </DialogContent>
     </Dialog>
   );
