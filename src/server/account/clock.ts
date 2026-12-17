@@ -6,6 +6,7 @@ import { cache } from "react";
 import { isLocale } from "@/i18n/config";
 import { WEEK_STARTS_ON } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
+import { validTimeZone } from "@/lib/time-zones";
 import { requireUser } from "@/server/auth/session";
 import { servePreviewData } from "@/server/preview";
 
@@ -43,14 +44,3 @@ export const getUserClock = cache(async (): Promise<UserClock> => {
     weekStartsOn,
   };
 });
-
-/** The stored zone, if the runtime knows it. */
-function validTimeZone(value: string | null | undefined): string | null {
-  if (!value) return null;
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: value });
-    return value;
-  } catch {
-    return null;
-  }
-}
