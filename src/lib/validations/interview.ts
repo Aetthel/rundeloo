@@ -94,5 +94,3 @@ export const interviewLogSchema = z
     applicationStatus: applicationStatus || null,
     thankYou: thankYou === "on",
   }));
-
-export type InterviewLogInput = z.output<typeof interviewLogSchema>;
