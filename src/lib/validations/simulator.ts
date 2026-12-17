@@ -12,5 +12,3 @@ export const simulatorTranscriptSchema = z.array(
     content: z.string().min(1),
   }),
 );
-
-export type SimulatorTurn = z.infer<typeof simulatorTurnSchema>;

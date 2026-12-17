@@ -4,7 +4,6 @@
     "description": "Organize your developer job search: applications, interview prep, companies and notes in one place."
   },
   "common": {
-    "appName": "Rundeloo",
     "language": "Language",
     "languages": {
       "en": "English",
@@ -112,7 +111,6 @@
     }
   },
   "auth": {
-    "brand": "Rundeloo",
     "fields": {
       "fullName": "Full name",
       "fullNamePlaceholder": "Jane Doe",
@@ -205,7 +203,6 @@
     "more": "More",
     "pro": "Pro",
     "proLocked": "Pro feature",
-    "home": "Home",
     "mainNav": "Main navigation",
     "mobileNav": "Quick navigation",
     "breadcrumb": "Breadcrumb",

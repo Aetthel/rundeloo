@@ -15,6 +15,3 @@ export const followUpSchema = z.object({
 
 /** "+ Add to this day" → deadline of an application not sent yet. */
 export const deadlineSchema = z.object({ applicationId, day });
-
-export type FollowUpInput = z.infer<typeof followUpSchema>;
-export type DeadlineInput = z.infer<typeof deadlineSchema>;
