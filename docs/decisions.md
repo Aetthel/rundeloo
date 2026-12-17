@@ -143,3 +143,9 @@ Binding decisions. This file is the single source of truth (the Notion Decision 
 - **The bank is split into fixed folders** (enum `question_folder`): Frontend, JavaScript and TypeScript, Backend and APIs, Databases, Testing and Git, System design, and About you. Users can't add folders. Their own questions will come later in a separate section, with a maximum per topic.
 - **The folders are also the topics of an application, not of a company** (`applications.question_folders`): two applications to the same company can need different ones. Topics are optional; without them every folder shows. They filter the bank (`/questions?application=<id>`) and choose the practice questions of a technical interview, except System design, which has its own interview type.
 - **About you holds the behavioral questions and belongs to everyone:** it always shows and can't be chosen as a topic (a database check enforces it).
+
+## Settings (2026-12-17)
+
+- **Users delete their own account with a database function**, `delete_own_account()`, not with the admin client: `admin.ts` stays out of user requests. The function takes no arguments, so it can only delete the account of the session, and every table goes with it by cascade. There is no grace period and no backup copy to restore from.
+- **An account with a live Stripe subscription can't be deleted** until the plan is canceled; otherwise Stripe would keep charging it. Task 11 has to offer that cancellation.
+- **Changing the password and deleting the account ask for the current password again.** Accounts created with Google or LinkedIn won't have one: when social login arrives, both need another way to confirm.

@@ -36,8 +36,8 @@ Specs come from the low-fi wireframes ([Figma "Rundeloo Design"](https://www.fig
 | 16 | Post-interview log | `/interviews/[id]/log` | |
 | 17 | Question bank | `/questions` | |
 | 18 | Notes editor | `/notes/[id]?tab=write\|links` | |
-| 19 | Settings | `/settings` | No wireframe |
-| 20 | Plan and billing | `/settings/billing` | No wireframe |
+| 19 | Settings | `/settings` | No wireframe. Built |
+| 20 | Plan and billing | `/settings/billing` | No wireframe. Built without payments |
 | 21 | Mock interview · Pro | `/simulator/[id]` | |
 | 22 | Weekly summary · Pro | `/weekly-summary` | |
 | M1 | Create/edit application | — | Popup from Applications and Dashboard. No wireframe |
@@ -75,6 +75,10 @@ Specs come from the low-fi wireframes ([Figma "Rundeloo Design"](https://www.fig
 
 **18 · Notes editor.** Left list: search, Pinned · n (same as sidebar), All notes (title, excerpt, context, date). Editor: "Linked to" chips (company, application, interview), Pin/Unpin, menu, tabs Write / Suggested links · n, title, TipTap blocks, "Type / for commands". *Built (2026-12-08):* list and editor share one container that fits the viewport; each column scrolls on its own and the page doesn't. On mobile the list and the open note show one at a time, with "All notes" to go back. List: keyword search over the title, the text and what the note is linked to (company, role, interview type and date; accent- and case-insensitive), Pinned · n and Notes · n, each row with title or "Untitled", relative date, excerpt and what it's linked to (with logo). "New note" creates an empty note and opens it. Editor: "Linked to" chips with remove, and "Link" opens a searchable picker grouped by company, application and interview (an interview brings its application and company; removing one removes what hangs from it). Short notes of an interview (from the Interviews tab) show their full chain, and their links are fixed: the tab finds them by their interview. Once one gets formatting here (headings, lists, bold…) or passes 300 characters, the Interviews tab shows it read-only with "Open in Notes", and the server refuses to overwrite it from there. Pin/Unpin (no limit), menu with Delete (confirmation), save status (Saving…, Saved, Not saved + Try again). Title grows to fit; Enter jumps to the body. Body: TipTap with headings 2–3, lists, checklist, quote, code, divider and links, plus a "/" menu filtered by name. Saves 800 ms after the last change and on leaving; closing the tab with unsaved changes asks first. **Suggested links is hidden until the AI provider is connected.**
 *Suggested links tab:* short explanation, Suggested (AI tag, target note, reason, quoted sentence, Link / Dismiss), Linked (accepted links, Unlink). Source: `note_links`.
+
+**19 · Settings.** *Built (2026-12-17):* two containers. Left: Profile (full name, target role, seniority, search type, target location; saved with a button) and the current plan with a link to screen 20. Right: Preferences (language, theme, time zone; each saves as soon as it is picked and goes back if saving fails) and Account (email, change password, log out, delete account). The time zone is a searchable list that always opens downwards. Changing the password asks for the current one and logs out the other devices. Deleting the account asks for a typed word (DELETE or BORRAR) and the password, then goes to the login page with a confirmation.
+
+**20 · Plan and billing.** *Built (2026-12-17):* Free and Pro side by side in one container, with what each includes and which one is current. No price and no checkout: the upgrade button is disabled and says Pro isn't available yet (payments are task 11).
 
 **21 · Mock interview (Pro).** Header "Mock interview" + Pro tag, type, "Based on" (the application), "Question 2 of 5", timer, End session. Chat between "AI interviewer" and the user; answer box with Hint and Send. Side: Session (type, application, progress), Live feedback (not stored), Past sessions with score.
 
