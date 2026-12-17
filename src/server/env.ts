@@ -3,7 +3,6 @@ import "server-only";
 type ServerSecret =
   | "SUPABASE_SECRET_KEY"
   | "ANTHROPIC_API_KEY"
-  | "VOYAGE_API_KEY"
   | "STRIPE_SECRET_KEY"
   | "STRIPE_WEBHOOK_SECRET"
   | "CRON_SECRET";
