@@ -32,5 +32,11 @@ async function SignInWithParams({
       ? CALLBACK_ERRORS[params.error]
       : undefined;
 
-  return <SignInForm next={next} initialError={error} />;
+  return (
+    <SignInForm
+      next={next}
+      initialError={error}
+      accountDeleted={params.deleted === "1"}
+    />
+  );
 }

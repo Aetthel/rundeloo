@@ -21,9 +21,11 @@ import { signIn } from "@/server/auth/actions";
 export function SignInForm({
   next,
   initialError,
+  accountDeleted = false,
 }: {
   next?: string;
   initialError?: string;
+  accountDeleted?: boolean;
 }) {
   const t = useTranslations("auth");
   const errorText = useErrorText();
@@ -40,6 +42,9 @@ export function SignInForm({
       action={formAction}
     >
       <FormMessage message={errorText(formError)} />
+      {accountDeleted && state.status === "idle" && (
+        <FormMessage tone="info" message={t("signIn.accountDeleted")} />
+      )}
       {next && <input type="hidden" name="next" value={next} />}
       <FormField
         name="email"
