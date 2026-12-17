@@ -283,6 +283,7 @@
 @utility surface {
   background-color: var(--surface);
   --border: var(--surface-border);
+  --input: var(--surface-border);
 }
 
 /*
