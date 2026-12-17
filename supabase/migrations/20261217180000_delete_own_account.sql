@@ -3,7 +3,7 @@
 -- it takes no arguments, the account is always the one of the session.
 -- Everything else goes with it: public.users and every table below it
 -- reference the account with ON DELETE CASCADE.
-CREATE FUNCTION "public"."delete_own_account"() RETURNS "void"
+CREATE OR REPLACE FUNCTION "public"."delete_own_account"() RETURNS "void"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
@@ -12,6 +12,22 @@ declare
 begin
   if v_user_id is null then
     raise exception 'not_authenticated' using errcode = '42501';
+  end if;
+
+  -- A stolen or forgotten session is not enough: the password must have been
+  -- typed in the last 5 minutes. Settings asks for it right before calling.
+  if not exists (
+    select 1
+    from jsonb_array_elements(
+      case jsonb_typeof(auth.jwt() -> 'amr')
+        when 'array' then auth.jwt() -> 'amr'
+        else '[]'::jsonb
+      end
+    ) as entry
+    where entry ->> 'method' = 'password'
+      and to_timestamp((entry ->> 'timestamp')::bigint) > now() - interval '5 minutes'
+  ) then
+    raise exception 'password_required' using errcode = '42501';
   end if;
 
   -- Stripe would keep charging an account that no longer exists.
