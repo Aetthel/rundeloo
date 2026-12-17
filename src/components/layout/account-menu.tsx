@@ -4,7 +4,7 @@ import { Languages, LogOut, SunMoon } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { useTransition } from "react";
+import { useEffect, useTransition } from "react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -39,6 +39,13 @@ export function AccountMenu({ user }: { user: ShellUser }) {
   const locale = useLocale();
   const { theme = "system", setTheme } = useTheme();
   const [pending, startTransition] = useTransition();
+
+  // A browser without a choice of its own takes the one saved in the profile.
+  useEffect(() => {
+    if (user.theme && localStorage.getItem("theme") === null) {
+      setTheme(user.theme);
+    }
+  }, [user.theme, setTheme]);
 
   const pickTheme = (value: string) => {
     const parsed = themeSchema.safeParse(value);
