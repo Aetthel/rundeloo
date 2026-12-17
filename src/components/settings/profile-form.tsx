@@ -1,5 +1,14 @@
 "use client";
 
+import {
+  Briefcase,
+  Check,
+  Compass,
+  type LucideIcon,
+  MapPin,
+  Signal,
+  User,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { startTransition, useActionState, useState } from "react";
 
@@ -43,10 +52,12 @@ export function ProfileForm({ profile }: { profile: ProfileSettings }) {
 
   const choice = (
     name: "seniority" | "searchType",
+    icon: LucideIcon,
     options: { value: string; label: string }[],
   ) => (
     <FieldShell
       name={name}
+      icon={icon}
       label={t(`profile.${name}`)}
       error={fieldError(name)}
     >
@@ -86,12 +97,15 @@ export function ProfileForm({ profile }: { profile: ProfileSettings }) {
         startTransition(() => formAction(formData));
       }}
       onInput={() => setEdited(true)}
-      className="grid gap-4"
+      className="grid items-start gap-x-4 gap-y-3 sm:grid-cols-2"
       noValidate
     >
-      <FormMessage message={errorText(error?.error)} />
+      <div className="empty:hidden sm:col-span-2">
+        <FormMessage message={errorText(error?.error)} />
+      </div>
       <FormField
         name="fullName"
+        icon={User}
         label={tFields("fullName")}
         autoComplete="name"
         required
@@ -102,6 +116,7 @@ export function ProfileForm({ profile }: { profile: ProfileSettings }) {
       />
       <FormField
         name="targetRole"
+        icon={Briefcase}
         label={t("profile.targetRole")}
         placeholder={t("profile.targetRolePlaceholder")}
         autoComplete="off"
@@ -110,24 +125,25 @@ export function ProfileForm({ profile }: { profile: ProfileSettings }) {
         defaultValue={profile.targetRole}
         error={fieldError("targetRole")}
       />
-      <div className="grid gap-4 sm:grid-cols-2">
-        {choice(
-          "seniority",
-          SENIORITIES.map((value) => ({
-            value,
-            label: tEnums(`seniorityLevel.${value}`),
-          })),
-        )}
-        {choice(
-          "searchType",
-          SEARCH_TYPES.map((value) => ({
-            value,
-            label: tEnums(`searchType.${value}`),
-          })),
-        )}
-      </div>
+      {choice(
+        "seniority",
+        Signal,
+        SENIORITIES.map((value) => ({
+          value,
+          label: tEnums(`seniorityLevel.${value}`),
+        })),
+      )}
+      {choice(
+        "searchType",
+        Compass,
+        SEARCH_TYPES.map((value) => ({
+          value,
+          label: tEnums(`searchType.${value}`),
+        })),
+      )}
       <FormField
         name="targetLocation"
+        icon={MapPin}
         label={t("profile.targetLocation")}
         placeholder={t("profile.targetLocationPlaceholder")}
         autoComplete="off"
@@ -136,9 +152,15 @@ export function ProfileForm({ profile }: { profile: ProfileSettings }) {
         defaultValue={profile.targetLocation}
         error={fieldError("targetLocation")}
       />
-      <div className="flex items-center justify-end gap-3">
+      {/* Level with the input next to it, below its label. */}
+      <div className="flex items-center justify-end gap-3 sm:pt-7">
         <p role="status" className="text-sm text-status-offer">
-          {state.status === "success" && !edited && !pending && t("saved")}
+          {state.status === "success" && !edited && !pending && (
+            <span className="flex items-center gap-1.5">
+              <Check className="size-4" aria-hidden />
+              {t("saved")}
+            </span>
+          )}
         </p>
         <div>
           <SubmitButton

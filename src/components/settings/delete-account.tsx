@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2, UserX } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState } from "react";
 
@@ -21,24 +22,20 @@ export function DeleteAccount() {
   const t = useTranslations("settings.delete");
 
   return (
-    <SettingsRow
-      title={t("title")}
-      action={
-        <FormDialog
-          size="compact"
-          title={t("title")}
-          description={t("dialogBody")}
-          trigger={
-            <Button variant="destructive" className="pointer-coarse:h-11">
-              {t("action")}
-            </Button>
-          }
-        >
-          {(close) => <DeleteForm onCancel={close} />}
-        </FormDialog>
-      }
-    >
-      {t("body")}
+    <SettingsRow icon={UserX} title={<h2>{t("title")}</h2>} detail={t("body")}>
+      <FormDialog
+        size="compact"
+        title={t("title")}
+        description={t("dialogBody")}
+        trigger={
+          <Button variant="destructive" className="pointer-coarse:h-11">
+            <Trash2 aria-hidden />
+            {t("action")}
+          </Button>
+        }
+      >
+        {(close) => <DeleteForm onCancel={close} />}
+      </FormDialog>
     </SettingsRow>
   );
 }

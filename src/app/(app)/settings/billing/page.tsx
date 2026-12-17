@@ -1,4 +1,18 @@
-import { Check } from "lucide-react";
+import {
+  BellRing,
+  Briefcase,
+  Building2,
+  CalendarDays,
+  ChartNoAxesColumn,
+  CircleCheck,
+  CircleHelp,
+  ListChecks,
+  type LucideIcon,
+  MessagesSquare,
+  NotebookPen,
+  Route,
+  Sparkles,
+} from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { type ReactNode, Suspense } from "react";
 
@@ -8,17 +22,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getShellUser } from "@/server/account/queries";
 
 const FREE_FEATURES = [
-  "applications",
-  "interviews",
-  "calendar",
-  "notes",
-  "questions",
+  ["applications", Briefcase],
+  ["companies", Building2],
+  ["interviews", ListChecks],
+  ["calendar", CalendarDays],
+  ["notes", NotebookPen],
+  ["questions", CircleHelp],
 ] as const;
 const PRO_FEATURES = [
-  "simulator",
-  "studyPath",
-  "reminders",
-  "weeklySummary",
+  ["simulator", MessagesSquare],
+  ["studyPath", Route],
+  ["reminders", BellRing],
+  ["weeklySummary", ChartNoAxesColumn],
 ] as const;
 
 /** Screen 20. Compares the plans; paying arrives with Stripe (roadmap, task 11). */
@@ -39,7 +54,7 @@ export default async function BillingPage() {
         fallback={
           <div role="status" aria-busy>
             <span className="sr-only">{tStates("loading")}</span>
-            <Skeleton className="h-96 max-w-4xl rounded-xl" />
+            <Skeleton className="h-52 rounded-xl" />
           </div>
         }
       >
@@ -54,68 +69,86 @@ async function Plans() {
     getTranslations("billing"),
     getShellUser(),
   ]);
-  const current = (
-    <p className="text-sm text-muted-foreground">{t("current")}</p>
-  );
 
   return (
-    <div className="grid max-w-4xl divide-y rounded-xl border surface md:grid-cols-2 md:divide-x md:divide-y-0">
+    <div className="grid divide-y rounded-xl border surface lg:grid-cols-2 lg:divide-x lg:divide-y-0">
       <Plan
         title={t("free.title")}
         body={t("free.body")}
-        features={FREE_FEATURES.map((key) => t(`free.features.${key}`))}
-        footer={!isPro && current}
+        current={!isPro && t("current")}
+        features={FREE_FEATURES.map(([key, icon]) => ({
+          icon,
+          label: t(`free.features.${key}`),
+        }))}
       />
       <Plan
+        icon={Sparkles}
         title={t("pro.title")}
         body={t("pro.body")}
-        features={PRO_FEATURES.map((key) => t(`pro.features.${key}`))}
-        footer={
-          isPro ? (
-            current
-          ) : (
-            <>
-              <Button disabled className="w-full">
-                {t("upgrade")}
-              </Button>
-              <p className="text-sm text-muted-foreground">{t("notYet")}</p>
-            </>
-          )
-        }
-      />
+        current={isPro && t("current")}
+        features={PRO_FEATURES.map(([key, icon]) => ({
+          icon,
+          label: t(`pro.features.${key}`),
+        }))}
+      >
+        {!isPro && (
+          <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Button disabled>
+              <Sparkles aria-hidden />
+              {t("upgrade")}
+            </Button>
+            <p className="text-sm text-muted-foreground">{t("notYet")}</p>
+          </div>
+        )}
+      </Plan>
     </div>
   );
 }
 
 function Plan({
+  icon: Icon,
   title,
   body,
+  current,
   features,
-  footer,
+  children,
 }: {
+  icon?: LucideIcon;
   title: string;
   body: string;
-  features: string[];
-  footer: ReactNode;
+  current: string | false;
+  features: { icon: LucideIcon; label: string }[];
+  children?: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-6 p-6">
-      <div className="grid gap-1">
-        <h2 className="text-lg font-medium">{title}</h2>
+    <section className="flex flex-col gap-4 p-4">
+      <div className="grid gap-0.5">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="flex items-center gap-2 font-medium">
+            {Icon && <Icon className="size-4" aria-hidden />}
+            {title}
+          </h2>
+          {current && (
+            <p className="flex items-center gap-1.5 text-sm text-status-offer">
+              <CircleCheck className="size-4" aria-hidden />
+              {current}
+            </p>
+          )}
+        </div>
         <p className="text-sm text-muted-foreground">{body}</p>
       </div>
-      <ul className="grid gap-3 text-sm">
-        {features.map((feature) => (
-          <li key={feature} className="flex gap-2.5">
-            <Check
+      <ul className="grid gap-x-4 gap-y-3 text-sm sm:grid-cols-2">
+        {features.map(({ icon: FeatureIcon, label }) => (
+          <li key={label} className="flex gap-2.5">
+            <FeatureIcon
               className="mt-0.5 size-4 shrink-0 text-muted-foreground"
               aria-hidden
             />
-            {feature}
+            {label}
           </li>
         ))}
       </ul>
-      {footer && <div className="mt-auto grid gap-2">{footer}</div>}
+      {children}
     </section>
   );
 }
