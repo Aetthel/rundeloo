@@ -4,8 +4,12 @@ import { cache } from "react";
 
 import { isAuthPreview } from "@/lib/dev-preview";
 import { createClient } from "@/lib/supabase/server";
+import { validTimeZone } from "@/lib/time-zones";
 import { getUser, requireUser } from "@/server/auth/session";
+import { serverTimeZone } from "@/server/account/clock";
 import { hasProAccess } from "@/server/billing";
+import { servePreviewData } from "@/server/preview";
+import type { Database } from "@/types/database";
 
 export type ShellUser = {
   name: string | null;
@@ -42,3 +46,52 @@ export const getShellUser = cache(async (): Promise<ShellUser> => {
     isPro,
   };
 });
+
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
+
+export type ProfileSettings = {
+  fullName: string;
+  targetRole: string;
+  seniority: ProfileRow["seniority"];
+  searchType: ProfileRow["search_type"];
+  targetLocation: string;
+  timeZone: string;
+};
+
+/** Screen 19: what the user can change about themself. */
+export async function getProfileSettings(): Promise<ProfileSettings> {
+  if (await servePreviewData()) {
+    return {
+      fullName: "Preview",
+      targetRole: "Frontend developer",
+      seniority: "junior",
+      searchType: "remote",
+      targetLocation: "Madrid",
+      timeZone: serverTimeZone(),
+    };
+  }
+
+  const user = await requireUser();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(
+      "full_name, target_role, seniority, search_type, target_location, timezone",
+    )
+    .eq("user_id", user.id)
+    .maybeSingle();
+  // An empty form would overwrite the real profile: show the error screen instead.
+  if (error) {
+    console.error("Could not read profile", user.id, error.code);
+    throw new Error("Could not read profile");
+  }
+
+  return {
+    fullName: data?.full_name ?? "",
+    targetRole: data?.target_role ?? "",
+    seniority: data?.seniority ?? null,
+    searchType: data?.search_type ?? null,
+    targetLocation: data?.target_location ?? "",
+    timeZone: validTimeZone(data?.timezone) ?? serverTimeZone(),
+  };
+}

@@ -141,7 +141,8 @@
       "pending": "Iniciando sesión…",
       "noAccount": "¿No tienes cuenta?",
       "signUp": "Regístrate",
-      "legal": "Al continuar, aceptas los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy>."
+      "legal": "Al continuar, aceptas los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy>.",
+      "accountDeleted": "Tu cuenta y todos tus datos se han borrado."
     },
     "forgot": {
       "title": "Restablece tu contraseña",
@@ -174,6 +175,12 @@
       "rateLimited": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
       "sessionExpired": "Tu sesión ha caducado. Pide un enlace nuevo.",
       "authCallback": "Ese enlace no es válido o ha caducado. Pide uno nuevo.",
+      "fieldTooLong": "Este texto es demasiado largo.",
+      "wrongPassword": "Esa no es tu contraseña actual.",
+      "deleteWordMismatch": "Escribe la palabra tal como aparece.",
+      "saveFailed": "No hemos podido guardar los cambios. Vuelve a intentarlo.",
+      "activeSubscription": "Cancela tu plan Pro antes de borrar la cuenta.",
+      "deleteFailed": "No hemos podido borrar tu cuenta. Vuelve a intentarlo.",
       "unexpected": "Algo ha fallado. Vuelve a intentarlo."
     },
     "social": {
@@ -1129,5 +1136,84 @@
     "position": "{current} de {total}",
     "showHint": "Ver pista",
     "hideHint": "Ocultar pista"
+  },
+  "settings": {
+    "description": "Tu perfil, tus preferencias y tu cuenta.",
+    "saved": "Guardado",
+    "profile": {
+      "title": "Perfil",
+      "body": "Lo que estás buscando.",
+      "targetRole": "Puesto que buscas",
+      "targetRolePlaceholder": "Frontend developer",
+      "seniority": "Nivel",
+      "searchType": "Tipo de búsqueda",
+      "notSet": "Sin indicar",
+      "targetLocation": "Ubicación que buscas",
+      "targetLocationPlaceholder": "Madrid, o cualquier ciudad",
+      "submit": "Guardar cambios",
+      "pending": "Guardando…"
+    },
+    "preferences": {
+      "title": "Preferencias",
+      "body": "Los cambios se aplican al momento.",
+      "timeZone": "Zona horaria",
+      "timeZoneHint": "Decide cuándo empieza tu día en el calendario y en las alertas.",
+      "searchTimeZone": "Busca una ciudad",
+      "noTimeZones": "Ninguna zona horaria coincide."
+    },
+    "account": {
+      "title": "Cuenta",
+      "email": "Email",
+      "password": "Contraseña",
+      "changePassword": "Cambiar contraseña",
+      "currentPassword": "Contraseña actual",
+      "passwordHint": "Mínimo 8 caracteres. Se cerrará la sesión en tus otros dispositivos.",
+      "passwordPending": "Actualizando…",
+      "passwordChanged": "Contraseña cambiada.",
+      "session": "Sesión",
+      "sessionBody": "Cierra la sesión en este dispositivo."
+    },
+    "delete": {
+      "title": "Borrar la cuenta",
+      "body": "Borra tu cuenta y todos tus datos.",
+      "action": "Borrar cuenta",
+      "dialogBody": "Tus candidaturas, empresas, entrevistas y notas se borrarán para siempre. No se puede deshacer.",
+      "word": "Escribe {word} para confirmar",
+      "submit": "Borrar para siempre",
+      "pending": "Borrando…"
+    },
+    "plan": {
+      "title": "Plan",
+      "free": "Tienes el plan Free.",
+      "pro": "Tienes el plan Pro.",
+      "see": "Ver planes"
+    }
+  },
+  "billing": {
+    "description": "Organizar tu búsqueda es gratis. Pro añade IA.",
+    "current": "Tu plan actual",
+    "free": {
+      "title": "Free",
+      "body": "Todo lo que necesitas para organizar tu búsqueda, sin límites.",
+      "features": {
+        "applications": "Candidaturas, empresas y contactos ilimitados",
+        "interviews": "Preparación y registro de entrevistas",
+        "calendar": "Calendario y alertas",
+        "notes": "Notas",
+        "questions": "Banco de preguntas con pistas"
+      }
+    },
+    "pro": {
+      "title": "Pro",
+      "body": "Todo lo de Free, más IA para preparar tus entrevistas.",
+      "features": {
+        "simulator": "Simulacros de entrevista con feedback",
+        "studyPath": "Una ruta de estudio para cada candidatura",
+        "reminders": "Recordatorios de contactos",
+        "weeklySummary": "Un resumen semanal de tu búsqueda"
+      }
+    },
+    "upgrade": "Pasar a Pro",
+    "notYet": "Pro todavía no está disponible. Podrás cambiar de plan desde aquí."
   }
 }

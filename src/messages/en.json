@@ -141,7 +141,8 @@
       "pending": "Logging in…",
       "noAccount": "Don't have an account?",
       "signUp": "Sign up",
-      "legal": "By continuing, you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>."
+      "legal": "By continuing, you agree to our <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
+      "accountDeleted": "Your account and all your data have been deleted."
     },
     "forgot": {
       "title": "Reset your password",
@@ -174,6 +175,12 @@
       "rateLimited": "Too many attempts. Wait a few minutes and try again.",
       "sessionExpired": "Your session expired. Request a new link.",
       "authCallback": "That link is invalid or has expired. Request a new one.",
+      "fieldTooLong": "This text is too long.",
+      "wrongPassword": "That isn't your current password.",
+      "deleteWordMismatch": "Type the word exactly as shown.",
+      "saveFailed": "We couldn't save your changes. Try again.",
+      "activeSubscription": "Cancel your Pro plan before deleting your account.",
+      "deleteFailed": "We couldn't delete your account. Try again.",
       "unexpected": "Something went wrong. Try again."
     },
     "social": {
@@ -1129,5 +1136,84 @@
     "position": "{current} of {total}",
     "showHint": "Show hint",
     "hideHint": "Hide hint"
+  },
+  "settings": {
+    "description": "Your profile, your preferences and your account.",
+    "saved": "Saved",
+    "profile": {
+      "title": "Profile",
+      "body": "What you are looking for.",
+      "targetRole": "Target role",
+      "targetRolePlaceholder": "Frontend developer",
+      "seniority": "Seniority",
+      "searchType": "Search type",
+      "notSet": "Not set",
+      "targetLocation": "Target location",
+      "targetLocationPlaceholder": "Madrid, or any city",
+      "submit": "Save changes",
+      "pending": "Saving…"
+    },
+    "preferences": {
+      "title": "Preferences",
+      "body": "Changes apply right away.",
+      "timeZone": "Time zone",
+      "timeZoneHint": "Decides when your day starts in the calendar and in alerts.",
+      "searchTimeZone": "Search a city",
+      "noTimeZones": "No time zones match."
+    },
+    "account": {
+      "title": "Account",
+      "email": "Email",
+      "password": "Password",
+      "changePassword": "Change password",
+      "currentPassword": "Current password",
+      "passwordHint": "At least 8 characters. Your other devices will be logged out.",
+      "passwordPending": "Updating…",
+      "passwordChanged": "Password changed.",
+      "session": "Session",
+      "sessionBody": "Log out on this device."
+    },
+    "delete": {
+      "title": "Delete account",
+      "body": "Erases your account and all your data.",
+      "action": "Delete account",
+      "dialogBody": "Your applications, companies, interviews and notes will be erased forever. This can't be undone.",
+      "word": "Type {word} to confirm",
+      "submit": "Delete forever",
+      "pending": "Deleting…"
+    },
+    "plan": {
+      "title": "Plan",
+      "free": "You are on the Free plan.",
+      "pro": "You are on the Pro plan.",
+      "see": "See plans"
+    }
+  },
+  "billing": {
+    "description": "Organizing your search is free. Pro adds AI.",
+    "current": "Your current plan",
+    "free": {
+      "title": "Free",
+      "body": "Everything you need to organize your search, with no limits.",
+      "features": {
+        "applications": "Unlimited applications, companies and contacts",
+        "interviews": "Interview prep and log",
+        "calendar": "Calendar and alerts",
+        "notes": "Notes",
+        "questions": "Question bank with hints"
+      }
+    },
+    "pro": {
+      "title": "Pro",
+      "body": "Everything in Free, plus AI to prepare your interviews.",
+      "features": {
+        "simulator": "Mock interviews with feedback",
+        "studyPath": "A study path for each application",
+        "reminders": "Contact reminders",
+        "weeklySummary": "A weekly summary of your search"
+      }
+    },
+    "upgrade": "Upgrade to Pro",
+    "notYet": "Pro isn't available yet. You'll be able to upgrade from here."
   }
 }
