@@ -11,16 +11,21 @@ import { hasProAccess } from "@/server/billing";
 import { servePreviewData } from "@/server/preview";
 import type { Database } from "@/types/database";
 
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
+
 export type ShellUser = {
   name: string | null;
   email: string;
   isPro: boolean;
+  /** null: follow the device. */
+  theme: ProfileRow["theme"];
 };
 
 const PREVIEW_USER: ShellUser = {
   name: "Preview",
   email: "preview@localhost",
   isPro: false,
+  theme: null,
 };
 
 /** What the app shell shows about the signed-in user. Memoized per request. */
@@ -34,7 +39,7 @@ export const getShellUser = cache(async (): Promise<ShellUser> => {
   const [{ data: profile }, isPro] = await Promise.all([
     supabase
       .from("profiles")
-      .select("full_name")
+      .select("full_name, theme")
       .eq("user_id", user.id)
       .maybeSingle(),
     hasProAccess(user.id),
@@ -44,10 +49,9 @@ export const getShellUser = cache(async (): Promise<ShellUser> => {
     name: profile?.full_name ?? null,
     email: user.email ?? "",
     isPro,
+    theme: profile?.theme ?? null,
   };
 });
-
-type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 
 export type ProfileSettings = {
   fullName: string;
