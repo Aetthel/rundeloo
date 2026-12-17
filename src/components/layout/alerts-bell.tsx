@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 
 import { AlertsPanel } from "@/components/layout/alerts-panel";
@@ -20,6 +21,8 @@ async function LoadedAlerts() {
   try {
     data = await loadAlerts();
   } catch (error) {
+    // Next.js signals (redirects, the end of a prerender) are not failures.
+    unstable_rethrow(error);
     // A broken bell must not take the whole page down.
     console.error("Could not load alerts", error);
     return <AlertsPanel data={null} failed />;
