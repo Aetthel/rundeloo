@@ -110,7 +110,8 @@ question_bank (global, no owner)
 | `20261208120000_notes_edited_at.sql` | `notes.updated_at` only moves when `title` or `content` change (`set_note_updated_at()`), so pinning or linking doesn't count as an edit |
 | `20261216120000_question_bank_spanish.sql` | `question_bank` gets `question_es`, `topic_es` and `answer_hint_es` |
 | `20261216190000_question_folders.sql` | Enum `question_folder`, `question_bank.folder` and `applications.question_folders` (never `about_you`). |
-| `20261217180000_delete_own_account.sql` | Function `delete_own_account()`: deletes the caller's row in `auth.users`, and everything else by cascade. Signed-in users only; refuses while a Stripe subscription is not canceled. **Not applied yet** |
+| `20261217180000_delete_own_account.sql` | Function `delete_own_account()`: deletes the caller's row in `auth.users`, and everything else by cascade. Signed-in users only; needs a password sign-in from the last 5 minutes and refuses while a Stripe subscription is not canceled. **Not applied yet** |
+| `20261217190000_users_read_only.sql` | `authenticated` can only update `last_login_at` in `public.users`, so nobody can take someone else's email there. **Not applied yet** |
 
 **Question bank content:** the questions live in `src/server/questions/bank.json`. After editing them run `node scripts/question-bank-sql.mjs`, which writes `supabase/seeds/question_bank.sql` (fixed ids, safe to run again). Alex runs that file in the SQL editor, after the migration.
 
@@ -125,7 +126,7 @@ Possibly later (task 10, onboarding spec): sector and years of experience in `pr
 1. Context consistency of notes (anchors pointing to unrelated entities).
 2. `note_links` constraints: source ≠ target, ordered pair uniqueness.
 3. Integrity of `study_paths.items` (jsonb shape).
-4. `users.email` vs Supabase Auth (editable email in the mirror table).
+4. `users.email` vs Supabase Auth: keep the mirror in sync when changing the email is possible (users can no longer edit it).
 5. Redundant `user_id` on child tables to simplify RLS.
 
 ## Decisions to make in code
