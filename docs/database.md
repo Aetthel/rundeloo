@@ -110,6 +110,7 @@ question_bank (global, no owner)
 | `20261208120000_notes_edited_at.sql` | `notes.updated_at` only moves when `title` or `content` change (`set_note_updated_at()`), so pinning or linking doesn't count as an edit |
 | `20261216120000_question_bank_spanish.sql` | `question_bank` gets `question_es`, `topic_es` and `answer_hint_es` |
 | `20261216190000_question_folders.sql` | Enum `question_folder`, `question_bank.folder` and `applications.question_folders` (never `about_you`). |
+| `20261217180000_delete_own_account.sql` | Function `delete_own_account()`: deletes the caller's row in `auth.users`, and everything else by cascade. Signed-in users only; refuses while a Stripe subscription is not canceled. **Not applied yet** |
 
 **Question bank content:** the questions live in `src/server/questions/bank.json`. After editing them run `node scripts/question-bank-sql.mjs`, which writes `supabase/seeds/question_bank.sql` (fixed ids, safe to run again). Alex runs that file in the SQL editor, after the migration.
 
