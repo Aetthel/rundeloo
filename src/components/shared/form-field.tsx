@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 
 import {
@@ -12,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 type ShellProps = {
   name: string;
   label: string;
+  icon?: LucideIcon;
   hint?: string;
   error?: string;
   labelAction?: ReactNode;
@@ -29,6 +31,7 @@ type ControlProps = {
 export function FieldShell({
   name,
   label,
+  icon: Icon,
   hint,
   error,
   labelAction,
@@ -43,6 +46,12 @@ export function FieldShell({
     <Field data-invalid={error ? true : undefined}>
       <div className="flex items-center">
         <FieldLabel htmlFor={id} className="gap-1">
+          {Icon && (
+            <Icon
+              className="mr-0.5 size-3.5 text-muted-foreground"
+              aria-hidden
+            />
+          )}
           {label}
           {/* Popups only: in the auth screens every field is required. The
               control itself tells screen readers. */}
@@ -77,6 +86,7 @@ export function FieldShell({
 export function FormField({
   name,
   label,
+  icon,
   hint,
   error,
   labelAction,
@@ -84,7 +94,7 @@ export function FormField({
   ...inputProps
 }: ShellProps & Omit<ComponentProps<"input">, "name">) {
   return (
-    <FieldShell {...{ name, label, hint, error, labelAction, required }}>
+    <FieldShell {...{ name, label, icon, hint, error, labelAction, required }}>
       {(control) => <Input {...control} required={required} {...inputProps} />}
     </FieldShell>
   );
