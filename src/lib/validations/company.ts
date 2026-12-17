@@ -72,6 +72,3 @@ export const contactSchema = z.strictObject({
 });
 
 export const idSchema = z.uuid();
-
-export type CompanyInput = z.infer<typeof companySchema>;
-export type ContactInput = z.infer<typeof contactSchema>;

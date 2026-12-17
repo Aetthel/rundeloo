@@ -4,7 +4,6 @@
     "description": "Organiza tu búsqueda de empleo como developer: candidaturas, preparación de entrevistas, empresas y notas en un solo lugar."
   },
   "common": {
-    "appName": "Rundeloo",
     "language": "Idioma",
     "languages": {
       "en": "Inglés",
@@ -112,7 +111,6 @@
     }
   },
   "auth": {
-    "brand": "Rundeloo",
     "fields": {
       "fullName": "Nombre completo",
       "fullNamePlaceholder": "Ana García",
@@ -205,7 +203,6 @@
     "more": "Más",
     "pro": "Pro",
     "proLocked": "Función Pro",
-    "home": "Inicio",
     "mainNav": "Navegación principal",
     "mobileNav": "Navegación rápida",
     "breadcrumb": "Ruta de navegación",
