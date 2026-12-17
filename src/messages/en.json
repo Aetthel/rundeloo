@@ -1168,19 +1168,11 @@
     },
     "delete": {
       "title": "Delete account",
-      "body": "Erases your account and all your data.",
       "action": "Delete account",
       "dialogBody": "Your applications, companies, interviews and notes will be erased forever. This can't be undone.",
       "word": "Type {word} to confirm",
       "submit": "Delete forever",
       "pending": "Deleting…"
-    },
-    "plan": {
-      "free": "Free plan",
-      "pro": "Pro plan",
-      "freeBody": "Organize your search with no limits.",
-      "proBody": "AI to prepare your interviews.",
-      "see": "See plans"
     }
   },
   "billing": {
@@ -1192,23 +1184,23 @@
       "features": {
         "applications": "Unlimited applications",
         "companies": "Companies and contacts",
-        "interviews": "Interview prep and log",
+        "interviews": "Interview prep",
         "calendar": "Calendar and alerts",
         "notes": "Notes",
-        "questions": "Question bank with hints"
+        "questions": "Question bank"
       }
     },
     "pro": {
       "title": "Pro",
       "body": "Everything in Free, plus AI to prepare your interviews.",
       "features": {
-        "simulator": "Mock interviews with feedback",
-        "studyPath": "A study path for each application",
+        "simulator": "Mock interviews",
+        "studyPath": "Study paths",
         "reminders": "Contact reminders",
-        "weeklySummary": "A weekly summary of your search"
+        "weeklySummary": "Weekly summary"
       }
     },
     "upgrade": "Upgrade to Pro",
-    "notYet": "Pro isn't available yet. You'll be able to upgrade from here."
+    "notYet": "Not available yet."
   }
 }
