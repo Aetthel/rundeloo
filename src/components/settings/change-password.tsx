@@ -1,5 +1,6 @@
 "use client";
 
+import { KeyRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 
@@ -20,34 +21,37 @@ export function ChangePassword() {
 
   return (
     <SettingsRow
+      icon={KeyRound}
       title={t("password")}
-      action={
-        <FormDialog
-          size="compact"
-          title={t("changePassword")}
-          trigger={
-            <Button variant="outline" className="pointer-coarse:h-11">
-              {t("changePassword")}
-            </Button>
-          }
-        >
-          {(close) => (
-            <PasswordForm
-              onCancel={close}
-              onChanged={() => {
-                setChanged(true);
-                close();
-              }}
-            />
-          )}
-        </FormDialog>
+      detail={
+        <>
+          {/* Dots, as in a password field: there is nothing to show. */}
+          {!changed && <span aria-hidden>••••••••</span>}
+          <span role="status" className="text-status-offer">
+            {changed && t("passwordChanged")}
+          </span>
+        </>
       }
     >
-      {/* Dots, as in a password field: there is nothing to show. */}
-      {!changed && <span aria-hidden>••••••••</span>}
-      <span role="status" className="text-status-offer">
-        {changed && t("passwordChanged")}
-      </span>
+      <FormDialog
+        size="compact"
+        title={t("changePassword")}
+        trigger={
+          <Button variant="outline" className="pointer-coarse:h-11">
+            {t("changePassword")}
+          </Button>
+        }
+      >
+        {(close) => (
+          <PasswordForm
+            onCancel={close}
+            onChanged={() => {
+              setChanged(true);
+              close();
+            }}
+          />
+        )}
+      </FormDialog>
     </SettingsRow>
   );
 }

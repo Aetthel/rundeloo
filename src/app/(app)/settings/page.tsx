@@ -1,3 +1,4 @@
+import { LogOut, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -6,33 +7,33 @@ import { ChangePassword } from "@/components/settings/change-password";
 import { DeleteAccount } from "@/components/settings/delete-account";
 import { Preferences } from "@/components/settings/preferences";
 import { ProfileForm } from "@/components/settings/profile-form";
-import {
-  SettingsRow,
-  SettingsSection,
-} from "@/components/settings/settings-section";
+import { SettingsRow } from "@/components/settings/settings-section";
 import { PageHeader } from "@/components/shared/page-header";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { initials } from "@/lib/initials";
 import { getProfileSettings, getShellUser } from "@/server/account/queries";
 import { signOut } from "@/server/auth/actions";
 
-const columns = "grid max-w-5xl items-start gap-4 lg:grid-cols-2";
-
-/** Screen 19. The header renders at once; the user's data streams in. */
+/** Screen 19: one container, so nothing is left half empty. */
 export default async function SettingsPage() {
-  const [t, tNav, tStates] = await Promise.all([
-    getTranslations("settings"),
+  const [tNav, tStates] = await Promise.all([
     getTranslations("nav"),
     getTranslations("states"),
   ]);
 
   return (
     <>
-      <PageHeader
-        title={tNav("items.settings")}
-        description={t("description")}
-      />
-      <Suspense fallback={<SettingsSkeleton label={tStates("loading")} />}>
+      <PageHeader title={tNav("items.settings")} />
+      <Suspense
+        fallback={
+          <div role="status" aria-busy>
+            <span className="sr-only">{tStates("loading")}</span>
+            <Skeleton className="h-112 rounded-xl" />
+          </div>
+        }
+      >
         <Settings />
       </Suspense>
     </>
@@ -48,63 +49,59 @@ async function Settings() {
   ]);
 
   return (
-    <div className={columns}>
-      <div className="grid divide-y rounded-xl border surface">
-        <SettingsSection title={t("profile.title")} body={t("profile.body")}>
-          <ProfileForm profile={profile} />
-        </SettingsSection>
-        <div className="p-5 sm:p-6">
-          <SettingsRow
-            title={t("plan.title")}
-            action={
-              <Button asChild variant="outline" className="pointer-coarse:h-11">
-                <Link href="/settings/billing">{t("plan.see")}</Link>
-              </Button>
-            }
+    <div className="divide-y rounded-xl border surface">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <Avatar className="size-9">
+            <AvatarFallback className="text-xs font-medium" aria-hidden>
+              {initials(user)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 text-sm">
+            {user.name && <p className="truncate font-medium">{user.name}</p>}
+            <p className="truncate text-muted-foreground">{user.email}</p>
+          </div>
+        </div>
+        <form action={signOut}>
+          <Button
+            type="submit"
+            variant="outline"
+            className="pointer-coarse:h-11"
           >
-            {t(user.isPro ? "plan.pro" : "plan.free")}
+            <LogOut aria-hidden />
+            {tShell("signOut")}
+          </Button>
+        </form>
+      </div>
+
+      <div className="grid divide-y xl:grid-cols-2 xl:divide-x xl:divide-y-0">
+        <section className="grid content-start gap-4 p-4">
+          <h2 className="text-sm font-medium">{t("profile.title")}</h2>
+          <ProfileForm profile={profile} />
+        </section>
+        <section className="flex flex-col justify-between gap-4 p-4">
+          <h2 className="text-sm font-medium">{t("preferences.title")}</h2>
+          <Preferences timeZone={profile.timeZone} />
+          <ChangePassword />
+        </section>
+      </div>
+
+      <div className="grid divide-y xl:grid-cols-2 xl:divide-x xl:divide-y-0">
+        <div className="px-4 py-3">
+          <SettingsRow
+            icon={Sparkles}
+            title={<h2>{t(user.isPro ? "plan.pro" : "plan.free")}</h2>}
+            detail={t(user.isPro ? "plan.proBody" : "plan.freeBody")}
+          >
+            <Button asChild variant="outline" className="pointer-coarse:h-11">
+              <Link href="/settings/billing">{t("plan.see")}</Link>
+            </Button>
           </SettingsRow>
         </div>
-      </div>
-      <div className="grid divide-y rounded-xl border surface">
-        <SettingsSection
-          title={t("preferences.title")}
-          body={t("preferences.body")}
-        >
-          <Preferences timeZone={profile.timeZone} />
-        </SettingsSection>
-        <SettingsSection title={t("account.title")}>
-          <SettingsRow title={t("account.email")}>{user.email}</SettingsRow>
-          <ChangePassword />
-          <SettingsRow
-            title={t("account.session")}
-            action={
-              <form action={signOut}>
-                <Button
-                  type="submit"
-                  variant="outline"
-                  className="pointer-coarse:h-11"
-                >
-                  {tShell("signOut")}
-                </Button>
-              </form>
-            }
-          >
-            {t("account.sessionBody")}
-          </SettingsRow>
+        <div className="px-4 py-3">
           <DeleteAccount />
-        </SettingsSection>
+        </div>
       </div>
-    </div>
-  );
-}
-
-function SettingsSkeleton({ label }: { label: string }) {
-  return (
-    <div role="status" aria-busy className={columns}>
-      <span className="sr-only">{label}</span>
-      <Skeleton className="h-128 rounded-xl" />
-      <Skeleton className="h-128 rounded-xl" />
     </div>
   );
 }

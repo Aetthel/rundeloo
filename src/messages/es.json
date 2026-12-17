@@ -1138,40 +1138,33 @@
     "hideHint": "Ocultar pista"
   },
   "settings": {
-    "description": "Tu perfil, tus preferencias y tu cuenta.",
     "saved": "Guardado",
     "profile": {
       "title": "Perfil",
-      "body": "Lo que estás buscando.",
-      "targetRole": "Puesto que buscas",
+      "targetRole": "Puesto",
       "targetRolePlaceholder": "Frontend developer",
       "seniority": "Nivel",
       "searchType": "Tipo de búsqueda",
       "notSet": "Sin indicar",
-      "targetLocation": "Ubicación que buscas",
+      "targetLocation": "Ubicación",
       "targetLocationPlaceholder": "Madrid, o cualquier ciudad",
       "submit": "Guardar cambios",
       "pending": "Guardando…"
     },
     "preferences": {
       "title": "Preferencias",
-      "body": "Los cambios se aplican al momento.",
       "timeZone": "Zona horaria",
-      "timeZoneHint": "Decide cuándo empieza tu día en el calendario y en las alertas.",
+      "timeZoneHint": "Decide cuándo empieza tu día.",
       "searchTimeZone": "Busca una ciudad",
       "noTimeZones": "Ninguna zona horaria coincide."
     },
     "account": {
-      "title": "Cuenta",
-      "email": "Email",
       "password": "Contraseña",
       "changePassword": "Cambiar contraseña",
       "currentPassword": "Contraseña actual",
       "passwordHint": "Mínimo 8 caracteres. Se cerrará la sesión en tus otros dispositivos.",
       "passwordPending": "Actualizando…",
-      "passwordChanged": "Contraseña cambiada.",
-      "session": "Sesión",
-      "sessionBody": "Cierra la sesión en este dispositivo."
+      "passwordChanged": "Contraseña cambiada."
     },
     "delete": {
       "title": "Borrar la cuenta",
@@ -1183,9 +1176,10 @@
       "pending": "Borrando…"
     },
     "plan": {
-      "title": "Plan",
-      "free": "Tienes el plan Free.",
-      "pro": "Tienes el plan Pro.",
+      "free": "Plan Free",
+      "pro": "Plan Pro",
+      "freeBody": "Organiza tu búsqueda sin límites.",
+      "proBody": "IA para preparar tus entrevistas.",
       "see": "Ver planes"
     }
   },
@@ -1196,7 +1190,8 @@
       "title": "Free",
       "body": "Todo lo que necesitas para organizar tu búsqueda, sin límites.",
       "features": {
-        "applications": "Candidaturas, empresas y contactos ilimitados",
+        "applications": "Candidaturas ilimitadas",
+        "companies": "Empresas y contactos",
         "interviews": "Preparación y registro de entrevistas",
         "calendar": "Calendario y alertas",
         "notes": "Notas",

@@ -1,5 +1,14 @@
 "use client";
 
+import {
+  Clock,
+  Languages,
+  type LucideIcon,
+  Monitor,
+  Moon,
+  Sun,
+  SunMoon,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import {
@@ -10,7 +19,7 @@ import {
   useTransition,
 } from "react";
 
-import { FieldShell } from "@/components/shared/form-field";
+import { SettingsRow } from "@/components/settings/settings-section";
 import { FormMessage } from "@/components/shared/form-message";
 import { SearchPicker } from "@/components/shared/search-picker";
 import { useErrorText } from "@/components/shared/use-error-text";
@@ -25,6 +34,8 @@ import { cn } from "@/lib/utils";
 import { themeSchema } from "@/lib/validations/account";
 import { saveThemePreference, saveTimeZone } from "@/server/account/actions";
 import { setLocale } from "@/server/i18n/actions";
+
+const THEME_ICONS = { light: Sun, dark: Moon, system: Monitor };
 
 const noChanges = () => () => {};
 
@@ -55,23 +66,27 @@ export function Preferences({ timeZone }: { timeZone: string }) {
   };
 
   return (
-    <div className="grid gap-5">
+    <>
       <FormMessage message={errorText(error)} />
       <Choice
+        icon={Languages}
         label={t("common.language")}
         value={locale}
         options={LOCALES.map((value) => ({
           value,
           label: t(`common.languages.${value}`),
+          code: value,
         }))}
         onPick={(value) => save(() => setLocale(value))}
       />
       <Choice
+        icon={SunMoon}
         label={t("shell.theme")}
         value={mounted ? theme : undefined}
         options={themeSchema.options.map((value) => ({
           value,
           label: t(`shell.themes.${value}`),
+          icon: THEME_ICONS[value],
         }))}
         onPick={(value) => {
           setTheme(value);
@@ -92,32 +107,31 @@ export function Preferences({ timeZone }: { timeZone: string }) {
           );
         }}
       />
-    </div>
+    </>
   );
 }
 
 /** A few options side by side, one pressed. */
 function Choice<Value extends string>({
+  icon,
   label,
   value,
   options,
   onPick,
 }: {
+  icon: LucideIcon;
   label: string;
   value: string | undefined;
-  options: { value: Value; label: string }[];
+  options: { value: Value; label: string; icon?: LucideIcon; code?: string }[];
   onPick: (value: Value) => void;
 }) {
   const labelId = useId();
   return (
-    <div className="grid gap-2">
-      <p id={labelId} className="text-sm font-medium">
-        {label}
-      </p>
+    <SettingsRow icon={icon} title={<span id={labelId}>{label}</span>}>
       <div
         role="group"
         aria-labelledby={labelId}
-        className="flex gap-0.5 rounded-lg border p-0.5"
+        className="flex w-full gap-0.5 rounded-lg border p-0.5 sm:w-72"
       >
         {options.map((option) => {
           const pressed = option.value === value;
@@ -135,12 +149,18 @@ function Choice<Value extends string>({
                   "bg-foreground/10 text-foreground hover:bg-foreground/10 forced-colors:border-[Highlight]",
               )}
             >
+              {option.icon && <option.icon aria-hidden />}
+              {option.code && (
+                <span className="font-mono text-2xs uppercase" aria-hidden>
+                  {option.code}
+                </span>
+              )}
               {option.label}
             </Button>
           );
         })}
       </div>
-    </div>
+    </SettingsRow>
   );
 }
 
@@ -152,6 +172,7 @@ function TimeZoneField({
   onChange: (value: string) => void;
 }) {
   const t = useTranslations("settings.preferences");
+  const id = "field-timeZone";
   const ref = useRef<HTMLDivElement>(null);
   // Around 400 zones: built when the list opens, not with the page.
   const [options, setOptions] = useState<TimeZoneOption[]>([]);
@@ -160,15 +181,15 @@ function TimeZoneField({
   return (
     // The list always opens downwards: scroll first if there is no room below.
     <div ref={ref} className="scroll-mb-80">
-      <FieldShell
-        name="timeZone"
-        label={t("timeZone")}
-        hint={t("timeZoneHint")}
+      <SettingsRow
+        icon={Clock}
+        title={<label htmlFor={id}>{t("timeZone")}</label>}
+        detail={<span id={`${id}-hint`}>{t("timeZoneHint")}</span>}
       >
-        {({ id, "aria-describedby": describedBy }) => (
+        <div className="w-full sm:w-72">
           <SearchPicker
             id={id}
-            describedBy={describedBy}
+            describedBy={`${id}-hint`}
             value={value}
             onChange={onChange}
             onOpen={() => {
@@ -198,8 +219,8 @@ function TimeZoneField({
               </>
             )}
           />
-        )}
-      </FieldShell>
+        </div>
+      </SettingsRow>
     </div>
   );
 }

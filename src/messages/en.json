@@ -1138,11 +1138,9 @@
     "hideHint": "Hide hint"
   },
   "settings": {
-    "description": "Your profile, your preferences and your account.",
     "saved": "Saved",
     "profile": {
       "title": "Profile",
-      "body": "What you are looking for.",
       "targetRole": "Target role",
       "targetRolePlaceholder": "Frontend developer",
       "seniority": "Seniority",
@@ -1155,23 +1153,18 @@
     },
     "preferences": {
       "title": "Preferences",
-      "body": "Changes apply right away.",
       "timeZone": "Time zone",
-      "timeZoneHint": "Decides when your day starts in the calendar and in alerts.",
+      "timeZoneHint": "Decides when your day starts.",
       "searchTimeZone": "Search a city",
       "noTimeZones": "No time zones match."
     },
     "account": {
-      "title": "Account",
-      "email": "Email",
       "password": "Password",
       "changePassword": "Change password",
       "currentPassword": "Current password",
       "passwordHint": "At least 8 characters. Your other devices will be logged out.",
       "passwordPending": "Updating…",
-      "passwordChanged": "Password changed.",
-      "session": "Session",
-      "sessionBody": "Log out on this device."
+      "passwordChanged": "Password changed."
     },
     "delete": {
       "title": "Delete account",
@@ -1183,9 +1176,10 @@
       "pending": "Deleting…"
     },
     "plan": {
-      "title": "Plan",
-      "free": "You are on the Free plan.",
-      "pro": "You are on the Pro plan.",
+      "free": "Free plan",
+      "pro": "Pro plan",
+      "freeBody": "Organize your search with no limits.",
+      "proBody": "AI to prepare your interviews.",
       "see": "See plans"
     }
   },
@@ -1196,7 +1190,8 @@
       "title": "Free",
       "body": "Everything you need to organize your search, with no limits.",
       "features": {
-        "applications": "Unlimited applications, companies and contacts",
+        "applications": "Unlimited applications",
+        "companies": "Companies and contacts",
         "interviews": "Interview prep and log",
         "calendar": "Calendar and alerts",
         "notes": "Notes",
