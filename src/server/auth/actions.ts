@@ -16,7 +16,7 @@ import {
   signUpSchema,
 } from "@/lib/validations/auth";
 import { authErrorKey } from "@/server/auth/errors";
-import { requireUser } from "@/server/auth/session";
+import { isRecoverySession, requireUser } from "@/server/auth/session";
 
 const field = (formData: FormData, name: string) => {
   const value = formData.get(name);
@@ -145,7 +145,10 @@ export async function updatePassword(
   formData: FormData,
 ): Promise<FormState> {
   // The recovery link signs the user in through /auth/callback; without that session, back to login.
-  await requireUser();
+  const user = await requireUser();
+  if (!(await isRecoverySession())) {
+    return { status: "error", error: "sessionExpired" };
+  }
 
   const parsed = resetPasswordSchema.safeParse({
     password: field(formData, "password"),
@@ -159,6 +162,20 @@ export async function updatePassword(
     password: parsed.data.password,
   });
   if (error) return { status: "error", error: authErrorKey(error) };
+
+  // Swap the recovery session for a normal one, so it can't set another
+  // password later, and close it along with every other device.
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email: user.email ?? "",
+    password: parsed.data.password,
+  });
+  if (signInError) redirect("/login");
+  const { error: signOutError } = await supabase.auth.signOut({
+    scope: "others",
+  });
+  if (signOutError) {
+    console.error("Could not close sessions", user.id, signOutError.code);
+  }
 
   redirect("/dashboard");
 }
