@@ -23,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { LOCALES } from "@/i18n/config";
+import { initials } from "@/lib/initials";
 import { ACCOUNT_ITEMS } from "@/lib/navigation";
 import { themeSchema } from "@/lib/validations/account";
 import { saveThemePreference } from "@/server/account/actions";
@@ -31,12 +32,6 @@ import { signOut } from "@/server/auth/actions";
 import { setLocale } from "@/server/i18n/actions";
 
 const THEMES = themeSchema.options;
-
-function initials(user: ShellUser) {
-  const source = user.name?.trim() || user.email;
-  const parts = source.split(/[\s@.]+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
-}
 
 /** Top-right account menu: links, theme, language and sign-out. */
 export function AccountMenu({ user }: { user: ShellUser }) {
