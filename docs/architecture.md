@@ -42,7 +42,7 @@ rundeloo/
     ├── server/                     → server only; every file starts with `import "server-only"`
     │   ├── auth.ts                 → getUser(), requireUser()
     │   ├── billing.ts              → requirePro() (reads subscriptions.plan)
-    │   ├── ai/  claude.ts  embeddings.ts  prompts/
+    │   ├── ai/  claude.ts  prompts/
     │   └── <feature>/  queries.ts  actions.ts
     ├── lib/
     │   ├── supabase/  client.ts  server.ts  admin.ts  proxy.ts
@@ -111,7 +111,7 @@ Every action validates input with Zod (same schema as the form) and checks owner
 ## Forms and shared components
 
 - Server Actions return `FormState` (`src/lib/form-state.ts`) with i18n error keys; forms use `useActionState` and echo safe values back after an error.
-- `components/shared/`: `FormField` / `FormTextarea` / `FieldShell`, `FormMessage`, `SubmitButton`, `FormDialog` (create/edit popup), `ConfirmDelete`, `SectionCard`, `StatusBadge`, `PageHeader`, `EmptyState`.
+- `components/shared/`: `FormField` / `FormTextarea` / `FieldShell`, `FormMessage`, `SubmitButton`, `FormDialog` (create/edit popup), `ConfirmDelete`, `StatusBadge`, `PageHeader`, `EmptyState`.
 - Detail routes read `params` and data inside `<Suspense>`; `loadCompanyOr404()` returns 404 for malformed ids and for rows RLS hides.
 
 ## i18n (option B — no locale in the URL)
@@ -148,7 +148,7 @@ Implementation (`next-intl`, no locale routing):
 
 - **Provider layer:** every AI feature (onboarding, simulator, study path, weekly summary, link suggestions) calls an interface in `src/server/ai/`, never a vendor SDK directly. The provider is picked by configuration: **Ollama in development**, production provider chosen in Phase 7 (it must be free). Prompts live in `src/server/ai/prompts/`, in English. The model answers in the user's `profiles.language`.
 - **Embeddings** of 1024 dimensions stored in `notes.embedding` (pgvector) for auto-linking. Candidate model: Ollama `mxbai-embed-large`. Changing the model or dimension means re-embedding everything.
-- The current `claude.ts` and `embeddings.ts` (Claude and Voyage AI) predate this decision and are replaced by the provider layer when the AI features are built (task 11). Their environment variables change then.
+- The current `claude.ts` (Claude) predates this decision and is replaced by the provider layer when the AI features are built (task 11). Its environment variable changes then. The unused Voyage AI embeddings were removed on 2026-12-17.
 - Weekly summary: scheduled job every Monday (Vercel cron in Phase 7) → `/api/cron/weekly-summary`, protected with `CRON_SECRET`.
 - Simulator: streamed through a Route Handler. Live feedback is not stored; only the final `feedback_text` and `score`.
 
@@ -164,7 +164,6 @@ Stripe Checkout + webhook → writes `subscriptions` with the admin client. `sub
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes |
 | `SUPABASE_SECRET_KEY` | No |
 | `ANTHROPIC_API_KEY` | No |
-| `VOYAGE_API_KEY` | No |
 | `STRIPE_SECRET_KEY` | No |
 | `STRIPE_WEBHOOK_SECRET` | No |
 | `CRON_SECRET` | No |
