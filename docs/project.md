@@ -7,7 +7,7 @@ A web app that organizes the job search of unemployed junior and mid developers.
 - **Target user (v1):** junior or mid developer without a job. Validated with dogfooding and interviews (3 juniors, 1 senior).
 - **Languages:** English and Spanish from day one. Product copy is written in English first.
 - **Platform:** responsive web app (basic responsive with Tailwind breakpoints). No native app in v1.
-- **Target price:** USD 5–9 / month (not final).
+- **Price:** Pro at 6,99 € a month or 59 € a year, with a 7-day free trial (decided 2026-12-19).
 
 ## Free vs Pro
 
