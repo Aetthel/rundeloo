@@ -17,7 +17,7 @@ import {
 } from "@/lib/validations/account";
 import { authErrorKey } from "@/server/auth/errors";
 import { requireUser } from "@/server/auth/session";
-import { endNow } from "@/server/billing/customers";
+import { endNow, expireOpenCheckouts } from "@/server/billing/customers";
 import { checkAccountDeletion } from "@/server/billing/queries";
 import { servePreviewData } from "@/server/preview";
 import type { Database } from "@/types/database";
@@ -211,12 +211,11 @@ export async function deleteAccount(
         values,
       };
     }
-    // A canceled plan still running ends now: nothing stays alive in Stripe
-    // for an account that no longer exists.
+    // A payment page left open could still start a subscription afterwards.
     try {
-      await endNow(check.ending);
+      await expireOpenCheckouts(check.customers);
     } catch (error) {
-      console.error("Could not end the subscription", user.id, error);
+      console.error("Could not expire open checkouts", user.id, error);
       return { status: "error", error: "deleteFailed", values };
     }
 
@@ -226,12 +225,22 @@ export async function deleteAccount(
       console.error("Could not delete account", user.id, error.code);
       return {
         status: "error",
+        // Stripe says canceled but the webhook hasn't saved it yet.
         error:
           error.message === "active_subscription"
-            ? "activeSubscription"
+            ? "subscriptionSyncing"
             : "deleteFailed",
         values,
       };
+    }
+
+    // Only once the account is gone: a canceled plan still running ends now,
+    // so nothing stays alive in Stripe. If this fails nothing is charged (they
+    // don't renew), and the webhook ends any that shows up later.
+    try {
+      await endNow(check.ending);
+    } catch (error) {
+      console.error("Could not end the subscription", user.id, error);
     }
     // The account is gone; this only clears the cookies of this browser.
     await supabase.auth.signOut({ scope: "local" });

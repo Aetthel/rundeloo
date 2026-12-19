@@ -79,6 +79,21 @@ export async function getOrCreateCustomer(
   return customer.id;
 }
 
+/** Closes the payment pages still open for these customers. */
+export async function expireOpenCheckouts(customerIds: string[]) {
+  const stripe = getStripe();
+  const lists = await Promise.all(
+    customerIds.map((customer) =>
+      stripe.checkout.sessions.list({ customer, status: "open", limit: 100 }),
+    ),
+  );
+  await Promise.all(
+    lists
+      .flatMap((list) => list.data)
+      .map((session) => stripe.checkout.sessions.expire(session.id)),
+  );
+}
+
 /** Ends these subscriptions now, without a refund: used when the account goes. */
 export async function endNow(subscriptionIds: string[]) {
   const stripe = getStripe();
