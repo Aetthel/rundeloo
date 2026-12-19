@@ -35,12 +35,12 @@ if (key.startsWith("sk_live") && !process.argv.includes("--live")) {
 const stripe = new Stripe(key);
 
 async function product() {
-  const found = await stripe.products.search({
-    query: "metadata['app']:'rundeloo-pro'",
-  });
-  if (found.data[0]) {
-    console.log(`Product ${found.data[0].id} already exists`);
-    return found.data[0];
+  // A list, not a search: search misses what was created a minute ago.
+  for await (const item of stripe.products.list({ limit: 100 })) {
+    if (item.metadata.app === "rundeloo-pro") {
+      console.log(`Product ${item.id} already exists`);
+      return item;
+    }
   }
   const created = await stripe.products.create({
     name: "Rundeloo Pro",
