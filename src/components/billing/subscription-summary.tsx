@@ -1,39 +1,32 @@
 import { CircleAlert, Sparkles } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
-import { ActivationNotice } from "@/components/billing/activation-notice";
 import { ManageSubscription } from "@/components/billing/manage-subscription";
 import { SettingsRow } from "@/components/settings/settings-row";
 import { formatPrice, subscriptionState } from "@/lib/billing";
+import { getUserClock } from "@/server/account/clock";
 import type { BillingState } from "@/server/billing/queries";
 
 /** Top strip of screen 20: the plan the user is on and what happens next. */
 export async function SubscriptionSummary({
   billing,
-  justPaid,
 }: {
   billing: BillingState;
-  justPaid: boolean;
 }) {
-  const [t, format, locale] = await Promise.all([
+  // On Free the plans below already say so.
+  const { subscription } = billing;
+  if (!subscription) return null;
+
+  const [t, format, locale, { timeZone }] = await Promise.all([
     getTranslations("billing.subscription"),
     getFormatter(),
     getLocale(),
+    getUserClock(),
   ]);
-  const { subscription } = billing;
-
-  // On Free the plans below already say so; only a payment in progress shows here.
-  if (!subscription) {
-    return justPaid ? (
-      <div className="px-4 py-3">
-        <ActivationNotice />
-      </div>
-    ) : null;
-  }
 
   const state = subscriptionState(subscription);
   const day = (date: Date | null) =>
-    date ? format.dateTime(date, { dateStyle: "long" }) : t("soon");
+    date ? format.dateTime(date, { dateStyle: "long", timeZone }) : t("soon");
   const price =
     subscription.price &&
     `${formatPrice(subscription.price, locale)} ${t(
@@ -55,12 +48,18 @@ export async function SubscriptionSummary({
         icon={state.kind === "pastDue" ? CircleAlert : Sparkles}
         title={
           <h2>
+            <span className="sr-only">{t("heading")} </span>
             {t("proTitle")}
             {subscription.interval && (
               <span className="font-normal text-muted-foreground">
-                {" "}
-                · {t(subscription.interval)}
-                {price && ` · ${price}`}
+                <Dot />
+                {t(subscription.interval)}
+                {price && (
+                  <>
+                    <Dot />
+                    {price}
+                  </>
+                )}
               </span>
             )}
           </h2>
@@ -81,4 +80,9 @@ export async function SubscriptionSummary({
       </SettingsRow>
     </div>
   );
+}
+
+/** A separator screen readers skip ("middle dot" otherwise). */
+function Dot() {
+  return <span aria-hidden> · </span>;
 }
