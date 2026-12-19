@@ -11,12 +11,13 @@ export const CONTACT_EMAIL = "Alexcbstudio@gmail.com";
 
 type Section = { title: string; paragraphs?: string[]; items?: string[] };
 
+// Full-opacity focus outline: the base ring at 50 % stays under 3:1.
 const linkClass =
-  "font-medium underline underline-offset-4 hover:text-foreground";
+  "rounded-sm font-medium underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-/** Turns the {email} and {privacy} placeholders of the legal texts into links. */
+/** Turns the {email}, {privacy} and {aepd} placeholders of the legal texts into links. */
 function withLinks(text: string, privacyLabel: string): ReactNode {
-  return text.split(/(\{email\}|\{privacy\})/).map((part, index) => {
+  return text.split(/(\{email\}|\{privacy\}|\{aepd\})/).map((part, index) => {
     if (part === "{email}") {
       return (
         <a key={index} href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
@@ -29,6 +30,13 @@ function withLinks(text: string, privacyLabel: string): ReactNode {
         <Link key={index} href="/privacy" className={linkClass}>
           {privacyLabel.toLowerCase()}
         </Link>
+      );
+    }
+    if (part === "{aepd}") {
+      return (
+        <a key={index} href="https://www.aepd.es" className={linkClass}>
+          aepd.es
+        </a>
       );
     }
     return <Fragment key={index}>{part}</Fragment>;
@@ -51,7 +59,7 @@ export async function LegalDocument({ doc }: { doc: LegalDoc }) {
     <main className="min-h-svh bg-sidebar px-4 py-10 sm:py-16">
       <article className="mx-auto grid max-w-2xl gap-8 rounded-xl border surface p-6 sm:p-10">
         <header className="grid gap-6">
-          <AuthLogo className="mx-0 w-fit" />
+          <AuthLogo className="mx-0 w-fit" label={t("home")} />
           <div className="grid gap-2">
             <h1 className="text-3xl font-semibold tracking-tight">
               {t(`${doc}.title`)}
