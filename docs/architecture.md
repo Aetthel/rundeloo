@@ -157,7 +157,8 @@ Implementation (`next-intl`, no locale routing):
 
 Stripe Checkout + webhook → writes `subscriptions` with the admin client. `subscriptions.plan` (`free` | `premium`) is the single source of truth for gating.
 
-- **Prices** live in Stripe, found by lookup key (`rundeloo_pro_monthly`, `rundeloo_pro_yearly`) and cached for an hour. The app never types an amount: `scripts/stripe-setup.mjs` creates the product, both prices and the customer portal, and moves the lookup key to a new price when the amount changes.
+- **Prices** live in Stripe, found by lookup key (`rundeloo_pro_monthly`, `rundeloo_pro_yearly`). Screen 20 caches them for an hour, so a price change shows there within the hour; Checkout always reads them fresh. The app never types an amount: `scripts/stripe-setup.mjs` creates the product, both prices and the customer portal, and moves the lookup key to a new price when the amount changes.
+- **Customers** (`src/server/billing/customers.ts`): one Stripe customer per user, tagged with `metadata.user_id`, created before the first Checkout.
 - **Checkout** (`startCheckout`): the server picks the price and decides the trial. The subscription carries `metadata.user_id`, which the webhook uses to find the user. Someone with a live subscription goes to the portal instead.
 - **Portal** (`openBillingPortal`): switching between monthly and yearly, the card, invoices and cancellation all happen in Stripe's portal; the webhook brings the result back.
 - **Screen 20** reads the subscription live from Stripe (interval, price, trial end, cancellation date) and falls back to the database row if Stripe fails.
