@@ -227,6 +227,17 @@ export async function getBillingState(preview?: string): Promise<BillingState> {
   };
 }
 
+/**
+ * Settings: whether the user is on Pro, counting a trial, a failed payment or
+ * a canceled plan that hasn't ended, like screen 20 does.
+ */
+export async function hasProPlan(): Promise<boolean> {
+  if (await servePreviewData()) return false;
+  const user = await requireUser();
+  const row = await getSubscriptionRow(user.id);
+  return row?.plan === "premium" && row.status !== "canceled";
+}
+
 /** Same rule as startCheckout, so the button never promises a trial it won't give. */
 async function trialEligible(
   user: { id: string; email?: string },
