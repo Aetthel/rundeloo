@@ -1,12 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { cn } from "@/lib/utils";
+
 /** Theme-aware logo linking home. Two files: the mark's greys differ per theme. */
-export function AuthLogo() {
+export function AuthLogo({ className }: { className?: string }) {
   return (
     <Link
       href="/"
-      className="mx-auto rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className={cn(
+        "mx-auto rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+        className,
+      )}
     >
       <Image
         src="/brand/logo-on-light.svg"
