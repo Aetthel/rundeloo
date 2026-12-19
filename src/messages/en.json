@@ -1268,5 +1268,181 @@
       "portalFailed": "We couldn't open your subscription. Try again.",
       "unexpected": "Something went wrong. Try again."
     }
+  },
+  "legal": {
+    "lastUpdated": "Last updated: {date}",
+    "contact": "Questions? Write to {email}.",
+    "privacyLink": "Privacy policy",
+    "termsLink": "Terms of service",
+    "home": "Rundeloo home",
+    "privacy": {
+      "title": "Privacy policy",
+      "intro": "This policy explains what personal data Rundeloo collects, why, who helps us process it and what you can do about it. We collect only what the service needs.",
+      "sections": [
+        {
+          "title": "Who is responsible",
+          "paragraphs": [
+            "Rundeloo is run by Alex Cortell, trading as Alxstudio, in Spain. He is the controller of your personal data. Contact: {email}."
+          ]
+        },
+        {
+          "title": "What we collect",
+          "items": [
+            "Account: your email, your name, your password (stored hashed by our sign-in provider; nobody can read it) and when you sign in.",
+            "Preferences: language, time zone and light or dark theme.",
+            "What you write: applications, companies, contacts, interviews, notes and everything you add to them. Contacts can include other people's names, roles, emails and LinkedIn profiles; add them only if you have a reason to keep them.",
+            "Payments: if you subscribe to Pro, Stripe handles your card. We never see or store card numbers. We keep your plan, its status, its renewal date and Stripe's customer and subscription ids.",
+            "Technical data: our hosting and database providers keep standard logs (IP address, browser, time of the request) to run and protect the service."
+          ]
+        },
+        {
+          "title": "Why we use it",
+          "items": [
+            "To give you the service you signed up for: your account, your data and its features (contract, article 6.1.b GDPR).",
+            "To charge for Pro and keep invoices (contract and legal obligation, articles 6.1.b and 6.1.c GDPR).",
+            "To keep the service secure and prevent abuse, such as a second free trial with the same email (legitimate interest, article 6.1.f GDPR)."
+          ],
+          "paragraphs": [
+            "We don't sell your data, we don't show ads and we don't use your data to train AI models."
+          ]
+        },
+        {
+          "title": "AI features",
+          "paragraphs": [
+            "Pro features use AI and are not available yet. Before they launch, this policy will name the AI provider and explain what is sent to it. Only what a feature needs is sent, and only when you use it."
+          ]
+        },
+        {
+          "title": "Who processes data for us",
+          "items": [
+            "Supabase: database and sign-in. Servers in Frankfurt, Germany.",
+            "Stripe: payments and invoices, through Stripe Payments Europe, in Ireland.",
+            "Vercel: hosting. The app runs in Europe.",
+            "DuckDuckGo: to show company logos, our server asks for the icon of a company's website domain. Nothing about you is sent."
+          ],
+          "paragraphs": [
+            "Each one processes data only to provide its service to us, under a data processing agreement. Some are based in the United States; those transfers are covered by the EU-US Data Privacy Framework or the European Commission's standard contractual clauses."
+          ]
+        },
+        {
+          "title": "How long we keep it",
+          "items": [
+            "Your account and everything in it: until you delete the account. Deleting it in Settings erases everything right away, and it can't be recovered.",
+            "Payments: Stripe keeps payment records and invoices, with your email, for as long as tax law requires (in Spain, generally up to six years). We also use that email so a deleted account doesn't get a second free trial.",
+            "Logs: our providers keep them for a short time, usually days or weeks."
+          ]
+        },
+        {
+          "title": "Cookies",
+          "paragraphs": [
+            "Only what the service needs: a session cookie that keeps you signed in, a cookie with your language and, in your browser's storage, your theme. There are no analytics or advertising cookies, so there is no consent banner."
+          ]
+        },
+        {
+          "title": "Your rights",
+          "paragraphs": [
+            "You can access, correct, delete, restrict, object to the use of and take a copy of your personal data. You can edit your data and delete your account in Settings at any time. For anything else, write to {email}; we answer within one month.",
+            "If you are not satisfied with the answer, you can complain to the Spanish Data Protection Agency (AEPD, aepd.es) or to the authority of your country."
+          ]
+        },
+        {
+          "title": "Age",
+          "paragraphs": ["Rundeloo is not meant for anyone under 16."]
+        },
+        {
+          "title": "Changes to this policy",
+          "paragraphs": [
+            "If this policy changes in a way that matters, we'll tell you in the app before the change applies. The date at the top shows the current version."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of service",
+      "intro": "These terms are the agreement between you and Alex Cortell, trading as Alxstudio, in Spain, who runs Rundeloo. By creating an account you accept them, together with the {privacy}.",
+      "sections": [
+        {
+          "title": "The service",
+          "paragraphs": [
+            "Rundeloo helps you organize your job search: applications, companies and contacts, interviews, notes, calendar and alerts. The Free plan covers all of that with no limits. The Pro plan adds AI features to prepare your interviews."
+          ]
+        },
+        {
+          "title": "Your account",
+          "items": [
+            "You must be at least 16 and use an email that is yours.",
+            "One account per person. Keep your password safe: you are responsible for what happens in your account.",
+            "Tell us at {email} if you think someone else is using it."
+          ]
+        },
+        {
+          "title": "Your content",
+          "paragraphs": [
+            "What you write in Rundeloo is yours. You only give us permission to store it, process it and show it to you so the service works. We don't look at it, except when you ask us for help or the law requires it.",
+            "Only add what you have the right to keep, including other people's data."
+          ]
+        },
+        {
+          "title": "Acceptable use",
+          "paragraphs": [
+            "Don't use Rundeloo for anything illegal, don't try to break into it or overload it, don't copy or resell the service, don't create accounts automatically and don't abuse the free trial. We may limit or suspend an account that does."
+          ]
+        },
+        {
+          "title": "Pro, prices and payment",
+          "items": [
+            "Pro costs the price shown in Plan and billing when you subscribe. Today that is 6,99 € a month or 59 € a year, taxes included.",
+            "The first subscription of an email starts with a 7-day free trial. If you don't cancel before it ends, the first payment is made that day.",
+            "Pro renews automatically every month or year until you cancel. Payments are processed by Stripe.",
+            "You can cancel at any time in Plan and billing. You keep Pro until the end of the period you paid for, and you won't be charged again.",
+            "If a price changes, we'll tell you at least 30 days before. The new price applies from your next renewal, and you can cancel before then.",
+            "If a payment fails, Pro may stop working until it is solved."
+          ]
+        },
+        {
+          "title": "Refunds and right of withdrawal",
+          "paragraphs": [
+            "If you are a consumer in the European Union, you can withdraw within 14 days of subscribing, without giving a reason. Write to {email} and we'll refund in full anything you paid for that subscription.",
+            "After that, payments are not refunded, except where the law or these terms say otherwise."
+          ]
+        },
+        {
+          "title": "AI features",
+          "paragraphs": [
+            "AI answers can be wrong or incomplete. They are practice and guidance, not professional career, legal or financial advice: check what matters before relying on it."
+          ]
+        },
+        {
+          "title": "Availability and changes to the service",
+          "paragraphs": [
+            "We work to keep Rundeloo running, but we can't promise it will always be available or free of errors. We may change or remove features. If we remove a Pro feature you rely on, you can cancel and we'll refund the unused part of the period you paid for."
+          ]
+        },
+        {
+          "title": "Liability",
+          "paragraphs": [
+            "Rundeloo is provided as it is. As far as the law allows, we are not liable for indirect losses, such as a missed job opportunity, or for problems caused by events outside our control. Nothing in these terms limits liability for intent or gross negligence, or the rights you have as a consumer."
+          ]
+        },
+        {
+          "title": "Ending the agreement",
+          "paragraphs": [
+            "You can delete your account in Settings at any time; it is erased right away. We may suspend or close an account that seriously or repeatedly breaks these terms, telling you why when we can. If we close your account for a reason that isn't yours, we'll refund the unused part of Pro."
+          ]
+        },
+        {
+          "title": "Changes to these terms",
+          "paragraphs": [
+            "We'll tell you in the app at least 30 days before an important change applies. If you don't agree, you can delete your account before then."
+          ]
+        },
+        {
+          "title": "Law and disputes",
+          "paragraphs": [
+            "These terms are governed by Spanish law. If you are a consumer, you keep the protections of the law of the country where you live and can go to its courts."
+          ]
+        }
+      ]
+    }
   }
 }
