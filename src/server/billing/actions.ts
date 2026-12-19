@@ -61,6 +61,8 @@ export async function startCheckout(
 
       const session = await getStripe().checkout.sessions.create({
         mode: "subscription",
+        // The shortest Stripe allows: an old payment page can't be paid hours later.
+        expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
         line_items: [{ price: priceIds[interval.data], quantity: 1 }],
         // Always the same customer, so the portal shows every subscription.
         customer: await getOrCreateCustomer(user, savedId),

@@ -93,7 +93,9 @@ export const isLiveStatus = (status: string) =>
 
 /**
  * Stripe will charge it again. Only these block deleting the account: a
- * canceled plan that runs until its period end does not.
+ * canceled plan that runs until its period end does not. A `cancel_at` set by
+ * hand beyond the current period would still charge once more; the app ends
+ * every non-renewing subscription when the account goes, so that is covered.
  */
 export const willRenew = (
   details: Pick<
