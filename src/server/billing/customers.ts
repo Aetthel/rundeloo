@@ -78,3 +78,11 @@ export async function getOrCreateCustomer(
   );
   return customer.id;
 }
+
+/** Ends these subscriptions now, without a refund: used when the account goes. */
+export async function endNow(subscriptionIds: string[]) {
+  const stripe = getStripe();
+  await Promise.all(
+    subscriptionIds.map((id) => stripe.subscriptions.cancel(id)),
+  );
+}

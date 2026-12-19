@@ -17,7 +17,8 @@ import {
 } from "@/lib/validations/account";
 import { authErrorKey } from "@/server/auth/errors";
 import { requireUser } from "@/server/auth/session";
-import { hasLiveSubscription } from "@/server/billing/queries";
+import { endNow } from "@/server/billing/customers";
+import { checkAccountDeletion } from "@/server/billing/queries";
 import { servePreviewData } from "@/server/preview";
 import type { Database } from "@/types/database";
 
@@ -202,13 +203,21 @@ export async function deleteAccount(
 
     // The database only knows what the webhook has saved: a subscription paid
     // seconds ago may not be there yet, so Stripe is asked too.
-    const live = await hasLiveSubscription(user);
-    if (live !== false) {
+    const check = await checkAccountDeletion(user);
+    if (!check || check.renewing) {
       return {
         status: "error",
-        error: live ? "activeSubscription" : "deleteFailed",
+        error: check ? "activeSubscription" : "deleteFailed",
         values,
       };
+    }
+    // A canceled plan still running ends now: nothing stays alive in Stripe
+    // for an account that no longer exists.
+    try {
+      await endNow(check.ending);
+    } catch (error) {
+      console.error("Could not end the subscription", user.id, error);
+      return { status: "error", error: "deleteFailed", values };
     }
 
     const supabase = await createClient();

@@ -8,6 +8,7 @@ import {
   PRICE_LOOKUP_KEYS,
   type ProPrices,
   type SubscriptionDetails,
+  willRenew,
 } from "@/lib/billing";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/server/auth/session";
@@ -134,23 +135,42 @@ function detailsOf(subscription: Stripe.Subscription): SubscriptionDetails {
   };
 }
 
+export type DeletionCheck = {
+  /** A subscription that will charge again: the user must cancel it first. */
+  renewing: boolean;
+  /** Canceled subscriptions still running until their period end. */
+  ending: string[];
+};
+
 /**
- * Whether Stripe would still charge this user, asked to Stripe itself.
- * Null when Stripe can't answer: the caller must not assume "no".
+ * What Stripe has for this user before deleting the account, asked to Stripe
+ * itself. Null when Stripe can't answer: the caller must not assume "nothing".
  */
-export async function hasLiveSubscription(user: {
+export async function checkAccountDeletion(user: {
   id: string;
   email?: string;
-}): Promise<boolean | null> {
+}): Promise<DeletionCheck | null> {
   // Without Stripe there is nothing to charge, but only in development:
   // in production a missing key must not let an account go.
   if (!process.env.STRIPE_SECRET_KEY) {
-    return process.env.NODE_ENV === "production" ? null : false;
+    return process.env.NODE_ENV === "production"
+      ? null
+      : { renewing: false, ending: [] };
   }
   try {
     const row = await getSubscriptionRow(user.id);
     const customers = await customersOf(user, row?.stripe_customer_id ?? null);
-    return (await subscriptionsOf(customers)).some(isLive);
+    const live = (await subscriptionsOf(customers)).filter(isLive);
+    const renews = (item: (typeof live)[number]) =>
+      willRenew({
+        status: item.status,
+        cancelAt: item.cancel_at,
+        cancelAtPeriodEnd: item.cancel_at_period_end,
+      });
+    return {
+      renewing: live.some(renews),
+      ending: live.filter((item) => !renews(item)).map((item) => item.id),
+    };
   } catch (error) {
     console.error("Could not check the subscription in Stripe", error);
     return null;

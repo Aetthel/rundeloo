@@ -1170,7 +1170,7 @@
     "delete": {
       "title": "Delete account",
       "action": "Delete account",
-      "dialogBody": "Your applications, companies, interviews and notes will be erased forever. This can't be undone.",
+      "dialogBody": "Your applications, companies, interviews and notes will be erased forever, and a canceled Pro plan ends now. This can't be undone.",
       "word": "Type {word} to confirm",
       "submit": "Delete forever",
       "pending": "Deleting…"

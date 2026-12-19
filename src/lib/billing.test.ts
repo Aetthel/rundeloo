@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatPrice,
   isLiveStatus,
+  willRenew,
   monthlyEquivalent,
   type SubscriptionDetails,
   storedSubscription,
@@ -147,5 +148,20 @@ describe("storedSubscription", () => {
     expect(
       storedSubscription({ ...base, ...change }).cancel_at_period_end,
     ).toBe(ending);
+  });
+});
+
+describe("willRenew", () => {
+  const base = { status: "active", cancelAt: null, cancelAtPeriodEnd: false };
+
+  it.each([
+    [{}, true],
+    [{ status: "trialing" }, true],
+    [{ status: "past_due" }, true],
+    [{ cancelAtPeriodEnd: true }, false],
+    [{ cancelAt: 1_795_000_000 }, false],
+    [{ status: "canceled" }, false],
+  ])("%o renews: %s", (change, renews) => {
+    expect(willRenew({ ...base, ...change })).toBe(renews);
   });
 });
