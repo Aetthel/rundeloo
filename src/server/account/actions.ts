@@ -202,7 +202,7 @@ export async function deleteAccount(
 
     // The database only knows what the webhook has saved: a subscription paid
     // seconds ago may not be there yet, so Stripe is asked too.
-    const live = await hasLiveSubscription(user.id);
+    const live = await hasLiveSubscription(user);
     if (live !== false) {
       return {
         status: "error",
