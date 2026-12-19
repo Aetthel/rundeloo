@@ -6,6 +6,7 @@ import {
   ChartNoAxesColumn,
   CircleCheck,
   CircleHelp,
+  Layers,
   ListChecks,
   type LucideIcon,
   MessagesSquare,
@@ -13,11 +14,16 @@ import {
   Route,
   Sparkles,
 } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { ProCheckout } from "@/components/billing/pro-checkout";
 import { Button } from "@/components/ui/button";
+import { formatPrice } from "@/lib/billing";
+import { cn } from "@/lib/utils";
 import { getShellUser } from "@/server/account/queries";
+import type { BillingState } from "@/server/billing/queries";
 
 const FREE_FEATURES = [
   ["applications", Briefcase],
@@ -28,49 +34,110 @@ const FREE_FEATURES = [
   ["questions", CircleHelp],
 ] as const;
 const PRO_FEATURES = [
+  ["everything", Layers],
   ["simulator", MessagesSquare],
   ["studyPath", Route],
   ["reminders", BellRing],
   ["weeklySummary", ChartNoAxesColumn],
 ] as const;
 
-/** Free and Pro side by side, for a `surface` container. Paying arrives with Stripe (roadmap, task 11). */
-export async function Plans() {
-  const [t, { isPro }] = await Promise.all([
+/**
+ * Free and Pro side by side, for a `surface` container. With `billing` (screen
+ * 20) each feature says what it does and Pro can be bought; without it
+ * (Settings) it stays compact and links to screen 20.
+ */
+export async function Plans({ billing }: { billing?: BillingState }) {
+  const [t, { isPro }, locale] = await Promise.all([
     getTranslations("billing"),
     getShellUser(),
+    getLocale(),
   ]);
+  // A trial, an unpaid or an ending plan is still the user's plan.
+  const onPro = billing ? Boolean(billing.subscription) : isPro;
+  const detailed = Boolean(billing);
+  const features = (
+    plan: "free" | "pro",
+    list: readonly (readonly [string, LucideIcon])[],
+  ) =>
+    list.map(([key, icon]) => ({
+      icon,
+      label: t(`${plan}.features.${key}` as "free.features.notes"),
+      detail: detailed
+        ? t(`${plan}.details.${key}` as "free.details.notes")
+        : undefined,
+    }));
+
+  let proFooter: ReactNode = null;
+  if (!onPro && billing?.prices) {
+    proFooter = (
+      <ProCheckout
+        prices={billing.prices}
+        trialEligible={billing.trialEligible}
+      />
+    );
+  } else if (!onPro && billing) {
+    proFooter = (
+      <p className="mt-auto text-sm text-muted-foreground">
+        {t("unavailable")}
+      </p>
+    );
+  } else if (!detailed) {
+    proFooter = (
+      <div className="mt-auto">
+        <Button asChild variant="outline" className="pointer-coarse:h-11">
+          <Link href="/settings/billing">
+            <Sparkles aria-hidden />
+            {t(onPro ? "manageLink" : "seePrices")}
+          </Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
-    <div className="grid divide-y xl:grid-cols-2 xl:divide-x xl:divide-y-0">
+    <div
+      className={cn(
+        "grid divide-y xl:divide-x xl:divide-y-0",
+        // Pro also holds the checkout: more width keeps both columns the same height.
+        detailed ? "xl:grid-cols-[2fr_3fr]" : "xl:grid-cols-2",
+      )}
+    >
       <Plan
         title={t("free.title")}
         body={t("free.body")}
-        current={!isPro && t("current")}
-        features={FREE_FEATURES.map(([key, icon]) => ({
-          icon,
-          label: t(`free.features.${key}`),
-        }))}
-      />
+        current={!onPro && t("current")}
+        features={features("free", FREE_FEATURES)}
+      >
+        {detailed && (
+          <div className="mt-auto grid gap-0.5">
+            <p className="flex items-baseline gap-1.5">
+              <span className="text-2xl font-semibold tracking-tight">
+                {formatPrice(
+                  {
+                    amount: 0,
+                    currency: billing?.prices?.monthly.currency ?? "eur",
+                  },
+                  locale,
+                )}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                {t("free.forever")}
+              </span>
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {t("free.priceDetail")}
+            </p>
+          </div>
+        )}
+      </Plan>
       <Plan
         icon={Sparkles}
         title={t("pro.title")}
         body={t("pro.body")}
-        current={isPro && t("current")}
-        features={PRO_FEATURES.map(([key, icon]) => ({
-          icon,
-          label: t(`pro.features.${key}`),
-        }))}
+        current={onPro && t("current")}
+        features={features("pro", PRO_FEATURES)}
       >
-        {!isPro && (
-          <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2">
-            <Button disabled className="pointer-coarse:h-11">
-              <Sparkles aria-hidden />
-              {t("upgrade")}
-            </Button>
-            <p className="text-sm text-muted-foreground">{t("notYet")}</p>
-          </div>
-        )}
+        {proFooter}
       </Plan>
     </div>
   );
@@ -88,7 +155,7 @@ function Plan({
   title: string;
   body: string;
   current: string | false;
-  features: { icon: LucideIcon; label: string }[];
+  features: { icon: LucideIcon; label: string; detail?: string }[];
   children?: ReactNode;
 }) {
   return (
@@ -109,13 +176,20 @@ function Plan({
         <p className="text-sm text-muted-foreground">{body}</p>
       </div>
       <ul className="grid gap-x-4 gap-y-3 text-sm sm:grid-cols-2">
-        {features.map(({ icon: FeatureIcon, label }) => (
+        {features.map(({ icon: FeatureIcon, label, detail }) => (
           <li key={label} className="flex gap-2.5">
             <FeatureIcon
               className="mt-0.5 size-4 shrink-0 text-muted-foreground"
               aria-hidden
             />
-            {label}
+            <span className="grid content-start gap-0.5">
+              <span className={detail ? "font-medium" : undefined}>
+                {label}
+              </span>
+              {detail && (
+                <span className="text-muted-foreground">{detail}</span>
+              )}
+            </span>
           </li>
         ))}
       </ul>
