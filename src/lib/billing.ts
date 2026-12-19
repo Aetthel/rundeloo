@@ -91,6 +91,20 @@ export const PRO_PRODUCT_APP = "rundeloo-pro";
 export const isLiveStatus = (status: string) =>
   status !== "canceled" && status !== "incomplete_expired";
 
+/**
+ * Stripe will charge it again. Only these block deleting the account: a
+ * canceled plan that runs until its period end does not.
+ */
+export const willRenew = (
+  details: Pick<
+    SubscriptionDetails,
+    "status" | "cancelAt" | "cancelAtPeriodEnd"
+  >,
+) =>
+  isLiveStatus(details.status) &&
+  !details.cancelAtPeriodEnd &&
+  details.cancelAt === null;
+
 type StoredSubscription = Pick<
   Database["public"]["Tables"]["subscriptions"]["Row"],
   "plan" | "status" | "current_period_end" | "cancel_at_period_end"

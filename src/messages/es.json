@@ -1170,7 +1170,7 @@
     "delete": {
       "title": "Borrar la cuenta",
       "action": "Borrar cuenta",
-      "dialogBody": "Tus candidaturas, empresas, entrevistas y notas se borrarán para siempre. No se puede deshacer.",
+      "dialogBody": "Tus candidaturas, empresas, entrevistas y notas se borrarán para siempre, y un plan Pro cancelado termina ya. No se puede deshacer.",
       "word": "Escribe {word} para confirmar",
       "submit": "Borrar para siempre",
       "pending": "Borrando…"
