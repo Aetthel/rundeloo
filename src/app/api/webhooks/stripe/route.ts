@@ -91,7 +91,9 @@ async function syncSubscription(subscriptionId: string) {
       current_period_end: periodEnd
         ? new Date(periodEnd * 1000).toISOString()
         : null,
-      cancel_at_period_end: subscription.cancel_at_period_end,
+      // The portal may cancel with a date (cancel_at) instead of the flag.
+      cancel_at_period_end:
+        subscription.cancel_at_period_end || subscription.cancel_at !== null,
     },
     { onConflict: "user_id" },
   );
