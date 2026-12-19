@@ -11,12 +11,15 @@ export function SubmitButton({
   pendingLabel,
   variant,
   className,
+  describedBy,
 }: {
   pending: boolean;
   label: string;
   pendingLabel: string;
   variant?: "default" | "destructive" | "outline";
   className?: string;
+  /** Id of the text that explains what the button does, such as payment terms. */
+  describedBy?: string;
 }) {
   return (
     <Button
@@ -26,6 +29,7 @@ export function SubmitButton({
       // Not `disabled`: the keyboard focus would be lost while it saves.
       aria-disabled={pending || undefined}
       aria-busy={pending || undefined}
+      aria-describedby={describedBy}
       onClick={(event) => {
         if (pending) event.preventDefault();
       }}

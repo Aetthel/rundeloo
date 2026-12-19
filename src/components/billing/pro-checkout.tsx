@@ -1,12 +1,11 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 
 import { FormMessage } from "@/components/shared/form-message";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { useErrorText } from "@/components/shared/use-error-text";
-import { Button } from "@/components/ui/button";
 import {
   BILLING_INTERVALS,
   type BillingInterval,
@@ -16,7 +15,6 @@ import {
   TRIAL_DAYS,
   yearlySavings,
 } from "@/lib/billing";
-import { cn } from "@/lib/utils";
 import { startCheckout } from "@/server/billing/actions";
 
 /** Monthly or yearly, the price it costs, and the button to Stripe Checkout. */
@@ -30,6 +28,7 @@ export function ProCheckout({
   const t = useTranslations("billing.checkout");
   const errorText = useErrorText("billing.errors");
   const locale = useLocale();
+  const termsId = useId();
   const [interval, setInterval] = useState<BillingInterval>("monthly");
   const [state, formAction, pending] = useActionState(startCheckout, {});
   const savings = yearlySavings(prices);
@@ -38,38 +37,39 @@ export function ProCheckout({
 
   return (
     <form action={formAction} className="mt-auto grid gap-3">
-      <input type="hidden" name="interval" value={interval} />
-      <div
-        role="group"
-        aria-label={t("interval")}
-        className="flex w-full gap-0.5 rounded-lg border p-0.5 sm:w-80"
-      >
+      {/* A choice of one: native radios drawn as a segmented control. */}
+      <fieldset className="flex w-full gap-0.5 rounded-lg border p-0.5 sm:w-80">
+        <legend className="sr-only">{t("interval")}</legend>
         {BILLING_INTERVALS.map((value) => (
-          <Button
+          <label
             key={value}
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-pressed={interval === value}
-            onClick={() => setInterval(value)}
-            className={cn(
-              "h-7 flex-1 text-muted-foreground pointer-coarse:h-11",
-              interval === value &&
-                "border-foreground/60 bg-foreground/10 text-foreground hover:bg-foreground/10 forced-colors:border-[Highlight]",
-            )}
+            className="flex h-7 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent text-sm font-medium text-muted-foreground transition-colors hover:bg-accent has-checked:border-foreground/60 has-checked:bg-foreground/10 has-checked:text-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 has-focus-visible:outline-2 has-focus-visible:outline-transparent forced-colors:has-checked:border-[Highlight] pointer-coarse:h-11"
           >
+            <input
+              type="radio"
+              name="interval"
+              value={value}
+              checked={interval === value}
+              onChange={() => setInterval(value)}
+              className="sr-only"
+            />
             {t(value)}
             {value === "yearly" && savings > 0 && (
-              <span className="text-status-offer">
-                {t("save", { percent: savings })}
-              </span>
+              <>
+                <span className="text-status-offer" aria-hidden>
+                  {t("save", { percent: savings })}
+                </span>
+                <span className="sr-only">
+                  {t("saveLong", { percent: savings })}
+                </span>
+              </>
             )}
-          </Button>
+          </label>
         ))}
-      </div>
+      </fieldset>
 
-      {/* Read again when the interval changes. */}
-      <div aria-live="polite" className="grid gap-0.5">
+      {/* Read again, whole, when the interval changes. */}
+      <div aria-live="polite" aria-atomic className="grid gap-0.5">
         <p className="flex items-baseline gap-1.5">
           <span className="text-2xl font-semibold tracking-tight">{price}</span>
           <span className="text-sm text-muted-foreground">{per}</span>
@@ -95,9 +95,10 @@ export function ProCheckout({
                 : t("upgrade")
             }
             pendingLabel={t("pending")}
+            describedBy={termsId}
           />
         </div>
-        <p className="text-sm text-muted-foreground">
+        <p id={termsId} className="text-sm text-muted-foreground">
           {trialEligible
             ? t("trialTerms", { days: TRIAL_DAYS, price, per })
             : t("terms")}
