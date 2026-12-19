@@ -2,6 +2,7 @@ import "server-only";
 
 import type Stripe from "stripe";
 
+import { isLiveStatus } from "@/lib/billing";
 import { getStripe } from "@/server/stripe";
 
 type BillingUser = { id: string; email?: string };
@@ -10,8 +11,7 @@ type BillingUser = { id: string; email?: string };
 // last minute, and these answers decide payments and account deletion.
 
 export const isLive = (subscription: Stripe.Subscription) =>
-  subscription.status !== "canceled" &&
-  subscription.status !== "incomplete_expired";
+  isLiveStatus(subscription.status);
 
 export const customerIdOf = (subscription: Stripe.Subscription) =>
   typeof subscription.customer === "string"

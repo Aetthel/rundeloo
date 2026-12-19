@@ -1,3 +1,5 @@
+import type { Database } from "@/types/database";
+
 /** How Pro can be paid. Each one is a Stripe price found by its lookup key. */
 export const BILLING_INTERVALS = ["monthly", "yearly"] as const;
 export type BillingInterval = (typeof BILLING_INTERVALS)[number];
@@ -80,4 +82,41 @@ export function subscriptionState(
     return { kind: "trial", date: trialEnd };
   }
   return { kind: "renews", date: toDate(details.periodEnd) };
+}
+
+/** `metadata.app` of the Stripe product that grants Pro, set by scripts/stripe-setup.mjs. */
+export const PRO_PRODUCT_APP = "rundeloo-pro";
+
+/** Stripe would still charge it, or still give access. */
+export const isLiveStatus = (status: string) =>
+  status !== "canceled" && status !== "incomplete_expired";
+
+type StoredSubscription = Pick<
+  Database["public"]["Tables"]["subscriptions"]["Row"],
+  "plan" | "status" | "current_period_end" | "cancel_at_period_end"
+>;
+
+/** What the webhook saves for a Stripe subscription. */
+export function storedSubscription(
+  details: Pick<
+    SubscriptionDetails,
+    "status" | "periodEnd" | "cancelAt" | "cancelAtPeriodEnd"
+  >,
+): StoredSubscription {
+  const status: StoredSubscription["status"] =
+    details.status === "active" || details.status === "trialing"
+      ? "active"
+      : isLiveStatus(details.status)
+        ? "past_due"
+        : "canceled";
+  return {
+    plan: status === "canceled" ? "free" : "premium",
+    status,
+    current_period_end: details.periodEnd
+      ? new Date(details.periodEnd * 1000).toISOString()
+      : null,
+    // The portal may cancel with a date (cancel_at) instead of the flag.
+    cancel_at_period_end:
+      details.cancelAtPeriodEnd || details.cancelAt !== null,
+  };
 }
