@@ -22,8 +22,7 @@ import { ProCheckout } from "@/components/billing/pro-checkout";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/billing";
 import { cn } from "@/lib/utils";
-import { getShellUser } from "@/server/account/queries";
-import type { BillingState } from "@/server/billing/queries";
+import { type BillingState, hasProPlan } from "@/server/billing/queries";
 
 const FREE_FEATURES = [
   ["applications", Briefcase],
@@ -46,14 +45,20 @@ const PRO_FEATURES = [
  * 20) each feature says what it does and Pro can be bought; without it
  * (Settings) it stays compact and links to screen 20.
  */
-export async function Plans({ billing }: { billing?: BillingState }) {
-  const [t, { isPro }, locale] = await Promise.all([
+export async function Plans({
+  billing,
+  checkoutPaused = false,
+}: {
+  billing?: BillingState;
+  checkoutPaused?: boolean;
+}) {
+  const [t, locale, onPro] = await Promise.all([
     getTranslations("billing"),
-    getShellUser(),
     getLocale(),
+    billing ? Boolean(billing.subscription) : hasProPlan(),
   ]);
   // A trial, an unpaid or an ending plan is still the user's plan.
-  const onPro = billing ? Boolean(billing.subscription) : isPro;
+
   const detailed = Boolean(billing);
   const features = (
     plan: "free" | "pro",
@@ -68,7 +73,9 @@ export async function Plans({ billing }: { billing?: BillingState }) {
     }));
 
   let proFooter: ReactNode = null;
-  if (!onPro && billing?.prices) {
+  if (!onPro && checkoutPaused) {
+    proFooter = null;
+  } else if (!onPro && billing?.prices) {
     proFooter = (
       <ProCheckout
         prices={billing.prices}
@@ -80,6 +87,16 @@ export async function Plans({ billing }: { billing?: BillingState }) {
       <p className="mt-auto text-sm text-muted-foreground">
         {t("unavailable")}
       </p>
+    );
+  } else if (onPro && billing?.prices) {
+    proFooter = (
+      <PriceBlock
+        price={formatPrice(billing.prices.monthly, locale)}
+        per={t("checkout.perMonth")}
+        detail={t("pro.priceDetail", {
+          yearly: formatPrice(billing.prices.yearly, locale),
+        })}
+      />
     );
   } else if (!detailed) {
     proFooter = (
@@ -109,25 +126,17 @@ export async function Plans({ billing }: { billing?: BillingState }) {
         features={features("free", FREE_FEATURES)}
       >
         {detailed && (
-          <div className="mt-auto grid gap-0.5">
-            <p className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-semibold tracking-tight">
-                {formatPrice(
-                  {
-                    amount: 0,
-                    currency: billing?.prices?.monthly.currency ?? "eur",
-                  },
-                  locale,
-                )}
-              </span>
-              <span className="text-sm text-muted-foreground">
-                {t("free.forever")}
-              </span>
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {t("free.priceDetail")}
-            </p>
-          </div>
+          <PriceBlock
+            price={formatPrice(
+              {
+                amount: 0,
+                currency: billing?.prices?.monthly.currency ?? "eur",
+              },
+              locale,
+            )}
+            per={t("free.forever")}
+            detail={t("free.priceDetail")}
+          />
         )}
       </Plan>
       <Plan
@@ -195,5 +204,25 @@ function Plan({
       </ul>
       {children}
     </section>
+  );
+}
+
+function PriceBlock({
+  price,
+  per,
+  detail,
+}: {
+  price: string;
+  per: string;
+  detail: string;
+}) {
+  return (
+    <div className="mt-auto grid gap-0.5">
+      <p className="flex items-baseline gap-1.5">
+        <span className="text-2xl font-semibold tracking-tight">{price}</span>
+        <span className="text-sm text-muted-foreground">{per}</span>
+      </p>
+      <p className="text-sm text-muted-foreground">{detail}</p>
+    </div>
   );
 }
