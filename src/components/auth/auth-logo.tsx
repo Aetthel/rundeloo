@@ -4,12 +4,20 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 /** Theme-aware logo linking home. Two files: the mark's greys differ per theme. */
-export function AuthLogo({ className }: { className?: string }) {
+export function AuthLogo({
+  className,
+  label,
+}: {
+  className?: string;
+  /** Where the link goes, for screen readers; the images already say "Rundeloo". */
+  label?: string;
+}) {
   return (
     <Link
       href="/"
+      aria-label={label}
       className={cn(
-        "mx-auto rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+        "mx-auto rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-hidden",
         className,
       )}
     >
