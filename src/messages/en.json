@@ -182,7 +182,8 @@
       "saveFailed": "We couldn't save your changes. Try again.",
       "activeSubscription": "Cancel your Pro plan in Plan and billing before deleting your account.",
       "deleteFailed": "We couldn't delete your account. Try again.",
-      "unexpected": "Something went wrong. Try again."
+      "unexpected": "Something went wrong. Try again.",
+      "subscriptionSyncing": "Your cancellation is still being saved. Try again in a minute."
     },
     "social": {
       "google": "Google",
@@ -1309,7 +1310,7 @@
         {
           "title": "AI features",
           "paragraphs": [
-            "Pro features use AI and are not available yet. Before they launch, this policy will name the AI provider and explain what is sent to it. Only what a feature needs is sent, and only when you use it."
+            "Some features use AI, and they are not available yet. Before they launch, this policy will name the AI provider and explain what is sent to it. Only what a feature needs is sent, and only when you use it."
           ]
         },
         {
@@ -1318,7 +1319,7 @@
             "Supabase: database and sign-in. Servers in Frankfurt, Germany.",
             "Stripe: payments and invoices, through Stripe Payments Europe, in Ireland.",
             "Vercel: hosting. The app runs in Europe.",
-            "DuckDuckGo: to show company logos, our server asks for the icon of a company's website domain. Nothing about you is sent."
+            "DuckDuckGo: to show company logos, our server asks for the icon of a company's website domain. Only the company's website domain is sent, never anything that identifies you."
           ],
           "paragraphs": [
             "Each one processes data only to provide its service to us, under a data processing agreement. Some are based in the United States; those transfers are covered by the EU-US Data Privacy Framework or the European Commission's standard contractual clauses."
@@ -1335,14 +1336,14 @@
         {
           "title": "Cookies",
           "paragraphs": [
-            "Only what the service needs: a session cookie that keeps you signed in, a cookie with your language and, in your browser's storage, your theme. There are no analytics or advertising cookies, so there is no consent banner."
+            "Only what the service needs: a session cookie that keeps you signed in, a cookie with your language, a cookie that remembers whether the sidebar is open and, in your browser's storage, your theme. There are no analytics or advertising cookies, so there is no consent banner."
           ]
         },
         {
           "title": "Your rights",
           "paragraphs": [
             "You can access, correct, delete, restrict, object to the use of and take a copy of your personal data. You can edit your data and delete your account in Settings at any time. For anything else, write to {email}; we answer within one month.",
-            "If you are not satisfied with the answer, you can complain to the Spanish Data Protection Agency (AEPD, aepd.es) or to the authority of your country."
+            "If you are not satisfied with the answer, you can complain to the Spanish Data Protection Agency (AEPD, {aepd}) or to the authority of your country."
           ]
         },
         {
@@ -1364,7 +1365,7 @@
         {
           "title": "The service",
           "paragraphs": [
-            "Rundeloo helps you organize your job search: applications, companies and contacts, interviews, notes, calendar and alerts. The Free plan covers all of that with no limits. The Pro plan adds AI features to prepare your interviews."
+            "Rundeloo helps you organize your job search: applications, companies and contacts, interviews, notes, calendar and alerts. The Free plan covers all of that with no limits. The Pro plan adds AI features: mock interviews, study paths, contact reminders and a weekly summary."
           ]
         },
         {
@@ -1402,7 +1403,7 @@
         {
           "title": "Refunds and right of withdrawal",
           "paragraphs": [
-            "If you are a consumer in the European Union, you can withdraw within 14 days of subscribing, without giving a reason. Write to {email} and we'll refund in full anything you paid for that subscription.",
+            "If you are a consumer in the European Union, you can withdraw within 14 days of your first payment, without giving a reason. Write to {email} and we'll refund in full anything you paid for that subscription.",
             "After that, payments are not refunded, except where the law or these terms say otherwise."
           ]
         },
@@ -1427,7 +1428,7 @@
         {
           "title": "Ending the agreement",
           "paragraphs": [
-            "You can delete your account in Settings at any time; it is erased right away. We may suspend or close an account that seriously or repeatedly breaks these terms, telling you why when we can. If we close your account for a reason that isn't yours, we'll refund the unused part of Pro."
+            "You can delete your account in Settings at any time; it is erased right away. If you have Pro, cancel its renewal first: deleting the account ends Pro at that moment, and the time left is not refunded, except within the withdrawal period. We may suspend or close an account that seriously or repeatedly breaks these terms, telling you why when we can. If we close your account for a reason that isn't yours, we'll refund the unused part of Pro."
           ]
         },
         {

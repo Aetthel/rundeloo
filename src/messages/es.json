@@ -182,7 +182,8 @@
       "saveFailed": "No hemos podido guardar los cambios. Vuelve a intentarlo.",
       "activeSubscription": "Cancela tu plan Pro en Plan y facturación antes de borrar la cuenta.",
       "deleteFailed": "No hemos podido borrar tu cuenta. Vuelve a intentarlo.",
-      "unexpected": "Algo ha fallado. Vuelve a intentarlo."
+      "unexpected": "Algo ha fallado. Vuelve a intentarlo.",
+      "subscriptionSyncing": "Tu cancelación aún se está guardando. Vuelve a intentarlo en un minuto."
     },
     "social": {
       "google": "Google",
@@ -1288,7 +1289,7 @@
         {
           "title": "Qué datos recogemos",
           "items": [
-            "Cuenta: tu email, tu nombre, tu contraseña (guardada cifrada por nuestro proveedor de inicio de sesión; nadie puede leerla) y cuándo inicias sesión.",
+            "Cuenta: tu email, tu nombre, tu contraseña (guardada como hash irreversible por nuestro proveedor de inicio de sesión; nadie puede leerla) y cuándo inicias sesión.",
             "Preferencias: idioma, zona horaria y tema claro u oscuro.",
             "Lo que escribes: candidaturas, empresas, contactos, entrevistas, notas y todo lo que añades en ellas. Los contactos pueden incluir nombres, cargos, emails y perfiles de LinkedIn de otras personas; añádelos solo si tienes un motivo para guardarlos.",
             "Pagos: si te suscribes a Pro, Stripe gestiona tu tarjeta. Nunca vemos ni guardamos números de tarjeta. Guardamos tu plan, su estado, su fecha de renovación y los identificadores de cliente y suscripción de Stripe.",
@@ -1309,7 +1310,7 @@
         {
           "title": "Funciones de IA",
           "paragraphs": [
-            "Las funciones Pro usan IA y todavía no están disponibles. Antes de que lleguen, esta política dirá qué proveedor de IA se usa y qué se le envía. Solo se envía lo que cada función necesita, y solo cuando la usas."
+            "Algunas funciones usan IA y todavía no están disponibles. Antes de que lleguen, esta política dirá qué proveedor de IA se usa y qué se le envía. Solo se envía lo que cada función necesita, y solo cuando la usas."
           ]
         },
         {
@@ -1318,7 +1319,7 @@
             "Supabase: base de datos e inicio de sesión. Servidores en Fráncfort, Alemania.",
             "Stripe: pagos y facturas, a través de Stripe Payments Europe, en Irlanda.",
             "Vercel: alojamiento. La aplicación se ejecuta en Europa.",
-            "DuckDuckGo: para mostrar el logo de las empresas, nuestro servidor pide el icono del dominio de su web. No se envía nada sobre ti."
+            "DuckDuckGo: para mostrar el logo de las empresas, nuestro servidor pide el icono del dominio de su web. Solo se envía el dominio de la web de la empresa, nunca nada que te identifique."
           ],
           "paragraphs": [
             "Cada uno trata los datos solo para prestarnos su servicio, con un contrato de encargo del tratamiento. Algunos tienen sede en Estados Unidos; esas transferencias están cubiertas por el Marco de Privacidad de Datos UE-EE. UU. o por las cláusulas contractuales tipo de la Comisión Europea."
@@ -1335,14 +1336,14 @@
         {
           "title": "Cookies",
           "paragraphs": [
-            "Solo las que el servicio necesita: una cookie de sesión para mantenerte conectado, una cookie con tu idioma y, en el almacenamiento de tu navegador, tu tema. No hay cookies de analítica ni de publicidad, por eso no hay banner de consentimiento."
+            "Solo las que el servicio necesita: una cookie de sesión para mantenerte conectado, una cookie con tu idioma, una cookie que recuerda si la barra lateral está abierta y, en el almacenamiento de tu navegador, tu tema. No hay cookies de analítica ni de publicidad, por eso no hay banner de consentimiento."
           ]
         },
         {
           "title": "Tus derechos",
           "paragraphs": [
             "Puedes acceder a tus datos personales, rectificarlos, suprimirlos, limitar su uso, oponerte a él y obtener una copia. Puedes editar tus datos y borrar tu cuenta en Ajustes cuando quieras. Para cualquier otra cosa, escribe a {email}; respondemos en el plazo de un mes.",
-            "Si no estás conforme con la respuesta, puedes reclamar ante la Agencia Española de Protección de Datos (AEPD, aepd.es) o ante la autoridad de tu país."
+            "Si no estás conforme con la respuesta, puedes reclamar ante la Agencia Española de Protección de Datos (AEPD, {aepd}) o ante la autoridad de tu país."
           ]
         },
         {
@@ -1364,7 +1365,7 @@
         {
           "title": "El servicio",
           "paragraphs": [
-            "Rundeloo te ayuda a organizar tu búsqueda de empleo: candidaturas, empresas y contactos, entrevistas, notas, calendario y alertas. El plan Free incluye todo eso sin límites. El plan Pro añade funciones de IA para preparar tus entrevistas."
+            "Rundeloo te ayuda a organizar tu búsqueda de empleo: candidaturas, empresas y contactos, entrevistas, notas, calendario y alertas. El plan Free incluye todo eso sin límites. El plan Pro añade funciones de IA: simulacros de entrevista, rutas de estudio, recordatorios de contactos y un resumen semanal."
           ]
         },
         {
@@ -1402,7 +1403,7 @@
         {
           "title": "Reembolsos y derecho de desistimiento",
           "paragraphs": [
-            "Si eres consumidor en la Unión Europea, puedes desistir en los 14 días siguientes a suscribirte, sin dar ningún motivo. Escribe a {email} y te devolveremos íntegro lo que hayas pagado por esa suscripción.",
+            "Si eres consumidor en la Unión Europea, puedes desistir en los 14 días siguientes a tu primer cobro, sin dar ningún motivo. Escribe a {email} y te devolveremos íntegro lo que hayas pagado por esa suscripción.",
             "Pasado ese plazo, los pagos no se reembolsan, salvo cuando la ley o estos términos digan otra cosa."
           ]
         },
@@ -1427,7 +1428,7 @@
         {
           "title": "Fin del acuerdo",
           "paragraphs": [
-            "Puedes borrar tu cuenta en Ajustes cuando quieras; se elimina al momento. Podemos suspender o cerrar una cuenta que incumpla estos términos de forma grave o repetida, explicando el motivo cuando sea posible. Si cerramos tu cuenta por un motivo que no depende de ti, te devolveremos la parte no usada de Pro."
+            "Puedes borrar tu cuenta en Ajustes cuando quieras; se elimina al momento. Si tienes Pro, cancela antes la renovación: al borrar la cuenta, Pro termina en ese momento y el tiempo restante no se reembolsa, salvo dentro del plazo de desistimiento. Podemos suspender o cerrar una cuenta que incumpla estos términos de forma grave o repetida, explicando el motivo cuando sea posible. Si cerramos tu cuenta por un motivo que no depende de ti, te devolveremos la parte no usada de Pro."
           ]
         },
         {
