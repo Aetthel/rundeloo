@@ -1217,7 +1217,8 @@
         "studyPath": "The topics to review for each application, in order.",
         "reminders": "When to write again to each recruiter.",
         "weeklySummary": "What moved in your search and what to do next."
-      }
+      },
+      "priceDetail": "Or {yearly} a year. Taxes included."
     },
     "seePrices": "See prices",
     "manageLink": "Manage subscription",
@@ -1235,7 +1236,8 @@
       "upgrade": "Upgrade to Pro",
       "pending": "Opening Stripe…",
       "trialTerms": "Free for {days} days, then {price} {per}. Cancel before and you pay nothing.",
-      "terms": "Secure payment with Stripe. Cancel anytime."
+      "terms": "Secure payment with Stripe. Cancel anytime.",
+      "saveLong": "Save {percent}%"
     },
     "subscription": {
       "proTitle": "Pro",
@@ -1250,11 +1252,14 @@
       "soon": "soon",
       "manage": "Manage subscription",
       "updateCard": "Update card",
-      "opening": "Opening…"
+      "opening": "Opening…",
+      "heading": "Your subscription:"
     },
     "activation": {
       "waiting": "Payment received. Activating Pro…",
-      "slow": "Your payment went through. Pro can take a minute to show: reload the page soon."
+      "slow": "Your payment went through. Pro can take a minute to show.",
+      "active": "Pro is active. Thanks!",
+      "checkAgain": "Check again"
     },
     "errors": {
       "previewOnly": "Payments need a real session, not the preview.",
