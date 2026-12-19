@@ -140,6 +140,8 @@ export type DeletionCheck = {
   renewing: boolean;
   /** Canceled subscriptions still running until their period end. */
   ending: string[];
+  /** The user's Stripe customers. */
+  customers: string[];
 };
 
 /**
@@ -155,7 +157,7 @@ export async function checkAccountDeletion(user: {
   if (!process.env.STRIPE_SECRET_KEY) {
     return process.env.NODE_ENV === "production"
       ? null
-      : { renewing: false, ending: [] };
+      : { renewing: false, ending: [], customers: [] };
   }
   try {
     const row = await getSubscriptionRow(user.id);
@@ -170,6 +172,7 @@ export async function checkAccountDeletion(user: {
     return {
       renewing: live.some(renews),
       ending: live.filter((item) => !renews(item)).map((item) => item.id),
+      customers,
     };
   } catch (error) {
     console.error("Could not check the subscription in Stripe", error);
