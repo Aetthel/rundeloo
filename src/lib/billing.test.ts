@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatPrice,
+  isLiveStatus,
   monthlyEquivalent,
   type SubscriptionDetails,
+  storedSubscription,
   subscriptionState,
   yearlySavings,
 } from "@/lib/billing";
@@ -89,4 +91,61 @@ describe("subscriptionState", () => {
       });
     },
   );
+});
+
+describe("isLiveStatus", () => {
+  it.each([
+    ["active", true],
+    ["trialing", true],
+    ["past_due", true],
+    ["unpaid", true],
+    ["incomplete", true],
+    ["canceled", false],
+    ["incomplete_expired", false],
+  ])("%s is live: %s", (status, live) => {
+    expect(isLiveStatus(status)).toBe(live);
+  });
+});
+
+describe("storedSubscription", () => {
+  const base = {
+    status: "active",
+    periodEnd: 1_800_000_000,
+    cancelAt: null,
+    cancelAtPeriodEnd: false,
+  };
+
+  it.each([
+    ["active", "premium", "active"],
+    ["trialing", "premium", "active"],
+    ["past_due", "premium", "past_due"],
+    ["unpaid", "premium", "past_due"],
+    ["incomplete", "premium", "past_due"],
+    ["canceled", "free", "canceled"],
+    ["incomplete_expired", "free", "canceled"],
+  ])("saves %s as %s / %s", (status, plan, stored) => {
+    expect(storedSubscription({ ...base, status })).toMatchObject({
+      plan,
+      status: stored,
+    });
+  });
+
+  it("saves the period end as a date", () => {
+    expect(storedSubscription(base).current_period_end).toBe(
+      new Date(1_800_000_000 * 1000).toISOString(),
+    );
+    expect(
+      storedSubscription({ ...base, periodEnd: null }).current_period_end,
+    ).toBeNull();
+  });
+
+  it.each([
+    [{ cancelAtPeriodEnd: true }, true],
+    [{ cancelAt: 1_795_000_000 }, true],
+    [{}, false],
+  ])("marks a scheduled cancellation: %o", (change, ending) => {
+    expect(
+      storedSubscription({ ...base, ...change }).cancel_at_period_end,
+    ).toBe(ending);
+  });
 });
