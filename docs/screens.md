@@ -37,7 +37,7 @@ Specs come from the low-fi wireframes ([Figma "Rundeloo Design"](https://www.fig
 | 17 | Question bank | `/questions` | |
 | 18 | Notes editor | `/notes/[id]?tab=write\|links` | |
 | 19 | Settings | `/settings` | No wireframe. Built |
-| 20 | Plan and billing | `/settings/billing` | No wireframe. Built without payments |
+| 20 | Plan and billing | `/settings/billing` | No wireframe. Built with Stripe |
 | 21 | Mock interview · Pro | `/simulator/[id]` | |
 | 22 | Weekly summary · Pro | `/weekly-summary` | |
 | M1 | Create/edit application | — | Popup from Applications and Dashboard. No wireframe |
@@ -78,7 +78,7 @@ Specs come from the low-fi wireframes ([Figma "Rundeloo Design"](https://www.fig
 
 **19 · Settings.** *Built (2026-12-17):* one full-width container with an icon on every line. Top: avatar, name, email, log out and delete account. Middle, in two columns: Profile (full name, target role, seniority, search type, target location; saved with a button) and Preferences (language, theme, time zone, each saved as soon as it is picked and undone if saving fails; and change password). Bottom: the same Free and Pro comparison as screen 20. One column below 1280 px. The time zone is a searchable list that always opens downwards. Changing the password asks for the current one and logs out the other devices. Deleting the account asks for a typed word (DELETE or BORRAR) and the password, then goes to the login page with a confirmation.
 
-**20 · Plan and billing.** *Built (2026-12-17):* Free and Pro side by side in one full-width container, with what each includes (an icon per feature) and which one is current. No price and no checkout: the upgrade button is disabled and says Pro isn't available yet (payments are task 11).
+**20 · Plan and billing.** *Built (2026-12-17), payments added 2026-12-19:* one container. On top, only with a subscription: Pro, its interval and price, and what happens next (trial end, renewal date, end date after canceling, or a failed payment in red) with "Manage subscription" (or "Update card") to Stripe's portal. Below, Free and Pro side by side (2:3 on wide screens so both end at the same height): each feature with an icon, a name and a line saying what it does. Free ends with "0 € forever". Pro ends with a Monthly / Yearly toggle (yearly shows its saving), the price with taxes included, and "Start 7-day free trial" (or "Upgrade to Pro" after a first subscription) to Stripe Checkout. Back from Checkout (`?checkout=success`) a status line on top polls until the webhook activates Pro and then says so; the checkout is hidden meanwhile. With Pro, its column ends with its prices like Free does. Settings shows the same comparison, compact, with "See prices". Dev preview: `?preview=trial|pro|ends|pastDue`.
 
 **21 · Mock interview (Pro).** Header "Mock interview" + Pro tag, type, "Based on" (the application), "Question 2 of 5", timer, End session. Chat between "AI interviewer" and the user; answer box with Hint and Send. Side: Session (type, application, progress), Live feedback (not stored), Past sessions with score.
 

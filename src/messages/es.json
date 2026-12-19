@@ -180,7 +180,7 @@
       "wrongPassword": "Esa no es tu contraseña actual.",
       "deleteWordMismatch": "Escribe la palabra tal como aparece.",
       "saveFailed": "No hemos podido guardar los cambios. Vuelve a intentarlo.",
-      "activeSubscription": "Cancela tu plan Pro antes de borrar la cuenta.",
+      "activeSubscription": "Cancela tu plan Pro en Plan y facturación antes de borrar la cuenta.",
       "deleteFailed": "No hemos podido borrar tu cuenta. Vuelve a intentarlo.",
       "unexpected": "Algo ha fallado. Vuelve a intentarlo."
     },
@@ -1177,11 +1177,11 @@
     }
   },
   "billing": {
-    "description": "Organizar tu búsqueda es gratis. Pro añade IA.",
+    "description": "Organizar tu búsqueda es gratis. Pro añade IA para preparar tus entrevistas.",
     "current": "Tu plan actual",
     "free": {
       "title": "Free",
-      "body": "Todo lo que necesitas para organizar tu búsqueda, sin límites.",
+      "body": "Todo lo que necesitas para organizar tu búsqueda, sin límites y sin tarjeta.",
       "features": {
         "applications": "Candidaturas ilimitadas",
         "companies": "Empresas y contactos",
@@ -1189,19 +1189,84 @@
         "calendar": "Calendario y alertas",
         "notes": "Notas",
         "questions": "Banco de preguntas"
-      }
+      },
+      "details": {
+        "applications": "De guardada a oferta, en tablero o en tabla.",
+        "companies": "Personas, notas e historial de cada empresa.",
+        "interviews": "Checklists, preguntas de práctica y el registro de cada una.",
+        "calendar": "Entrevistas, fechas límite y seguimientos en un solo sitio.",
+        "notes": "Vinculadas a empresas, candidaturas y entrevistas.",
+        "questions": "64 preguntas con pistas, en inglés y en español."
+      },
+      "forever": "para siempre",
+      "priceDetail": "Sin tarjeta y sin fecha de fin."
     },
     "pro": {
       "title": "Pro",
-      "body": "Todo lo de Free, más IA para preparar tus entrevistas.",
+      "body": "IA que prepara contigo tus entrevistas.",
       "features": {
+        "everything": "Todo lo de Free",
         "simulator": "Simulacros de entrevista",
         "studyPath": "Rutas de estudio",
         "reminders": "Recordatorios de contactos",
         "weeklySummary": "Resumen semanal"
-      }
+      },
+      "details": {
+        "everything": "Organizas tu búsqueda exactamente igual.",
+        "simulator": "Practica con un entrevistador de IA y recibe feedback de cada respuesta.",
+        "studyPath": "Los temas que repasar para cada candidatura, en orden.",
+        "reminders": "Cuándo volver a escribir a cada recruiter.",
+        "weeklySummary": "Qué ha avanzado en tu búsqueda y qué hacer después."
+      },
+      "priceDetail": "O {yearly} al año. Impuestos incluidos."
     },
-    "upgrade": "Pasar a Pro",
-    "notYet": "Todavía no está disponible."
+    "seePrices": "Ver precios",
+    "manageLink": "Gestionar suscripción",
+    "unavailable": "Todavía no se puede contratar Pro. Vuelve pronto.",
+    "checkout": {
+      "interval": "Periodo de pago",
+      "monthly": "Mensual",
+      "yearly": "Anual",
+      "save": "−{percent} %",
+      "perMonth": "al mes",
+      "perYear": "al año",
+      "monthlyDetail": "Impuestos incluidos. Cancela cuando quieras.",
+      "yearlyDetail": "Sale a {monthly} al mes. Impuestos incluidos.",
+      "startTrial": "Probar gratis {days} días",
+      "upgrade": "Pasar a Pro",
+      "pending": "Abriendo Stripe…",
+      "trialTerms": "Gratis {days} días y después {price} {per}. Si cancelas antes, no pagas nada.",
+      "terms": "Pago seguro con Stripe. Cancela cuando quieras.",
+      "saveLong": "Ahorra un {percent} %"
+    },
+    "subscription": {
+      "proTitle": "Pro",
+      "monthly": "Mensual",
+      "yearly": "Anual",
+      "perMonth": "al mes",
+      "perYear": "al año",
+      "trial": "Prueba gratis hasta el {date}. Ese día se hace el primer cobro.",
+      "renews": "Se renueva el {date}.",
+      "ends": "Cancelada: sigues con Pro hasta el {date} y no se te volverá a cobrar.",
+      "pastDue": "El último pago ha fallado. Actualiza tu tarjeta para seguir con Pro.",
+      "soon": "pronto",
+      "manage": "Gestionar suscripción",
+      "updateCard": "Actualizar tarjeta",
+      "opening": "Abriendo…",
+      "heading": "Tu suscripción:"
+    },
+    "activation": {
+      "waiting": "Pago recibido. Activando Pro…",
+      "slow": "Tu pago se ha completado. Pro puede tardar un minuto en aparecer.",
+      "active": "Pro está activo. ¡Gracias!",
+      "checkAgain": "Comprobar de nuevo"
+    },
+    "errors": {
+      "previewOnly": "Los pagos necesitan una sesión real, no la vista previa.",
+      "unavailable": "Todavía no se puede contratar Pro. Vuelve pronto.",
+      "checkoutFailed": "No hemos podido abrir la página de pago. Vuelve a intentarlo.",
+      "portalFailed": "No hemos podido abrir tu suscripción. Vuelve a intentarlo.",
+      "unexpected": "Algo ha fallado. Vuelve a intentarlo."
+    }
   }
 }

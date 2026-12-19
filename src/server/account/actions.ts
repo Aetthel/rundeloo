@@ -17,6 +17,7 @@ import {
 } from "@/lib/validations/account";
 import { authErrorKey } from "@/server/auth/errors";
 import { requireUser } from "@/server/auth/session";
+import { hasLiveSubscription } from "@/server/billing/queries";
 import { servePreviewData } from "@/server/preview";
 import type { Database } from "@/types/database";
 
@@ -198,6 +199,17 @@ export async function deleteAccount(
       parsed.data.currentPassword,
     );
     if (rejected) return { ...rejected, values };
+
+    // The database only knows what the webhook has saved: a subscription paid
+    // seconds ago may not be there yet, so Stripe is asked too.
+    const live = await hasLiveSubscription(user);
+    if (live !== false) {
+      return {
+        status: "error",
+        error: live ? "activeSubscription" : "deleteFailed",
+        values,
+      };
+    }
 
     const supabase = await createClient();
     const { error } = await supabase.rpc("delete_own_account");

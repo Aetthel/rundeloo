@@ -2,12 +2,10 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { z } from "zod";
 
+import { PRO_PRODUCT_APP, storedSubscription } from "@/lib/billing";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireServerEnv } from "@/server/env";
 import { getStripe } from "@/server/stripe";
-import type { Database } from "@/types/database";
-
-type SubscriptionStatus = Database["public"]["Enums"]["subscription_status"];
 
 const HANDLED_EVENTS = new Set([
   "customer.subscription.created",
@@ -17,23 +15,23 @@ const HANDLED_EVENTS = new Set([
 
 const userIdSchema = z.uuid();
 
-function mapStatus(status: Stripe.Subscription.Status): SubscriptionStatus {
-  switch (status) {
-    case "active":
-    case "trialing":
-      return "active";
-    case "canceled":
-    case "incomplete_expired":
-      return "canceled";
-    default:
-      return "past_due";
-  }
-}
-
 async function syncSubscription(subscriptionId: string) {
   // Re-read from Stripe: duplicated or out-of-order events don't matter,
   // and a stale state is never written.
-  const subscription = await getStripe().subscriptions.retrieve(subscriptionId);
+  const subscription = await getStripe().subscriptions.retrieve(
+    subscriptionId,
+    { expand: ["items.data.price.product"] },
+  );
+  // Only Rundeloo Pro grants Pro, whatever else the Stripe account sells.
+  const product = subscription.items.data[0]?.price.product;
+  if (
+    typeof product !== "object" ||
+    product.deleted ||
+    product.metadata.app !== PRO_PRODUCT_APP
+  ) {
+    console.warn(`Ignored subscription of another product: ${subscription.id}`);
+    return;
+  }
   const supabase = createAdminClient();
   const customerId =
     typeof subscription.customer === "string"
@@ -61,9 +59,14 @@ async function syncSubscription(subscriptionId: string) {
     );
   }
 
-  const status = mapStatus(subscription.status);
+  const stored = storedSubscription({
+    status: subscription.status,
+    periodEnd: subscription.items.data[0]?.current_period_end ?? null,
+    cancelAt: subscription.cancel_at,
+    cancelAtPeriodEnd: subscription.cancel_at_period_end,
+  });
 
-  if (status === "canceled") {
+  if (stored.status === "canceled") {
     // Canceling an old subscription must not remove the plan from the new one.
     const { data, error } = await supabase
       .from("subscriptions")
@@ -79,19 +82,12 @@ async function syncSubscription(subscriptionId: string) {
     }
   }
 
-  const periodEnd = subscription.items.data[0]?.current_period_end;
-
   const { error } = await supabase.from("subscriptions").upsert(
     {
       user_id: userId,
-      plan: status === "canceled" ? "free" : "premium",
-      status,
+      ...stored,
       stripe_customer_id: customerId,
       stripe_subscription_id: subscription.id,
-      current_period_end: periodEnd
-        ? new Date(periodEnd * 1000).toISOString()
-        : null,
-      cancel_at_period_end: subscription.cancel_at_period_end,
     },
     { onConflict: "user_id" },
   );

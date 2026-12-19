@@ -180,7 +180,7 @@
       "wrongPassword": "That isn't your current password.",
       "deleteWordMismatch": "Type the word exactly as shown.",
       "saveFailed": "We couldn't save your changes. Try again.",
-      "activeSubscription": "Cancel your Pro plan before deleting your account.",
+      "activeSubscription": "Cancel your Pro plan in Plan and billing before deleting your account.",
       "deleteFailed": "We couldn't delete your account. Try again.",
       "unexpected": "Something went wrong. Try again."
     },
@@ -1177,11 +1177,11 @@
     }
   },
   "billing": {
-    "description": "Organizing your search is free. Pro adds AI.",
+    "description": "Organizing your search is free. Pro adds AI to prepare your interviews.",
     "current": "Your current plan",
     "free": {
       "title": "Free",
-      "body": "Everything you need to organize your search, with no limits.",
+      "body": "Everything you need to organize your search, with no limits and no card.",
       "features": {
         "applications": "Unlimited applications",
         "companies": "Companies and contacts",
@@ -1189,19 +1189,84 @@
         "calendar": "Calendar and alerts",
         "notes": "Notes",
         "questions": "Question bank"
-      }
+      },
+      "details": {
+        "applications": "From saved to offer, on a board or a table.",
+        "companies": "People, notes and history for each company.",
+        "interviews": "Checklists, practice questions and a log of each one.",
+        "calendar": "Interviews, deadlines and follow-ups in one place.",
+        "notes": "Linked to companies, applications and interviews.",
+        "questions": "64 questions with hints, in English and Spanish."
+      },
+      "forever": "forever",
+      "priceDetail": "No card and no end date."
     },
     "pro": {
       "title": "Pro",
-      "body": "Everything in Free, plus AI to prepare your interviews.",
+      "body": "AI that prepares your interviews with you.",
       "features": {
+        "everything": "Everything in Free",
         "simulator": "Mock interviews",
         "studyPath": "Study paths",
         "reminders": "Contact reminders",
         "weeklySummary": "Weekly summary"
-      }
+      },
+      "details": {
+        "everything": "Nothing changes in how you organize your search.",
+        "simulator": "Practice with an AI interviewer and get feedback on each answer.",
+        "studyPath": "The topics to review for each application, in order.",
+        "reminders": "When to write again to each recruiter.",
+        "weeklySummary": "What moved in your search and what to do next."
+      },
+      "priceDetail": "Or {yearly} a year. Taxes included."
     },
-    "upgrade": "Upgrade to Pro",
-    "notYet": "Not available yet."
+    "seePrices": "See prices",
+    "manageLink": "Manage subscription",
+    "unavailable": "Pro can't be bought yet. Come back soon.",
+    "checkout": {
+      "interval": "Billing period",
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "save": "−{percent}%",
+      "perMonth": "per month",
+      "perYear": "per year",
+      "monthlyDetail": "Taxes included. Cancel anytime.",
+      "yearlyDetail": "That is {monthly} a month. Taxes included.",
+      "startTrial": "Start {days}-day free trial",
+      "upgrade": "Upgrade to Pro",
+      "pending": "Opening Stripe…",
+      "trialTerms": "Free for {days} days, then {price} {per}. Cancel before and you pay nothing.",
+      "terms": "Secure payment with Stripe. Cancel anytime.",
+      "saveLong": "Save {percent}%"
+    },
+    "subscription": {
+      "proTitle": "Pro",
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "perMonth": "per month",
+      "perYear": "per year",
+      "trial": "Free trial until {date}. The first payment is that day.",
+      "renews": "Renews on {date}.",
+      "ends": "Canceled: you keep Pro until {date} and won't be charged again.",
+      "pastDue": "The last payment failed. Update your card to keep Pro.",
+      "soon": "soon",
+      "manage": "Manage subscription",
+      "updateCard": "Update card",
+      "opening": "Opening…",
+      "heading": "Your subscription:"
+    },
+    "activation": {
+      "waiting": "Payment received. Activating Pro…",
+      "slow": "Your payment went through. Pro can take a minute to show.",
+      "active": "Pro is active. Thanks!",
+      "checkAgain": "Check again"
+    },
+    "errors": {
+      "previewOnly": "Payments need a real session, not the preview.",
+      "unavailable": "Pro can't be bought yet. Come back soon.",
+      "checkoutFailed": "We couldn't open the payment page. Try again.",
+      "portalFailed": "We couldn't open your subscription. Try again.",
+      "unexpected": "Something went wrong. Try again."
+    }
   }
 }

@@ -144,8 +144,17 @@ Binding decisions. This file is the single source of truth (the Notion Decision 
 - **The folders are also the topics of an application, not of a company** (`applications.question_folders`): two applications to the same company can need different ones. Topics are optional; without them every folder shows. They filter the bank (`/questions?application=<id>`) and choose the practice questions of a technical interview, except System design, which has its own interview type.
 - **About you holds the behavioral questions and belongs to everyone:** it always shows and can't be chosen as a topic (a database check enforces it).
 
+## Billing (2026-12-19)
+
+- **Two plans only: Free and Pro.** Pro costs **6,99 € a month or 59 € a year** (about 30 % less), taxes included. The product targets the US market: revisit a dollar price before launch.
+- **7-day free trial, only on the first subscription of an email.** Checked in Stripe, so deleting the account and signing up again with the same email gives no second trial.
+- **One Stripe customer per user**, created before the first Checkout with `metadata.user_id`. Every subscription lands on it, so the portal shows them all, and Checkout, the portal and account deletion ask Stripe with list calls (never Search, which can miss the last minute). Only subscriptions of the product tagged `metadata.app = rundeloo-pro` grant Pro.
+- **Prices live in Stripe**, read by lookup key; changing one is a Stripe change (`scripts/stripe-setup.mjs`), not a deploy.
+- **Plan changes, card, invoices and cancellation go through Stripe's customer portal.** Canceling keeps Pro until the end of the paid period.
+- **Don't take real payments until the Pro AI features work** (task 11) and `/privacy` and `/terms` exist. VAT for EU customers: decide on Stripe Tax before going live.
+
 ## Settings (2026-12-17)
 
 - **Users delete their own account with a database function**, `delete_own_account()`, not with the admin client: `admin.ts` stays out of user requests. The function takes no arguments, so it can only delete the account of the session, and every table goes with it by cascade. There is no grace period and no backup copy to restore from.
-- **An account with a live Stripe subscription can't be deleted** until the plan is canceled; otherwise Stripe would keep charging it. Task 11 has to offer that cancellation, and ask Stripe before deleting, in case a new subscription has not reached the database yet.
+- **An account with a live Stripe subscription can't be deleted** until the plan is canceled; otherwise Stripe would keep charging it. The database checks its row, and since 2026-12-19 the action also asks Stripe for the user's customers, in case a new subscription has not reached the database yet. If Stripe doesn't answer (or has no key in production), nothing is deleted. A plan canceled at period end still blocks deletion until it ends; allowing it needs a change to `delete_own_account()` (pending, Alex decides).
 - **Changing the password and deleting the account ask for the current password again.** For the deletion the database checks it too: the session must have signed in with the password in the last 5 minutes, so a stolen session is not enough. Accounts created with Google or LinkedIn won't have one: when social login arrives, both need another way to confirm.

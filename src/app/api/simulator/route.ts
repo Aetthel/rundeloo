@@ -12,7 +12,7 @@ import {
   SIMULATOR_START_MESSAGE,
 } from "@/server/ai/prompts/simulator";
 import { getUser } from "@/server/auth/session";
-import { hasProAccess } from "@/server/billing";
+import { hasProAccess } from "@/server/billing/access";
 
 const fail = (error: string, status: number) =>
   NextResponse.json({ error }, { status });
