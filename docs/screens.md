@@ -16,8 +16,8 @@ Specs come from the low-fi wireframes ([Figma "Rundeloo Design"](https://www.fig
 | # | Screen | Route | Notes |
 |---|---|---|---|
 | 01 | Landing | `/` | Designed by Alex. No wireframe |
-| — | Privacy policy | `/privacy` | Added 2026-11-11. Text page in `(marketing)`. No wireframe |
-| — | Terms of service | `/terms` | Added 2026-11-11. Text page in `(marketing)`. No wireframe |
+| — | Privacy policy | `/privacy` | Added 2026-11-11. Built 2026-12-19: text page in `(marketing)`. No wireframe |
+| — | Terms of service | `/terms` | Added 2026-11-11. Built 2026-12-19: text page in `(marketing)`. No wireframe |
 | 02 | Register | `/register` | |
 | 03 | Login | `/login` | |
 | 04 | Forgot password | `/forgot-password` | |
