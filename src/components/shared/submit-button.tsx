@@ -15,7 +15,7 @@ export function SubmitButton({
   pending: boolean;
   label: string;
   pendingLabel: string;
-  variant?: "default" | "destructive";
+  variant?: "default" | "destructive" | "outline";
   className?: string;
 }) {
   return (
