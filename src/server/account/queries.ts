@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { validTimeZone } from "@/lib/time-zones";
 import { getUser, requireUser } from "@/server/auth/session";
 import { serverTimeZone } from "@/server/account/clock";
-import { hasProAccess } from "@/server/billing";
+import { hasProAccess } from "@/server/billing/access";
 import { servePreviewData } from "@/server/preview";
 import type { Database } from "@/types/database";
 
