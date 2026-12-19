@@ -12,6 +12,12 @@ import {
 } from "@/lib/billing";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/server/auth/session";
+import {
+  customersOf,
+  emailHadSubscription,
+  isLive,
+  subscriptionsOf,
+} from "@/server/billing/customers";
 import { servePreviewData } from "@/server/preview";
 import { getStripe } from "@/server/stripe";
 import type { Database } from "@/types/database";
@@ -122,32 +128,15 @@ function detailsOf(subscription: Stripe.Subscription): SubscriptionDetails {
  * Whether Stripe would still charge this user, asked to Stripe itself.
  * Null when Stripe can't answer: the caller must not assume "no".
  */
-export async function hasLiveSubscription(
-  userId: string,
-): Promise<boolean | null> {
+export async function hasLiveSubscription(user: {
+  id: string;
+  email?: string;
+}): Promise<boolean | null> {
   if (!process.env.STRIPE_SECRET_KEY) return false;
   try {
-    const stripe = getStripe();
-    const row = await getSubscriptionRow(userId);
-    // Checkout tags every subscription with the user id, so this also finds
-    // one whose customer the webhook hasn't saved yet.
-    const [byUser, byCustomer] = await Promise.all([
-      stripe.subscriptions.search({
-        query: `metadata['user_id']:'${userId}'`,
-        limit: 20,
-      }),
-      row?.stripe_customer_id
-        ? stripe.subscriptions.list({
-            customer: row.stripe_customer_id,
-            status: "all",
-            limit: 20,
-          })
-        : null,
-    ]);
-    return [...byUser.data, ...(byCustomer?.data ?? [])].some(
-      (item) =>
-        item.status !== "canceled" && item.status !== "incomplete_expired",
-    );
+    const row = await getSubscriptionRow(user.id);
+    const customers = await customersOf(user, row?.stripe_customer_id ?? null);
+    return (await subscriptionsOf(customers)).some(isLive);
   } catch (error) {
     console.error("Could not check the subscription in Stripe", error);
     return null;
@@ -219,9 +208,23 @@ export async function getBillingState(preview?: string): Promise<BillingState> {
         currency: prices.yearly.currency,
       },
     },
-    trialEligible: !row?.stripe_customer_id && !row?.stripe_subscription_id,
+    trialEligible: prices ? await trialEligible(user, row) : false,
     subscription: await liveSubscription(row),
   };
+}
+
+/** Same rule as startCheckout, so the button never promises a trial it won't give. */
+async function trialEligible(
+  user: { id: string; email?: string },
+  row: SubscriptionRow | null,
+) {
+  if (row?.stripe_customer_id || row?.stripe_subscription_id) return false;
+  try {
+    return !(await emailHadSubscription(user.email));
+  } catch (error) {
+    console.error("Could not check past subscriptions in Stripe", error);
+    return false;
+  }
 }
 
 async function liveSubscription(
