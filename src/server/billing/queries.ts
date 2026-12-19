@@ -4,7 +4,6 @@ import { cacheLife } from "next/cache";
 import type Stripe from "stripe";
 
 import {
-  BILLING_INTERVALS,
   type BillingInterval,
   PRICE_LOOKUP_KEYS,
   type ProPrices,
@@ -46,12 +45,15 @@ export const PREVIEW_PRICES: ProPrices = {
   yearly: { amount: 5900, currency: "eur" },
 };
 
-/** Price ids by interval, for Checkout. The amounts are read from Stripe, never typed here. */
+/**
+ * Price ids by interval, for Checkout. Read fresh, not from the cache: right
+ * after a price change the cached id is already inactive and Stripe refuses it.
+ */
 export async function getProPriceIds(): Promise<Record<
   BillingInterval,
   string
 > | null> {
-  const prices = await loadPrices();
+  const prices = await fetchPrices();
   return prices && { monthly: prices.monthly.id, yearly: prices.yearly.id };
 }
 
@@ -66,10 +68,17 @@ async function loadPrices() {
   }
 }
 
-/** Changing a price in Stripe shows here within the hour. */
+/** Changing a price in Stripe shows on screen 20 within the hour. */
 async function cachedPrices() {
   "use cache";
   cacheLife("hours");
+  const prices = await fetchPrices();
+  // Thrown, not cached: missing prices show up as soon as they are created.
+  if (!prices) throw new Error("Pro prices are not set up in Stripe");
+  return prices;
+}
+
+async function fetchPrices() {
   const { data } = await getStripe().prices.list({
     lookup_keys: Object.values(PRICE_LOOKUP_KEYS),
     active: true,
@@ -103,16 +112,17 @@ export async function getSubscriptionRow(
   return data;
 }
 
-const isInterval = (value: string): value is BillingInterval =>
-  (BILLING_INTERVALS as readonly string[]).includes(value);
-
 function detailsOf(subscription: Stripe.Subscription): SubscriptionDetails {
   const item = subscription.items.data[0];
   const recurring = item?.price.recurring?.interval;
-  const interval = recurring === "year" ? "yearly" : "monthly";
   return {
     status: subscription.status,
-    interval: recurring && isInterval(interval) ? interval : null,
+    interval:
+      recurring === "year"
+        ? "yearly"
+        : recurring === "month"
+          ? "monthly"
+          : null,
     price:
       item?.price.unit_amount != null
         ? { amount: item.price.unit_amount, currency: item.price.currency }
@@ -132,7 +142,11 @@ export async function hasLiveSubscription(user: {
   id: string;
   email?: string;
 }): Promise<boolean | null> {
-  if (!process.env.STRIPE_SECRET_KEY) return false;
+  // Without Stripe there is nothing to charge, but only in development:
+  // in production a missing key must not let an account go.
+  if (!process.env.STRIPE_SECRET_KEY) {
+    return process.env.NODE_ENV === "production" ? null : false;
+  }
   try {
     const row = await getSubscriptionRow(user.id);
     const customers = await customersOf(user, row?.stripe_customer_id ?? null);

@@ -35,11 +35,11 @@ export async function startCheckout(
   _prev: BillingActionState,
   formData: FormData,
 ): Promise<BillingActionState> {
+  if (await servePreviewData()) return { error: "previewOnly" };
+  const user = await requireUser();
   const interval = intervalSchema.safeParse(formData.get("interval"));
   if (!interval.success) return { error: "unexpected" };
-  if (await servePreviewData()) return { error: "previewOnly" };
 
-  const user = await requireUser();
   let url: string | null;
   try {
     const row = await getSubscriptionRow(user.id);
