@@ -91,6 +91,11 @@ async function syncSubscription(subscriptionId: string) {
     },
     { onConflict: "user_id" },
   );
+  // 23503: the account was deleted (its subscription is ended right before).
+  if (error?.code === "23503") {
+    console.warn(`Subscription of a deleted account: ${subscription.id}`);
+    return;
+  }
   if (error) throw error;
 }
 
