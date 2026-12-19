@@ -144,6 +144,14 @@ Binding decisions. This file is the single source of truth (the Notion Decision 
 - **The folders are also the topics of an application, not of a company** (`applications.question_folders`): two applications to the same company can need different ones. Topics are optional; without them every folder shows. They filter the bank (`/questions?application=<id>`) and choose the practice questions of a technical interview, except System design, which has its own interview type.
 - **About you holds the behavioral questions and belongs to everyone:** it always shows and can't be chosen as a topic (a database check enforces it).
 
+## Legal pages (2026-12-19)
+
+- **`/privacy` and `/terms`** name Alex Cortell (trading as Alxstudio, Spain) as controller and provider, with `Alexcbstudio@gmail.com` as the contact for privacy, rights and support. Spanish law; the AEPD is the supervisory authority.
+- **Providers are named:** Supabase, Stripe, Vercel and DuckDuckGo (company logos). The AI provider is added to the privacy policy before the AI features launch.
+- **Refunds:** EU consumers can withdraw within 14 days of subscribing and get a full refund; after that, no refunds except a removed Pro feature or an account closed for a reason that isn't the user's. Price changes are announced 30 days before.
+- **Minimum age 16.** Only necessary cookies (session, language) and the theme in local storage, so no consent banner. Adding analytics would need one.
+- The texts live in `src/messages/*.json` under `legal`, with the version date in `src/components/legal/legal-document.tsx`. A change that matters updates that date and is announced in the app.
+
 ## Billing (2026-12-19)
 
 - **Two plans only: Free and Pro.** Pro costs **6,99 € a month or 59 € a year** (about 30 % less), taxes included. The product targets the US market: revisit a dollar price before launch.
