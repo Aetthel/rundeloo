@@ -1217,7 +1217,8 @@
         "studyPath": "Los temas que repasar para cada candidatura, en orden.",
         "reminders": "Cuándo volver a escribir a cada recruiter.",
         "weeklySummary": "Qué ha avanzado en tu búsqueda y qué hacer después."
-      }
+      },
+      "priceDetail": "O {yearly} al año. Impuestos incluidos."
     },
     "seePrices": "Ver precios",
     "manageLink": "Gestionar suscripción",
@@ -1235,7 +1236,8 @@
       "upgrade": "Pasar a Pro",
       "pending": "Abriendo Stripe…",
       "trialTerms": "Gratis {days} días y después {price} {per}. Si cancelas antes, no pagas nada.",
-      "terms": "Pago seguro con Stripe. Cancela cuando quieras."
+      "terms": "Pago seguro con Stripe. Cancela cuando quieras.",
+      "saveLong": "Ahorra un {percent} %"
     },
     "subscription": {
       "proTitle": "Pro",
@@ -1250,11 +1252,14 @@
       "soon": "pronto",
       "manage": "Gestionar suscripción",
       "updateCard": "Actualizar tarjeta",
-      "opening": "Abriendo…"
+      "opening": "Abriendo…",
+      "heading": "Tu suscripción:"
     },
     "activation": {
       "waiting": "Pago recibido. Activando Pro…",
-      "slow": "Tu pago se ha completado. Pro puede tardar un minuto en aparecer: recarga la página en un momento."
+      "slow": "Tu pago se ha completado. Pro puede tardar un minuto en aparecer.",
+      "active": "Pro está activo. ¡Gracias!",
+      "checkAgain": "Comprobar de nuevo"
     },
     "errors": {
       "previewOnly": "Los pagos necesitan una sesión real, no la vista previa.",

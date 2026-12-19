@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
+import { ActivationNotice } from "@/components/billing/activation-notice";
 import { SubscriptionSummary } from "@/components/billing/subscription-summary";
 import { Plans } from "@/components/settings/plans";
 import { PageHeader } from "@/components/shared/page-header";
@@ -44,14 +45,15 @@ async function Billing({
   const one = (value: string | string[] | undefined) =>
     typeof value === "string" ? value : undefined;
   const billing = await getBillingState(one(params.preview));
+  const justPaid = one(params.checkout) === "success";
 
   return (
     <div className="divide-y rounded-xl border surface">
-      <SubscriptionSummary
-        billing={billing}
-        justPaid={one(params.checkout) === "success"}
-      />
-      <Plans billing={billing} />
+      {/* First and always mounted while it applies, so its status is heard. */}
+      {justPaid && <ActivationNotice active={Boolean(billing.subscription)} />}
+      <SubscriptionSummary billing={billing} />
+      {/* Waiting for the webhook: no second checkout meanwhile. */}
+      <Plans billing={billing} checkoutPaused={justPaid} />
     </div>
   );
 }
