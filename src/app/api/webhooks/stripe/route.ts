@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { z } from "zod";
 
-import { PRO_PRODUCT_APP, storedSubscription } from "@/lib/billing";
+import {
+  isLiveStatus,
+  PRO_PRODUCT_APP,
+  storedSubscription,
+} from "@/lib/billing";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireServerEnv } from "@/server/env";
 import { getStripe } from "@/server/stripe";
@@ -91,9 +95,15 @@ async function syncSubscription(subscriptionId: string) {
     },
     { onConflict: "user_id" },
   );
-  // 23503: the account was deleted (its subscription is ended right before).
+  // 23503: the account was deleted. A subscription still alive for it (a
+  // payment finished after the deletion) is ended so nobody is charged.
   if (error?.code === "23503") {
-    console.warn(`Subscription of a deleted account: ${subscription.id}`);
+    if (isLiveStatus(subscription.status)) {
+      await getStripe().subscriptions.cancel(subscription.id);
+      console.error(
+        `Ended a subscription of a deleted account: ${subscription.id}`,
+      );
+    }
     return;
   }
   if (error) throw error;
